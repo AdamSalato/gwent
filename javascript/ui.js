@@ -425,6 +425,12 @@
 			gems[0].classList.toggle("on", pl.health >= 1);
 			gems[1].classList.toggle("on", pl.health >= 2);
 			pan.querySelector(".hcount b").textContent = pl.hand.length;
+			let co = pan.querySelector(".coins");
+			if (g.px && (pl.faction === "syndicate" || (pl.coins || 0) > 0)) {
+				if (!co) { co = document.createElement("div"); co.className = "coins"; co.title = "Kronen – bezahlen Effekte der Syndikatskarten"; pan.appendChild(co); }
+				const t = "🪙 " + (pl.coins || 0);
+				if (co.textContent !== t) co.textContent = t;
+			} else if (co) co.remove();
 			pan.querySelector(".ptotal span").textContent = g.total(p);
 			pan.classList.toggle("passed", pl.passed && s.phase === "play");
 			pan.classList.toggle("turn", s.cur === p);

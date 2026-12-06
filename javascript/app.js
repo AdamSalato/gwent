@@ -6,7 +6,7 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.default_cards, root.nt_card_dict, root.card_aliases);
+	E.initDefs(root.default_cards, root.nt_card_dict, root.card_aliases, root.plus_card_dict);
 	E.useEdition(S.edition);
 
 	const $ = s => document.querySelector(s);
@@ -124,7 +124,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
+			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
 		},
 		renderHome() {
 			this.renderEdition();
@@ -320,7 +320,7 @@
 					<div class="join-row"><input id="join-code" maxlength="8" placeholder="Raumcode" autocomplete="off"><button type="button" class="btn primary" id="btn-join">Beitreten</button></div>
 				</div>
 				<div class="lobby-status" id="lobby-status"></div>
-				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Modus: <b>${S.edition === "classic" ? "Klassisch" : "Novigrad Tavern Version"}</b> – beide Spieler müssen denselben Modus gewählt haben. Dein Deck: <b>${esc(myDeck.title)}</b>.</p>`;
+				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Modus: <b>${E.EDITIONS[S.edition].name}</b> – beide Spieler müssen denselben Modus gewählt haben. Dein Deck: <b>${esc(myDeck.title)}</b>.</p>`;
 			$("#pname").onchange = e => S.set("name", e.target.value.trim());
 			$("#btn-host").onclick = () => this.onlineStart(true);
 			$("#btn-join").onclick = () => this.onlineStart(false);

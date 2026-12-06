@@ -47,8 +47,8 @@
 		},
 
 		// Aktueller Spielmodus
-		get edition() { return this.settings.edition === "extended" ? "extended" : "classic"; },
-		setEdition(e) { this.set("edition", e === "extended" ? "extended" : "classic"); },
+		get edition() { return ["extended", "plus"].includes(this.settings.edition) ? this.settings.edition : "classic"; },
+		setEdition(e) { this.set("edition", ["extended", "plus"].includes(e) ? e : "classic"); },
 		get lastDeck() { return (this.settings.lastDeckBy || {})[this.edition] || "starter:" + this.edition + ":0"; },
 		setLastDeck(ref) { this.settings.lastDeckBy = Object.assign({}, this.settings.lastDeckBy, { [this.edition]: ref }); this.saveSettings(); },
 		get opDeck() { return (this.settings.opDeckBy || {})[this.edition] || "random"; },
@@ -56,7 +56,16 @@
 
 		starterList(ed) {
 			const E = root.GwentEngine;
-			ed = ed === "extended" ? "extended" : "classic";
+			ed = ["extended", "plus"].includes(ed) ? ed : "classic";
+			if (ed === "plus") {
+				const D = E.defsOf("plus");
+				return (root.plus_premade_decks || []).map((d, i) => ({
+					ref: "starter:plus:" + i, starter: true, edition: "plus",
+					title: d.title, fullTitle: d.title + " (" + ((root.FACTIONS || {})[d.faction] || {}).short + ")",
+					description: d.description + " Anführer: " + ((D[d.leader] || {}).name || "") + ".",
+					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
+				}));
+			}
 			const F = Object.assign({}, root.FACTIONS || {}, ed === "extended" ? root.FACTIONS_NT || {} : {});
 			const D = E.defsOf(ed);
 			const src = ed === "classic" ? (root.default_decks || []) : (root.nt_premade_decks || []);

@@ -17,7 +17,7 @@
 	const ROWS = ["close", "ranged", "siege"];
 	const RI = { close: 0, ranged: 1, siege: 2, agile: 0, agile_cr: 0, agile_cs: 0, agile_rs: 1, agile_crs: 0 };
 	const ROWSETS = { close: [0], ranged: [1], siege: [2], agile: [0, 1], agile_cr: [0, 1], agile_cs: [0, 2], agile_rs: [1, 2], agile_crs: [0, 1, 2] };
-	const ROW_SPECIAL = ["horn", "mardroeme", "shield", "shield_c", "shield_r", "shield_s", "lock", "toussaint_wine", "morale", "curse"];
+	const ROW_SPECIAL = ["horn", "mardroeme", "shield", "shield_c", "shield_r", "shield_s", "lock", "toussaint_wine", "morale", "curse", "fullmoon"];
 	const SHIELDS = ["shield", "shield_c", "shield_r", "shield_s"];
 	const WEATHER_ROWS = { frost: [0], fog: [1], rain: [2] };
 	// Novigrad Tavern Version: weitere Wettertypen
@@ -29,18 +29,20 @@
 	// ---------------------------------------------------------------- Kartendefinitionen
 	// DEFS enthält immer die Karten des aktiven Spielmodus (useEdition schaltet um)
 	const DEFS = {};
-	const DB = { classic: {}, extended: {} };
+	const DB = { classic: {}, extended: {}, plus: {} };
 	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Novigrad Tavern Version“ = Gwent Classic v5.0 (15 Fraktionen)
 	const EDITIONS = {
 		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
-		extended: { name: "Novigrad Tavern Version", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "redania", "toussaint", "velen", "wild_hunt", "witcher_universe", "lyria_rivia", "syndicate", "zerrikania", "ofir", "novigrad"] }
+		extended: { name: "Novigrad Tavern Version", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "redania", "toussaint", "velen", "wild_hunt", "witcher_universe", "lyria_rivia", "syndicate", "zerrikania", "ofir", "novigrad"] },
+		plus: { name: "Classic Plus", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "syndicate"], maxCards: 40, maxHeroes: 6 }
 	};
 	let ALIASES = {};
 	let ACTIVE = null;
 	const TEXT_BASE = { abilities: null, factions: null };
 	// classicDict: Originalkarten (Klassisch), ntDict: Karten der Novigrad Tavern Version
-	function initDefs(classicDict, ntDict, aliases) {
+	function initDefs(classicDict, ntDict, aliases, plusDict) {
 		ALIASES = aliases || {};
+		for (const key of Object.keys(plusDict || {})) { DB.plus[key] = normalize(key, plusDict[key]); DB.plus[key].classic = false; }
 		for (const key of Object.keys(classicDict || {})) { DB.classic[key] = normalize(key, classicDict[key]); DB.classic[key].classic = true; }
 		for (const key of Object.keys(ntDict || {})) { DB.extended[key] = normalize(key, ntDict[key]); DB.extended[key].classic = false; }
 		ACTIVE = null;
@@ -68,6 +70,12 @@
 				Object.assign(A, root.ABILITIES_NT || {});
 				for (const [f, v] of Object.entries(root.FACTIONS_NT || {})) F[f] = Object.assign({}, F[f] || {}, v);
 			}
+			if (e === "plus") {
+				// Gemeinsame Fähigkeiten wie in der Novigrad-Version, Anführer bleiben klassisch
+				for (const [k, v] of Object.entries(root.ABILITIES_NT || {})) if (!v.leader) A[k] = v;
+				Object.assign(A, root.ABILITIES_PLUS || {});
+				for (const [f, v] of Object.entries(root.FACTIONS_PLUS || {})) F[f] = Object.assign({}, F[f] || {}, v);
+			}
 		}
 		return DEFS;
 	}
@@ -82,7 +90,7 @@
 		}
 		return [...m.entries()];
 	}
-	function edition(e) { return EDITIONS[e] ? e : "extended"; }
+	function edition(e) { return EDITIONS[e] ? e : "classic"; }
 	function inEdition(d, e) { return !!d && DB[edition(e)][d.key] === d; }
 	function normalize(key, raw) {
 		const parts = raw.deck.split(" ");
@@ -112,7 +120,11 @@
 			faction: type === "unit" || type === "leader" ? parts[0] : (parts[1] || "neutral"),
 			factions,
 			neutral: parts[0] === "neutral" || ((type === "weather" || type === "special") && factions.length === 0),
-			img: parts[0] + "_" + raw.filename,
+			img: raw.img || (parts[0] + "_" + raw.filename),
+			px: Array.isArray(raw.px) && raw.px.length ? raw.px : null,
+			uses: Number(raw.uses) || 0,
+			tags: raw.tags ? String(raw.tags).split(" ").filter(Boolean) : [],
+			armor: Number(raw.armor) || 0,
 			target,
 			count: Number(raw.count) || 0,
 			quote: raw.quote || "",
@@ -175,6 +187,8 @@
 		}
 		if (units < 22) errors.push("Mindestens 22 Einheiten nötig (" + units + ")");
 		if (specials > 10) errors.push("Höchstens 10 Spezialkarten erlaubt (" + specials + ")");
+		if (EDITIONS[ed].maxCards && total > EDITIONS[ed].maxCards) errors.push("Höchstens " + EDITIONS[ed].maxCards + " Karten erlaubt (" + total + ")");
+		if (EDITIONS[ed].maxHeroes && heroes > EDITIONS[ed].maxHeroes) errors.push("Höchstens " + EDITIONS[ed].maxHeroes + " Helden erlaubt (" + heroes + ")");
 		return { ok: errors.length === 0, errors, stats: { units, specials, total, strength, heroes } };
 	}
 
@@ -194,6 +208,7 @@
 				seed,
 				edition: ed,
 				limbo: [],
+				banished: [],
 				zoria: [false, false],
 				rng: [{ v: hashSeed(seed) }, { v: hashSeed(seed + 101) }, { v: hashSeed(seed + 202) }],
 				uid: 0,
@@ -228,11 +243,13 @@
 				grave: [],
 				factionUses: 0,
 				// Zusatzwerte der Novigrad Tavern Version
-				leaderUses: 0, forced: null, wf: 3, sigUsed: false, vd: 0, fleetN: 0, fleetLater: 0, aamad: 0, usedLeaders: [], retake: 1, oncePerGame: false
+				leaderUses: 0, coins: 0, forced: null, wf: 3, sigUsed: false, vd: 0, fleetN: 0, fleetLater: 0, aamad: 0, usedLeaders: [], retake: 1, oncePerGame: false
 			};
 			return pl;
 		}
 		get nt() { return this.s.edition === "extended"; }
+		get px() { return this.s.edition === "plus"; }
+		get ext() { return this.s.edition !== "classic"; }
 		newCard(key, holder, token = false) {
 			def(key);
 			return { uid: ++this.s.uid, key, holder, owner: holder, locked: false, token, noRemove: false, power: def(key).base };
@@ -289,7 +306,7 @@
 
 		// ---------- Effekte & Stärke
 		weatherRows() {
-			if (this.nt) {
+			if (this.ext) {
 				const g = this.weatherGrid();
 				return [0, 1, 2].map(r => g[0][r].length > 0 || g[1][r].length > 0);
 			}
@@ -313,7 +330,7 @@
 		// [Seite][Reihe] -> Liste der aktiven Wettertypen
 		weatherGrid() {
 			const g = [[[], [], []], [[], [], []]];
-			if (!this.nt) {
+			if (!this.ext) {
 				const w = this.weatherRows();
 				for (let r = 0; r < 3; r++) if (w[r]) { g[0][r].push("frost"); g[1][r].push("frost"); }
 				return g;
@@ -325,8 +342,8 @@
 		has(card, ab) { return this.d(card).abilities.includes(ab); }
 		isHero(card) { return card.heroOv !== undefined && card.heroOv !== null ? card.heroOv : this.d(card).hero; }
 		isU(card) { return this.d(card).type === "unit" && !this.isHero(card); }
-		baseOf(card) { return (card.baseOv !== undefined && card.baseOv !== null ? card.baseOv : this.d(card).base) + (card.plus || 0); }
-		immortal(card) { return this.nt && this.active(card, "immortal"); }
+		baseOf(card) { return (card.baseOv !== undefined && card.baseOv !== null ? card.baseOv : this.d(card).base) + (card.plus || 0) + (card.perm || 0); }
+		immortal(card) { return this.ext && this.active(card, "immortal"); }
 		killable(card) { return this.isU(card) && !this.immortal(card); }
 		rowsOf(d) { return d.rows && d.rows.length ? d.rows : [RI[d.row] !== undefined ? RI[d.row] : 0]; }
 		active(card, ab) { return !card.locked && this.has(card, ab); }
@@ -338,7 +355,7 @@
 			const d = this.d(card);
 			const f = this.s.flags;
 			if (d.type !== "unit") return 0;
-			if (this.nt) return this.calcPowerNT(card, side, r, wrows);
+			if (this.ext) return this.calcPowerNT(card, side, r, wrows);
 			let total = d.base;
 			if (d.hero) return total;
 			if (d.abilities.includes("spy")) total = Math.floor(f.spyMult * total);
@@ -371,7 +388,7 @@
 			const d = this.d(card);
 			const f = this.s.flags;
 			let total = this.baseOf(card) * (card.mult || 1);
-			if (this.isHero(card)) return Math.round(total);
+			if (this.isHero(card)) return Math.round(total + (this.px && d.px ? this.auraBonus(card, side, r, true) : 0));
 			if (d.abilities.includes("spy") || d.abilities.includes("emissary")) total = Math.floor(f.spyMult * total);
 			const row = this.row(side, r);
 			if (this.active(card, "inspire")) {
@@ -379,7 +396,7 @@
 				if (insp.length > 1) total = Math.max(...insp.map(c => this.baseOf(c)));
 			}
 			const types = grid[side][r];
-			const hit = types.some(t => !(t === "fog" && d.abilities.includes("fog_summoning")) && !(t === "sandstorm" && d.abilities.includes("sandstorm_immunity")));
+			const hit = types.some(t => !(t === "fog" && d.abilities.includes("fog_summoning")) && !(t === "sandstorm" && d.abilities.includes("sandstorm_immunity"))) && !(d.px && this.weatherImmune(card, types));
 			if (hit) {
 				const lim = d.abilities.includes("adaptive") ? 2 : 1;
 				total = f.halfWeather[side] ? Math.max(Math.min(lim, total), Math.floor(total / 2)) : Math.min(lim, total);
@@ -399,17 +416,18 @@
 				const w = this.boardCards(side).filter(c => this.active(c, "whorshipper")).length;
 				total += w * f.worshipBoost;
 			}
+			if (this.px) total += this.auraBonus(card, side, r);
 			const horns = row.special.filter(c => this.has(c, "horn")).length + row.cards.filter(c => this.active(c, "horn")).length - (this.active(card, "horn") ? 1 : 0);
 			if (horns > 0) total *= 2;
-			return Math.round(total);
+			return Math.max(0, Math.round(total));
 		}
 		recalc() {
-			if (this.nt) {
+			if (this.ext) {
 				this.syncDoors();
 				const grid = this.weatherGrid();
 				for (let side = 0; side < 2; side++) {
 					for (let r = 0; r < 3; r++) for (const c of this.row(side, r).cards) c.power = this.calcPower(c, side, r, grid);
-					for (const z of ["hand", "deck", "grave"]) for (const c of this.s.players[side][z]) c.power = this.d(c).base;
+					for (const z of ["hand", "deck", "grave"]) for (const c of this.s.players[side][z]) c.power = this.d(c).base + (c.perm || 0);
 				}
 				return;
 			}
@@ -428,7 +446,8 @@
 		resetCard(card) {
 			card.locked = false;
 			card.noRemove = false;
-			delete card.mult; delete card.baseOv; delete card.plus; delete card.heroOv; delete card.shieldC; delete card.immUsed; delete card.copy; delete card.hg;
+			delete card.poison; delete card.hurt;
+			delete card.mult; delete card.baseOv; delete card.plus; delete card.heroOv; delete card.shieldC; delete card.immUsed; delete card.copy; delete card.hg; delete card.armor;
 		}
 		toGrave(card) {
 			const l = this.locate(card.uid);
@@ -470,8 +489,9 @@
 			row.cards.push(card);
 			card.holder = side;
 			card.pt = this.s.turn;
+			if (this.px && card.armor === undefined && DEFS[card.key].armor) card.armor = DEFS[card.key].armor;
 			const d = this.d(card);
-			if (this.nt && this.isU(card)) {
+			if (this.ext && this.isU(card)) {
 				const curse = row.special.find(c => this.has(c, "curse"));
 				if (curse) {
 					this.recalc();
@@ -496,7 +516,7 @@
 			this.recalc();
 			await this.fx("place", { uid: card.uid, side, r, from: opts.from });
 			if (effects && !card.locked) await this.onPlaced(card, side, r);
-			if (this.nt && effects && this.locate(card.uid)) await this.checkAmbush(card, side, r);
+			if (this.ext && effects && this.locate(card.uid)) await this.checkAmbush(card, side, r);
 			this.recalc();
 			await this.fx("update");
 		}
@@ -524,7 +544,7 @@
 			const d = this.d(card);
 			for (const ab of d.abilities) {
 				if (!this.locate(card.uid)) return; // Karte schon weg (z. B. verwandelt)
-				if (this.nt && await this.onPlacedNT(card, side, r, ab)) continue;
+				if (this.ext && await this.onPlacedNT(card, side, r, ab)) continue;
 				switch (ab) {
 					case "spy":
 						await this.fx("anim", { uid: card.uid, name: "spy" });
@@ -550,6 +570,7 @@
 					case "witch_hunt": await this.witchHunt(side, r); break;
 				}
 			}
+			if (this.px && d.px && this.locate(card.uid)) await this.runPx(card, "deploy", { p: this.spyLike(d) ? 1 - side : side, side, r });
 		}
 
 		hasMardroeme(side, r) {
@@ -611,7 +632,7 @@
 			const side = l.side;
 			const r = l.r;
 			const d = this.d(card);
-			if (this.nt && l.zone === "row" && !o.roundEnd && !o.force && d.type === "unit") {
+			if (this.ext && l.zone === "row" && !o.roundEnd && !o.force && d.type === "unit") {
 				if (this.immortal(card)) return false;
 				const pl = this.s.players[side];
 				const lab = this.leaderAb(side);
@@ -632,7 +653,8 @@
 			this.toGrave(card);
 			this.recalc();
 			await this.fx("remove", { uid: card.uid });
-			if (this.nt && l.zone === "row" && !o.roundEnd && d.type === "unit") {
+			if (this.px && d.px && effects && !wasLocked && l.zone === "row" && !o.roundEnd && !this.s.over) await this.runPx(card, "death", { p: side, side, r });
+			if (this.ext && l.zone === "row" && !o.roundEnd && d.type === "unit") {
 				for (let q = 0; q < 2; q++) {
 					const vp = this.s.players[q];
 					if (vp.faction !== "velen") continue;
@@ -735,7 +757,7 @@
 		async playWeather(card, p) {
 			card.holder = p;
 			const d = this.d(card);
-			if (this.nt) return this.playWeatherNT(card, p);
+			if (this.ext) return this.playWeatherNT(card, p);
 			if (d.abilities.includes("clear")) {
 				this.s.weather.push(card);
 				this.recalc();
@@ -887,6 +909,7 @@
 			const ab = this.d(pl.leader).abilities[0];
 			const op = 1 - p;
 			const out = [];
+			if (this.px && this.d(pl.leader).px) return [{ type: "leader" }];
 			if (this.nt && !["meve_princess", "carlo_varese", "cyrus_hemmelfart", "alzur_maker"].includes(ab)) {
 				if (ab === "king_bran" || ab === "madman_lugos") return [];
 				if (((root.ABILITIES || {})[ab] || {}).passive) return [];
@@ -927,7 +950,7 @@
 		legalActions(p) {
 			const out = [{ type: "pass" }];
 			const fp = this.s.players[p];
-			if (this.nt && fp.forced) {
+			if (this.ext && fp.forced) {
 				const fc = fp.hand.find(c => c.uid === fp.forced);
 				const acts = fc ? this.cardActions(p, fc) : [];
 				if (acts.length) return out.concat(acts);
@@ -945,6 +968,7 @@
 				pl.passed = true;
 				await this.log(this.name(p) + " passt.", { p, kind: "pass" });
 				await this.fx("pass", { p });
+				if (this.px) await this.triggerAllPx("pass", [p]);
 				return;
 			}
 			if (a.type === "play") {
@@ -959,6 +983,7 @@
 				const where = a.row ? (a.row.side !== p ? " (gegnerische " : " (") + ["Nahkampf", "Fernkampf", "Belagerung"][a.row.r] + ")" : "";
 				await this.log(this.name(p) + " spielt " + d.name + (d.type === "unit" && !a.target ? " [" + d.base + "]" : "") + where + ".", { p, key: card.key, kind: "play" });
 				await this.resolvePlay(p, card, a);
+				if (this.px && (d.type === "special" || d.type === "weather")) await this.specialPlayed(p);
 				return;
 			}
 			if (a.type === "leader") return this.executeLeader(p, a);
@@ -975,7 +1000,8 @@
 			if (d.type === "special") {
 				const ab = d.abilities;
 				if (d.rowSpecial) return this.placeSpecial(card, p, a.row.side, a.row.r);
-				if (this.nt && await this.resolveSpecialNT(p, card, a)) { this.recalc(); await this.fx("update"); return; }
+				if (this.px && d.px && d.px.some(e => e.on === "play")) { await this.runPx(card, "play", { p, side: p }); this.toGrave(card); this.recalc(); await this.fx("update"); return; }
+				if (this.ext && await this.resolveSpecialNT(p, card, a)) { this.recalc(); await this.fx("update"); return; }
 				if (ab.includes("scorch")) {
 					await this.scorchAll(null);
 					this.toGrave(card);
@@ -1025,6 +1051,11 @@
 			await this.fx("leader", { p });
 			await this.log(this.name(p) + " nutzt die Anführerfähigkeit von " + ld.name + ".", { p, key: pl.leader.key, kind: "leader" });
 			const askCards = (side, req) => this.ask(side, req);
+			if (this.px && ld.px) {
+				if (!free && ld.uses > 1) { pl.leaderUses = Math.max(0, (pl.leaderUses || ld.uses) - 1); pl.leaderAvailable = pl.leaderUses > 0; }
+				await this.runPx(pl.leader, "use", { p, side: p, r: a.row ? a.row.r : undefined });
+				this.recalc(); await this.fx("update"); return;
+			}
 			if (this.nt && await this.executeLeaderNT(p, a, ab)) { this.recalc(); await this.fx("update"); return; }
 			switch (ab) {
 				case "foltest_king": await this.playWeatherFromDeck(p, "fog"); break;
@@ -1330,6 +1361,17 @@
 						case "zerrikanterment": s.flags.worshipBoost *= 2; break;
 					}
 				}
+			} else if (this.px && [0, 1].some(p => this.d(s.players[p].leader).px)) {
+				for (let p = 0; p < 2; p++) {
+					const ld = this.d(s.players[p].leader);
+					const meta = (root.ABILITIES || {})[abs[p]] || {};
+					s.players[p].leaderAvailable = ld.px ? true : (!PASSIVE.includes(abs[p]) && !meta.passive);
+					if (ld.uses > 1) s.players[p].leaderUses = ld.uses;
+					if (!ld.px) switch (abs[p]) {
+						case "eredin_treacherous": s.flags.spyMult = 2; break;
+						case "king_bran": s.flags.halfWeather[p] = true; break;
+					}
+				}
 			} else if (abs.includes("emhyr_whiteflame")) {
 				s.flags.whiteflame = true;
 				s.players.forEach(pl => (pl.leaderAvailable = false));
@@ -1367,6 +1409,7 @@
 				if (s.players[p].faction === "syndicate") {
 					await this.placeAuto(this.newCard("sy_sigi_reuven", p, false), p, true);
 				}
+				if (this.px && s.players[p].faction === "syndicate") s.players[p].coins = 3;
 				if (this.nt && abs[p] === "ofir_aamad_crown" && DEFS.ofir_ofieri_prince) {
 					await this.placeAuto(this.newCard("ofir_ofieri_prince", p, false), p, true);
 				}
@@ -1416,6 +1459,10 @@
 			for (let side = 0; side < 2; side++) for (const c of this.boardCards(side)) c.noRemove = false;
 			await this.fx("roundStart", { round: s.round });
 			const prev = s.history[s.round - 2];
+			if (this.px && s.round > 1) for (let p = 0; p < 2; p++) if (s.players[p].faction === "syndicate") {
+				s.players[p].coins = (s.players[p].coins || 0) + 2;
+				await this.fx("notify", { text: this.name(p) + " erhält 2 Kronen (Syndikat)", icon: "syndicate" });
+			}
 			if (this.nt) await this.roundStartNT();
 			else for (let p = 0; p < 2; p++) {
 				const pl = s.players[p];
@@ -1496,6 +1543,7 @@
 				await this.execute(cur, a);
 				if (s.over) return;
 				if (this.nt) { await this.turnEndNT(cur); if (s.over) return; }
+				if (this.px) { await this.turnEndPx(cur); if (s.over) return; }
 				const pl = s.players[cur];
 				if (!pl.passed && !this.canPlay(cur)) {
 					pl.passed = true;
@@ -1511,6 +1559,10 @@
 
 		async endRound() {
 			const s = this.s;
+			if (this.px && !s.over) {
+				const first = s.first === null ? 0 : s.first;
+				await this.triggerAllPx("roundEnd", [first, 1 - first]);
+			}
 			this.recalc();
 			const t = [this.total(0), this.total(1)];
 			let diff = t[0] - t[1];
@@ -1522,7 +1574,7 @@
 			const winner = diff > 0 ? 0 : diff < 0 ? 1 : null;
 			s.history.push({ winner, scores: t, nilfDraw });
 			// Rundenende-Effekte
-			if (this.nt) await this.roundEndNT();
+			if (this.ext) await this.roundEndNT();
 			for (let p = 0; p < 2; p++) {
 				if (this.nt || s.players[p].faction !== "monsters") continue;
 				const units = this.boardCards(p).filter(c => this.isU(c) && !c.noRemove);
@@ -1567,7 +1619,7 @@
 				}
 			}
 			for (const c of s.weather.slice()) this.toGrave(c);
-			if (this.nt) s.zoria = [false, false];
+			if (this.ext) s.zoria = [false, false];
 			this.recalc();
 			await this.fx("update");
 		}
@@ -1576,7 +1628,7 @@
 			for (let p = 0; p < 2; p++) {
 				const pl = s.players[p];
 				pl.forced = null;
-				if (pl.faction === "monsters" && pl.retake > 0) {
+				if (this.nt && pl.faction === "monsters" && pl.retake > 0) {
 					const pool = this.boardCards(p).filter(c => this.isU(c) && !c.noRemove);
 					const c = (await this.pick(p, pool, { min: 0, max: 1, purpose: "retake", title: "Monster: Eine Einheit zurück auf die Hand nehmen? (1× pro Partie)", hint: "Ohne Auswahl bestätigen, um die Fähigkeit aufzuheben." }))[0];
 					if (c) { pl.retake = 0; this.toHand(p, c); await this.log(this.name(p) + " nimmt " + this.d(c).name + " zurück auf die Hand (Monster)."); await this.fx("update"); }
@@ -1587,9 +1639,314 @@
 		}
 
 		// =====================================================================================
+		// Classic Plus: datengesteuerte Effekte (d.px)
+		// =====================================================================================
+		pxOf(card, on) { const d = this.d(card); return d.px ? d.px.filter(e => e.on === on) : []; }
+		hasTag(card, tag) { return !tag || this.d(card).tags.includes(tag); }
+		async runPx(card, on, ctx) {
+			for (const e of this.pxOf(card, on)) {
+				if (this.s.over) return;
+				await this.pxDo(card, e, ctx);
+			}
+		}
+		pxTargets(p, e, card) {
+			const z = e.z || "board";
+			const ok = c => this.d(c).type === "unit" && !this.d(c).hero && this.hasTag(c, e.tag) && (!card || c.uid !== card.uid || e.t === "self");
+			const pl = this.s.players[p];
+			if (z === "hand") return pl.hand.filter(ok);
+			if (z === "deck") return pl.deck.filter(ok);
+			if (z === "grave") return pl.grave.filter(ok);
+			if (z === "hdg") return pl.hand.concat(pl.deck, pl.grave).filter(ok);
+			if (z === "hd") return pl.hand.concat(pl.deck).filter(ok);
+			if (z === "hg") return pl.hand.concat(pl.grave).filter(ok);
+			if (z === "every") return this.boardCards(p).filter(c => ok(c) && !this.isHero(c)).concat(pl.hand.filter(ok), pl.deck.filter(ok));
+			return this.boardCards(p).filter(c => ok(c) && !this.isHero(c));
+		}
+		enemyTargets(p, e) {
+			const op = 1 - p;
+			const out = [];
+			for (let r = 0; r < 3; r++) {
+				if (this.isShielded(op, r)) continue;
+				for (const c of this.row(op, r).cards) if (this.killable(c) && this.hasTag(c, e.tag) && (!e.only || (e.only === "poisoned" ? c.poison > 0 : e.only === "hurt" ? c.hurt : true))) out.push(c);
+			}
+			return out;
+		}
+		addBoost(c, n, perm) {
+			const l = this.locate(c.uid);
+			if (perm || !l || l.zone !== "row") c.perm = (c.perm || 0) + n;
+			else c.plus = (c.plus || 0) + n;
+		}
+		async damage(c, n, poison) {
+			if (!this.locate(c.uid) || n <= 0) return;
+			const a = Math.min(c.armor || 0, n);
+			c.armor = (c.armor || 0) - a;
+			n -= a;
+			if (n > 0) { c.plus = (c.plus || 0) - n; c.hurt = true; }
+			this.recalc();
+			await this.fx("anim", { uid: c.uid, name: poison ? "curse" : "scorch" });
+			if (this.baseOf(c) <= 0) await this.killMany([c]);
+		}
+		// Gift: vergiftete Einheiten verlieren am Ende jedes Zuges ihres Besitzers 1 Stärke je Giftstufe
+		async poisonTick(side) {
+			for (const c of this.boardCards(side).slice()) {
+				if (!c.poison || !this.locate(c.uid) || this.isHero(c)) continue;
+				await this.damage(c, c.poison, true);
+			}
+		}
+		// Zugende-Effekte (z. B. Schützen, Langschiffe) und Gift
+		async turnEndPx(p) {
+			for (const c of this.boardCards(p).slice()) {
+				if (this.s.over) return;
+				const l = this.locate(c.uid);
+				if (!l || l.zone !== "row" || c.locked || !this.pxOf(c, "turnEnd").length) continue;
+				await this.runPx(c, "turnEnd", { p: this.spyLike(this.d(c)) ? 1 - l.side : l.side, side: l.side, r: l.r });
+			}
+			await this.poisonTick(p);
+			this.recalc();
+			await this.fx("update");
+		}
+		// Rundenende (vor der Wertung) bzw. beim Passen: Finisher-Effekte
+		async triggerAllPx(on, sides) {
+			for (const p of sides) for (const c of this.boardCards(p).slice()) {
+				if (this.s.over) return;
+				const l = this.locate(c.uid);
+				if (!l || l.zone !== "row" || c.locked || !this.pxOf(c, on).length) continue;
+				await this.runPx(c, on, { p: this.spyLike(this.d(c)) ? 1 - l.side : l.side, side: l.side, r: l.r });
+			}
+			this.recalc();
+			await this.fx("update");
+		}
+		async discardCard(p, c) {
+			if (!this.locate(c.uid)) return;
+			this.toGrave(c);
+			await this.log(this.name(p) + " wirft " + this.d(c).name + " ab.");
+			if (this.pxOf(c, "discard").length) await this.runPx(c, "discard", { p, side: p });
+		}
+		async pxDo(card, e, ctx) {
+			const p = ctx.p, side = ctx.side === undefined ? p : ctx.side, op = 1 - p;
+			const pl = this.s.players[p];
+			const nm = this.d(card).name;
+			const k = e.k || 1;
+			switch (e.fx) {
+				case "boost": {
+					let list;
+					if (e.t === "self") list = this.locate(card.uid) ? [card] : [];
+					else {
+						const pool = this.pxTargets(p, e, card);
+						if (e.t === "pick") list = await this.pick(p, pool, { purpose: "buffOwn", title: nm + ": Welche Einheit verstärken (+" + e.n + ")?" });
+						else if (e.t === "rand") { const pp = pool.slice(); list = []; while (list.length < k && pp.length) list.push(pp.splice(this.rand(0, pp.length), 1)[0]); }
+						else if (e.t === "row") { const l = this.locate(card.uid); const rr = l && l.zone === "row" ? l.r : ctx.r; list = rr === undefined ? [] : pool.filter(c => { const x = this.locate(c.uid); return x.zone === "row" && x.r === rr && x.side === p; }); }
+						else list = pool;
+					}
+					for (const c of list) this.addBoost(c, e.n, e.perm);
+					this.recalc();
+					if (list.length && (e.z || "board") === "board") await this.fx("anims", { uids: list.map(c => c.uid), name: "morale" });
+					else if (list.length) await this.log(nm + ": " + list.length + " Karte(n) erhalten +" + e.n + ".");
+					break;
+				}
+				case "damage": {
+					let list = [];
+					const pool = this.enemyTargets(p, e);
+					if (e.t === "pick") list = await this.pick(p, pool, { purpose: "damageOp", title: nm + ": Welche Einheit trifft der Schaden (" + e.n + ")?", extra: { n: e.n } });
+					else if (e.t === "rand") { const kk = e.kPer === "spies" ? this.spyCount(p) : k; for (let i = 0; i < kk; i++) { const pp = this.enemyTargets(p, e); if (pp.length) await this.damage(pp[this.rand(0, pp.length)], e.n); } break; }
+					else if (e.t === "strongest") { if (pool.length) { const mx = Math.max(...pool.map(c => c.power)); list = [pool.find(c => c.power === mx)]; } }
+					else if (e.t === "row") { const lc = this.locate(card.uid); const l = lc && lc.zone === "row" ? lc.r : ctx.r; list = pool.filter(c => this.locate(c.uid).r === l); }
+					else if (e.t === "weather") { const g = this.weatherGrid(); list = pool.filter(c => { const l = this.locate(c.uid); return g[op][l.r].length > 0; }); }
+					else list = pool;
+					for (const c of list) await this.damage(c, e.n);
+					break;
+				}
+				case "armor": {
+					let list;
+					if (e.t === "self") list = [card];
+					else if (e.t === "pick") list = await this.pick(p, this.pxTargets(p, e, card), { purpose: "buffOwn", title: nm + ": Wer erhält Rüstung (" + e.n + ")?" });
+					else if (e.t === "row") { const l = this.locate(card.uid); list = l ? this.pxTargets(p, e, card).filter(c => this.locate(c.uid).r === l.r) : []; }
+					else list = this.pxTargets(p, e, card);
+					for (const c of list) c.armor = (c.armor || 0) + e.n;
+					if (list.length) await this.fx("anims", { uids: list.map(c => c.uid), name: "shield" });
+					break;
+				}
+				case "armorToPower": {
+					const list = this.boardCards(p).filter(c => (c.armor || 0) > 0);
+					for (const c of list) { c.plus = (c.plus || 0) + c.armor; c.armor = 0; }
+					this.recalc();
+					if (list.length) await this.fx("anims", { uids: list.map(c => c.uid), name: "morale" });
+					break;
+				}
+				case "draw": await this.draw(p, e.n); break;
+				case "discard": {
+					if (e.from === "hand") {
+						const picked = await this.pick(p, pl.hand.slice(), { min: Math.min(e.n, pl.hand.length), max: e.n, source: "hand", purpose: "discardPx", title: nm + ": " + e.n + " Karte(n) abwerfen" });
+						for (const c of picked) await this.discardCard(p, c);
+					} else if (e.t === "pick") {
+						const picked = await this.pick(p, pl.deck.slice(), { min: 0, max: e.n, source: "deck", purpose: "discardPx", title: nm + ": Bis zu " + e.n + " Karten aus dem Deck abwerfen" });
+						for (const c of picked) await this.discardCard(p, c);
+					} else {
+						for (let i = 0; i < e.n && pl.deck.length; i++) await this.discardCard(p, pl.deck[pl.deck.length - 1]);
+					}
+					break;
+				}
+				case "revive": {
+					const pool = pl.grave.filter(c => this.d(c).type === "unit" && !this.d(c).hero && this.hasTag(c, e.tag) && c.uid !== card.uid);
+					let c;
+					if (e.t === "rand") c = pool[this.rand(0, pool.length)];
+					else c = (await this.pick(p, pool, { source: "grave", purpose: "revive", title: nm + ": Einheit wiederbeleben" }))[0];
+					if (c) { this.detach(c); await this.placeAuto(c, p, true, { from: "grave" }); }
+					break;
+				}
+				case "reviveSelf": {
+					const l = this.locate(card.uid);
+					if (l && l.zone === "grave") { this.detach(card); await this.log(nm + " kehrt zurück."); await this.placeAuto(card, p, true, { from: "grave" }); }
+					break;
+				}
+				case "summon": {
+					const pool = pl.deck.concat(pl.hand).filter(c => c.key === e.key && c.uid !== card.uid).slice(0, e.n || 1);
+					for (const c of pool) { const from = this.locate(c.uid).zone; this.detach(c); await this.placeAuto(c, p, true, { from }); }
+					break;
+				}
+				case "spawn": {
+					if (!DEFS[e.key]) break;
+					for (let i = 0; i < k; i++) await this.placeAuto(this.newCard(e.key, p, true), p, true);
+					break;
+				}
+				case "consume": {
+					const fromBoard = e.from !== "grave";
+					const pool = fromBoard ? this.boardCards(p).filter(c => c.uid !== card.uid && this.isU(c)) : pl.grave.filter(c => this.d(c).type === "unit" && c.uid !== card.uid);
+					const t = (await this.pick(p, pool, { min: e.opt ? 0 : 1, source: fromBoard ? "board" : "grave", purpose: "consume", title: nm + ": Welche Einheit verschlingen?" }))[0];
+					if (!t) break;
+					let gain;
+					if (fromBoard) { gain = t.power; await this.fx("anim", { uid: t.uid, name: "scorch" }); const ok = await this.destroy(t, true); if (!ok) gain = 0; }
+					else { gain = this.d(t).base + (t.perm || 0); this.detach(t); this.s.banished.push(t); }
+					if (gain > 0 && this.locate(card.uid)) { this.addBoost(card, gain, false); await this.log(nm + " verschlingt " + this.d(t).name + " (+" + gain + ")."); }
+					this.recalc();
+					break;
+				}
+				case "lock": {
+					const pool = this.enemyTargets(p, e).filter(c => !c.locked);
+					const t = (await this.pick(p, pool, { purpose: "destroyOp", title: nm + ": Welche Einheit sperren?" }))[0];
+					if (t) { t.locked = true; this.recalc(); await this.fx("anim", { uid: t.uid, name: "lock" }); await this.log(this.d(t).name + " wird gesperrt."); }
+					break;
+				}
+				case "coins": pl.coins = (pl.coins || 0) + e.n; await this.log(this.name(p) + " erhält " + e.n + " Kronen (" + pl.coins + ")."); break;
+				case "pay": {
+					if ((pl.coins || 0) < e.cost) break;
+					const id = await this.option(p, nm + ": " + e.cost + " Kronen zahlen?", [{ id: "yes", label: "Zahlen (" + pl.coins + " vorhanden)" }, { id: "no", label: "Nicht zahlen" }], "yes", { show: [card.uid] });
+					if (id !== "yes") break;
+					pl.coins -= e.cost;
+					await this.log(this.name(p) + " zahlt " + e.cost + " Kronen.");
+					for (const t of [].concat(e.then || [])) await this.pxDo(card, t, ctx);
+					break;
+				}
+				case "reload": {
+					let list = this.boardCards(p).filter(c => c.uid !== card.uid && this.hasTag(c, "machine") && !c.locked && this.pxOf(c, "deploy").length);
+					if (e.t === "pick") list = await this.pick(p, list, { purpose: "reload", title: nm + ": Welche Maschine feuert erneut?" });
+					if (list.length) await this.log(nm + ": " + list.map(c => this.d(c).name).join(", ") + " feuert erneut.");
+					for (const c of list) for (const x of this.pxOf(c, "deploy")) if (x.fx !== "reload" && this.locate(c.uid)) await this.pxDo(c, x, { p, side: p });
+					break;
+				}
+				case "weather": await this.fetchWeather(p, e.type); break;
+				case "move": await this.movePick(p, op, e.n || 1, nm + ": Gegnerische Einheiten verschieben"); break;
+				case "special": {
+					const seen = new Set();
+					const pool = pl.deck.filter(c => this.d(c).type === "special" && !seen.has(c.key) && seen.add(c.key));
+					const c = (await this.pick(p, pool, { source: "deck", purpose: "playNow", title: nm + ": Spezialkarte aus dem Deck spielen" }))[0];
+					if (c) await this.playCardNow(p, c);
+					break;
+				}
+				case "steal": {
+					const pool = this.enemyTargets(p, e).filter(c => e.max === undefined || c.power <= e.max);
+					const t = (await this.pick(p, pool, { purpose: "destroyOp", title: nm + ": Welche Einheit übernehmen?" }))[0];
+					if (t) { const l = this.locate(t.uid); this.detach(t); await this.log(this.d(t).name + " wechselt die Seite."); await this.placeUnit(t, p, l.r, false); }
+					break;
+				}
+				case "poison": {
+					let list = [];
+					const pool = this.enemyTargets(p, e).filter(c => !this.isHero(c));
+					if (e.t === "pick") list = await this.pick(p, pool, { purpose: "damageOp", title: nm + ": Welche Einheit vergiften?" });
+					else if (e.t === "rand") { const pp = pool.slice(); while (list.length < k && pp.length) list.push(pp.splice(this.rand(0, pp.length), 1)[0]); }
+					else if (e.t === "strongest") { if (pool.length) { const mx = Math.max(...pool.map(c => c.power)); list = [pool.find(c => c.power === mx)]; } }
+					else if (e.t === "row") { const lc = this.locate(card.uid); const rr = lc && lc.zone === "row" ? lc.r : ctx.r; list = pool.filter(c => this.locate(c.uid).r === rr); }
+					else list = pool;
+					for (const c of list) c.poison = (c.poison || 0) + (e.n || 1);
+					if (list.length) { await this.fx("anims", { uids: list.map(c => c.uid), name: "curse" }); await this.log(nm + " vergiftet " + list.map(c => this.d(c).name).join(", ") + "."); }
+					break;
+				}
+				case "cleanse": {
+					const list = this.boardCards(p).filter(c => c.poison);
+					for (const c of list) c.poison = 0;
+					if (list.length) await this.fx("anims", { uids: list.map(c => c.uid), name: "medic" });
+					break;
+				}
+				case "venom": {
+					// jede vergiftete gegnerische Einheit erleidet sofort ihren Giftschaden
+					for (const c of this.boardCards(op).filter(c => c.poison && !this.isHero(c))) await this.damage(c, c.poison * (e.n || 1), true);
+					break;
+				}
+				case "sacrifice": {
+					const pool = this.boardCards(p).filter(c => this.isU(c) && (!card || c.uid !== card.uid));
+					const sug = pool.slice().sort((a, b) => (this.pxOf(b, "death").length - this.pxOf(a, "death").length) || (a.power - b.power));
+					const t = (await this.pick(p, pool, { min: e.opt ? 0 : 1, purpose: "fx", title: nm + ": Welche eigene Einheit opfern?", extra: { suggest: sug.slice(0, 1).map(c => c.uid) } }))[0];
+					if (t) await this.killMany([t]);
+					break;
+				}
+				case "drawPer": {
+					const n = Math.min(e.max || 9, e.what === "spies" ? this.spyCount(p) : 0);
+					if (n) await this.draw(p, n);
+					break;
+				}
+				case "kill": {
+					const pool = this.enemyTargets(p, e).filter(c => e.max === undefined || c.power <= e.max);
+					if (!pool.length) break;
+					let t;
+					if (e.t === "strongest") { const mx = Math.max(...pool.map(c => c.power)); t = pool.find(c => c.power === mx); }
+					else t = (await this.pick(p, pool, { purpose: "destroyOp", title: nm + ": Welche Einheit vernichten?" }))[0];
+					if (t) await this.killMany([t]);
+					break;
+				}
+			}
+		}
+		// Bonus aus dauerhaften Auren (Classic Plus)
+		auraBonus(card, side, r, selfOnly) {
+			let bonus = 0;
+			const d = this.d(card);
+			if (!selfOnly) for (const x of this.boardCards(side)) {
+				if (x.uid === card.uid || x.locked) continue;
+				for (const e of this.pxOf(x, "aura")) {
+					if (e.fx !== "tagAura" || !this.hasTag(card, e.tag)) continue;
+					if (e.scope === "row" && this.locate(x.uid).r !== r) continue;
+					bonus += e.n;
+				}
+			}
+			if (!selfOnly && (card.armor || 0) > 0 && this.boardCards(side).some(x => !x.locked && this.pxOf(x, "aura").some(e => e.fx === "armorBonus" && (e.scope !== "row" || this.locate(x.uid).r === r)))) bonus += card.armor;
+			if (!selfOnly) for (const x of this.row(side, r).special) for (const e of this.pxOf(x, "aura")) if (e.fx === "tagAura" && this.hasTag(card, e.tag)) bonus += e.n;
+			if (!card.locked) for (const e of this.pxOf(card, "aura")) {
+				if (e.fx === "selfPer") {
+					let n = 0;
+					if (e.what === "spies") for (let rr = 0; rr < 3; rr++) n += this.row(1 - side, rr).cards.filter(c => c.owner === side && this.spyLike(this.d(c))).length;
+					else if (e.what === "coins") n = this.s.players[side].coins || 0;
+					else if (e.what === "tag") n = this.boardCards(side).filter(c => c.uid !== card.uid && this.hasTag(c, e.tag)).length;
+					else if (e.what === "grave") n = this.s.players[side].grave.filter(c => this.hasTag(c, e.tag)).length;
+					else if (e.what === "poisoned") n = this.boardCards(1 - side).filter(c => c.poison > 0).length;
+					bonus += e.n * (e.max ? Math.min(n, e.max) : n);
+				}
+				if (e.fx === "weatherLord" && this.weatherGrid()[side][r].some(t => e.type === "any" || t === e.type)) bonus += e.n;
+			}
+			return bonus;
+		}
+		spyCount(side) { let n = 0; for (let rr = 0; rr < 3; rr++) n += this.row(1 - side, rr).cards.filter(c => c.owner === side && this.spyLike(this.d(c))).length; return n; }
+		weatherImmune(card, types) {
+			for (const e of this.pxOf(card, "aura")) if (e.fx === "weatherLord" && !card.locked && types.every(t => e.type === "any" || t === e.type)) return true;
+			return false;
+		}
+		async specialPlayed(p) {
+			const pl = this.s.players[p];
+			for (const c of pl.hand.concat(pl.deck)) for (const e of this.pxOf(c, "special")) if (e.fx === "boost") c.perm = (c.perm || 0) + e.n;
+		}
+
+		// =====================================================================================
 		// Novigrad Tavern Version (Regeln von Gwent Classic v5.0)
 		// =====================================================================================
-		spyLike(d) { return d.abilities.includes("spy") || (this.nt && (d.abilities.includes("emissary") || d.abilities.includes("ofiri_envoy"))); }
+		spyLike(d) { return d.abilities.includes("spy") || (this.ext && (d.abilities.includes("emissary") || d.abilities.includes("ofiri_envoy"))); }
 		leaderAb(p) { const pl = this.s.players[p]; return pl.leader ? this.d(pl.leader).abilities[0] : ""; }
 		async pick(p, pool, o = {}) {
 			pool = pool.filter(Boolean);

@@ -42,6 +42,28 @@
 		return v;
 	}
 
+	// Classic Plus: noch ausstehende Effekte grob bewerten (Rundenende, Passen, Zugende, Gift)
+	function pxPending(g, p, full) {
+		if (!g.px) return 0;
+		let v = 0;
+		const est = (c, e) => {
+			const n = (e.n || 1) * (e.k || 1);
+			if (e.fx === "damage" || e.fx === "boost") return e.t === "all" ? n * 2 : n;
+			if (e.fx === "pay") return (g.s.players[p].coins || 0) >= e.cost ? [].concat(e.then || []).reduce((a, t) => a + est(c, t), 0) : 0;
+			if (e.fx === "coins") return n * 0.6;
+			if (e.fx === "poison") return n * 1.5;
+			return 0;
+		};
+		for (const c of g.boardCards(p)) {
+			if (c.locked) continue;
+			for (const e of g.pxOf(c, "roundEnd")) v += est(c, e);
+			if (!g.s.players[p].passed) for (const e of g.pxOf(c, "pass")) v += est(c, e);
+			if (full) for (const e of g.pxOf(c, "turnEnd")) v += est(c, e) * 0.8;
+		}
+		for (const c of g.boardCards(1 - p)) if (c.poison) v += Math.min(c.power, c.poison * (full ? 1.5 : 0.5));
+		return v;
+	}
+
 	class AIController {
 		constructor(level = "normal") {
 			this.level = LEVELS[level] ? level : "normal";
@@ -59,6 +81,8 @@
 			const ctrl = { choose: (g, pp, req) => self.chooseHeuristic(g, pp, req), chooseAction: () => ({ type: "pass" }) };
 			const g = new E.Game({ state: st, sim: true, controllers: [ctrl, ctrl] });
 			await g.execute(p, action);
+			// Zugende-Effekte (Classic Plus) mitbewerten
+			if (g.px && action.type !== "pass" && !g.s.over) await g.turnEndPx(p);
 			g.recalc();
 			return g;
 		}
@@ -67,7 +91,7 @@
 			const op = 1 - p;
 			const before = { diff: game.total(p) - game.total(op), hv: this.handValue(game, p), ohv: this.handValue(game, op), oh: game.s.players[op].hand.length, h: game.s.players[p].hand.length };
 			const g = await this.simulate(game, p, action);
-			const after = { diff: g.total(p) - g.total(op), hv: this.handValue(g, p), ohv: this.handValue(g, op), h: g.s.players[p].hand.length };
+			const after = { diff: g.total(p) - g.total(op) + (g.px ? Math.round(pxPending(g, p, false) - pxPending(g, op, false)) : 0), hv: this.handValue(g, p), ohv: this.handValue(g, op), h: g.s.players[p].hand.length };
 			let playedValue = 0;
 			let playedCard = null;
 			if (action.type === "play") {
@@ -76,6 +100,7 @@
 			}
 			const swing = after.diff - before.diff;
 			let value = swing + (after.hv - before.hv + playedValue) - (after.ohv - before.ohv);
+			if (game.px) value += (pxPending(g, p, true) - pxPending(game, p, true)) - (pxPending(g, op, true) - pxPending(game, op, true));
 			if (action.type === "leader") {
 				const s = game.s;
 				const final = s.players[p].health === 1 || s.players[op].health === 1;
@@ -104,7 +129,7 @@
 			const s = game.s;
 			const op = 1 - p;
 			const me = s.players[p], opp = s.players[op];
-			const diff = game.total(p) - game.total(op);
+			const diff = game.total(p) - game.total(op) + (game.px ? Math.round(pxPending(game, p, false) - pxPending(game, op, false)) : 0);
 			const pass = { type: "pass" };
 			const opts = legal.filter(a => a.type !== "pass");
 			if (!opts.length) return pass;
@@ -263,6 +288,30 @@
 					return take(1)(cards.slice().sort((a, b) => cardValue(g.d(b)) - cardValue(g.d(a))));
 				case "move":
 					return [];
+				case "reload":
+					return take(1)(cards.slice().sort((a, b) => (g.d(b).px || []).length - (g.d(a).px || []).length));
+				case "consume": {
+					const src = req.source;
+					if (src === "grave") return take(1)(cards.slice().sort((a, b) => g.d(b).base - g.d(a).base));
+					const hasDeath = c => (g.d(c).px || []).some(e => e.on === "death");
+					const good = cards.filter(c => hasDeath(c) || c.power <= 2).sort((a, b) => (hasDeath(b) - hasDeath(a)) || (a.power - b.power));
+					if (good.length) return [good[0].uid];
+					return req.min ? take(1)(cards.slice().sort((a, b) => a.power - b.power)) : [];
+				}
+				case "damageOp": {
+					const n = req.n || 1;
+					const opSide = cards.filter(c => { const l = g.locate(c.uid); return !l || l.side !== p; });
+					const list = opSide.length ? opSide : cards;
+					const kill = list.filter(c => g.baseOf(c) + 0 - (c.armor || 0) <= n).sort((a, b) => b.power - a.power);
+					if (kill.length) return [kill[0].uid];
+					return take(1)(list.slice().sort((a, b) => b.power - a.power));
+				}
+				case "discardPx": {
+					const hasDis = c => (g.d(c).px || []).some(e => e.on === "discard");
+					const first = cards.filter(hasDis);
+					const rest = this.discardOrder(g, p, opts.filter(u => !first.some(c => c.uid === u))).map(x => x.c);
+					return first.concat(rest).slice(0, req.max).map(c => c.uid);
+				}
 			}
 			return opts.slice(0, req.max);
 		}

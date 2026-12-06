@@ -57,6 +57,7 @@
 		if (d.type === "leader") {
 			const ab = d.abilities[0];
 			const meta = A[ab] || {};
+			if (d.px && root.pxText) { out.push({ icon: null, name: "Anführerfähigkeit", desc: d.px.map(e => root.pxText(e)).join(" ") }); return out; }
 			out.push({ icon: null, name: meta.passive ? "Anführer (passiv)" : "Anführerfähigkeit", desc: meta.desc || "" });
 			return out;
 		}
@@ -72,7 +73,9 @@
 			if (ab === "berserker" && d.target && E.DEFS[d.target]) desc += " Wird zu: " + E.DEFS[d.target].name + " (" + E.DEFS[d.target].base + ").";
 			out.push({ icon: abilityIconName(ab), name: meta.name, desc });
 		}
-		if (d.key === "spe_storm") return [{ icon: "storm", name: A.storm.name, desc: A.storm.desc }];
+		if (d.key === "spe_storm" && !d.px) return [{ icon: "storm", name: A.storm.name, desc: A.storm.desc }];
+		if ((d.px || d.armor) && root.pxEffects) out.push(...root.pxEffects(d));
+		if (d.tags && d.tags.length && root.PX_TAGS) out.push({ icon: null, name: "Typ", desc: d.tags.map(t => root.PX_TAGS[t] || t).join(", "), tag: true });
 		if (d.hero) out.push({ icon: null, name: A.hero.name, desc: A.hero.desc, hero: true });
 		return out;
 	}
@@ -106,7 +109,9 @@
 			const b = badgeIcon(d);
 			if (b) html += '<div class="pw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
 		}
-		const ab = d.type === "unit" ? abilityIconName(mainAbility(d)) : null;
+		let ab = d.type === "unit" ? abilityIconName(mainAbility(d)) : null;
+		if (!ab && d.type === "unit" && d.px && root.PX_ICON) ab = root.PX_ICON[d.px[0].fx] || null;
+		if (!ab && d.type === "unit" && d.armor) ab = "shield";
 		if (ab) html += '<div class="ab" style="background-image:url(' + icon("card_ability_" + ab) + ')"></div>';
 		if (d.type === "unit" && d.abilities.length > 1) {
 			const ab2 = abilityIconName(d.abilities[d.abilities.length - 2]);
@@ -126,6 +131,17 @@
 		el.classList.toggle("buff", card.power > d.base);
 		el.classList.toggle("debuff", card.power < d.base);
 		el.classList.toggle("locked", !!card.locked);
+		let ar = el.querySelector(".armor");
+		if ((card.armor || 0) > 0) {
+			if (!ar) { ar = document.createElement("div"); ar.className = "armor"; el.appendChild(ar); }
+			if (ar.textContent !== String(card.armor)) ar.textContent = card.armor;
+		} else if (ar) ar.remove();
+		let po = el.querySelector(".poison");
+		if ((card.poison || 0) > 0) {
+			if (!po) { po = document.createElement("div"); po.className = "poison"; po.title = "Vergiftet: verliert am Ende jedes Zuges ihres Besitzers Stärke"; el.appendChild(po); }
+			const t = "☠" + (card.poison > 1 ? card.poison : "");
+			if (po.textContent !== t) po.textContent = t;
+		} else if (po) po.remove();
 	}
 
 	// Große Karte (Inspektor, Auswahl, Deckbuilder-Detail)

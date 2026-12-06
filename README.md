@@ -5,8 +5,9 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 
 ## Funktionen
 
-- **Zwei Spielmodi** (Umschalter im Hauptmenü):
+- **Drei Spielmodi** (Umschalter im Hauptmenü):
   - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
+  - **Classic Plus** – Klassisch erweitert: die 5 Originalfraktionen + Syndikat, rund 340 Karten, je Fraktion mehrere Archetypen, neue Mechaniken (Schaden, Rüstung, Gift, Kronen, Todeswunsch, Zugende-/Rundenende-Effekte, Verschlingen, Abwerfen), eigene Anführerfähigkeiten, 16 Starterdecks; Bronze-Karten bis 3×, Helden 1×, max. 40 Karten
   - **Novigrad Tavern Version** – Karten, Werte und Regeln von *Gwent Classic v5.0*: 15 Fraktionen (zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria & Rivia, Syndikat, Zerrikanien, Ofir, Novigrad), über 700 Karten, 62 Anführer, 59 Starterdecks und alle neuen Fähigkeiten (Dimensionstore, Runensteine, Flüche, Hinterhalt, Kamerad, Unsterblich …)
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
@@ -67,6 +68,7 @@ Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/ca
 | `rules.html` | Regeln auf Deutsch |
 | `css/style.css` | Gestaltung |
 | `javascript/cards.js`, `decks.js` | Klassische Karten und Starterdecks |
+| `javascript/cards_plus.js`, `decks_plus.js` | Karten und Starterdecks von Classic Plus |
 | `javascript/cards_nt.js`, `decks_nt.js` | Karten und Starterdecks der Novigrad Tavern Version (aus Gwent Classic v5.0) |
 | `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |
 | `javascript/gwent.js` | Spiel-Engine (ohne DOM, deterministisch) |

@@ -520,7 +520,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .game-root.spectate .hand .card { cursor: default; }
 
 /* Spielmodus Klassisch / Extended */
-.edition-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
+.edition-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
 .edition-switch button { border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; color: var(--muted); transition: .15s; }
 .edition-switch button b { display: block; font-family: var(--title); font-size: 1.05em; letter-spacing: .04em; color: var(--text); }
 .edition-switch button small { font-size: .78em; }
@@ -529,6 +529,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .edition-switch button.on b { color: var(--gold2); }
 .ed-badge { font-family: var(--title); font-size: .85em; letter-spacing: .06em; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--gold2); background: rgba(216, 178, 90, .1); white-space: nowrap; }
 .ed-badge[data-ed="extended"] { color: #9fd0ff; border-color: rgba(106, 168, 255, .5); background: rgba(106, 168, 255, .1); }
+.ed-badge[data-ed="plus"] { color: #ffc48a; border-color: rgba(255, 160, 80, .5); background: rgba(255, 160, 80, .1); }
 
 /* ==========================================================================
    Nilfgaard: Einheiten (keine Helden) mit schwarz-gold kariertem Rand
@@ -641,3 +642,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .modal-btns.many { flex-wrap: wrap; justify-content: center; }
 .modal-btns.many button { min-width: calc(var(--u) * 5.5); padding-left: 10px; padding-right: 10px; }
 .modal-cards .bigcard.static { cursor: default; }
+/* Classic Plus: Rüstung & Kronen */
+.card .armor { position: absolute; right: 4%; top: 4%; min-width: 1.6em; height: 1.6em; padding: 0 .25em; border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%; background: linear-gradient(#9fb2c4, #4d6070); color: #fff; font-weight: 800; font-size: calc(var(--u) * 1.35); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.5); z-index: 3; pointer-events: none; }
+.coins { position: absolute; right: 10px; bottom: 8px; font-weight: 800; color: #f0d27a; font-size: calc(var(--u) * 1.8); text-shadow: 0 1px 2px #000; }
+.card .poison { position: absolute; left: 4%; bottom: 22%; min-width: 1.5em; height: 1.5em; padding: 0 .2em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8bd36b, #2f6b1f); color: #10200a; font-weight: 800; font-size: calc(var(--u) * 1.25); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 6px rgba(120, 220, 90, .6); pointer-events: none; z-index: 3; }

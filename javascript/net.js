@@ -214,8 +214,8 @@
 					this.status("Der Raum ist bereits voll.", "error");
 					break;
 				case "hello": {
-					if ((m.edition || "extended") !== (this.opts.edition || "extended")) {
-						const nm = e => (e === "classic" ? "Klassisch" : "Novigrad Tavern Version");
+					if ((m.edition || "classic") !== (this.opts.edition || "classic")) {
+						const nm = e => (E.EDITIONS[e] || E.EDITIONS.classic).name;
 						this.status("Unterschiedlicher Spielmodus: Du spielst „" + nm(this.opts.edition) + "“, dein Gegner „" + nm(m.edition) + "“. Bitte beide denselben Modus wählen.", "error");
 						this.send({ t: "error", text: "Unterschiedlicher Spielmodus – bitte beide „" + nm(this.opts.edition) + "“ oder beide „" + nm(m.edition) + "“ wählen." });
 						return;
