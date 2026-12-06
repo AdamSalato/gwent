@@ -187,5 +187,9 @@
 		return wrap;
 	}
 
-	root.CardView = { small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };
+	function leaderMeta(d) {
+		if (d && d.px && root.pxText) return { passive: false, desc: d.px.map(e => root.pxText(e)).join(" ") };
+		return (d && root.ABILITIES[d.abilities[0]]) || {};
+	}
+	root.CardView = { leaderMeta, small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };
 })(window);

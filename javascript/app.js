@@ -206,7 +206,7 @@
 			const box = $("#deck-detail");
 			if (!d) { box.innerHTML = ""; return; }
 			const L = E.DEFS[d.leader];
-			const meta = root.ABILITIES[L.abilities[0]] || {};
+			const meta = CV.leaderMeta(L);
 			const f = root.FACTIONS[d.faction];
 			const v = E.validateDeck(d, S.edition);
 			box.style.setProperty("--fc", f.color);

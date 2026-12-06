@@ -395,5 +395,137 @@ var plus_card_dict = (function () {
 	set("sy_adriano_mink", { px: [{ on: "deploy", fx: "pay", cost: 2, then: [{ fx: "damage", t: "pick", n: 5 }] }] });
 	set("pk_whale_harpooner", { px: [{ on: "deploy", fx: "damage", t: "strongest", n: 2 }] });
 	set("sy_sigi_reuven", { strength: "7" });
+
+	// ------------------------------------------------------------------ Überarbeitung 2: weniger Schaden, mehr Typ-Synergien
+	// Nördliche Königreiche (Maschinen behalten ihren Beschuss)
+	set("nr_dethmold", { px: [{ on: "deploy", fx: "lock" }] });
+	set("nr_sheala", { px: [{ on: "deploy", fx: "armor", t: "row", n: 2 }] });
+	set("nr_philippa", { strength: "8", px: [{ on: "deploy", fx: "draw", n: 1 }] });
+	set("pr_redanian_archer", { px: [{ on: "deploy", fx: "boost", t: "row", tag: "soldier", n: 1 }] });
+	// Nilfgaard (Soldaten schießen weiterhin)
+	set("ne_cahir", { px: [{ on: "aura", fx: "selfPer", what: "tag", tag: "soldier", n: 1, max: 4 }] });
+	set("ne_vanhemar", { px: [{ on: "deploy", fx: "boost", t: "rand", z: "hand", n: 2 }] });
+	// Monster
+	set("mo_endrega", { px: [{ on: "death", fx: "boost", t: "rand", n: 2 }] });
+	set("mo_frightener", { px: [{ on: "death", fx: "draw", n: 1 }] });
+	set("mo_gryffin", { px: [{ on: "deploy", fx: "boost", t: "all", tag: "beast", n: 1 }] });
+	set("mo_wyvern", { px: [{ on: "deploy", fx: "poison", t: "pick", n: 1 }] });
+	set("pm_alp", { px: [{ on: "turnEnd", fx: "boost", t: "rand", tag: "beast", n: 1 }] });
+	set("mo_mighty_maiden", { px: [{ on: "death", fx: "boost", t: "row", n: 1 }] });
+	set("pm_rotfiend", { px: [{ on: "death", fx: "damage", t: "row", n: 2 }] });
+	// Scoia'tael
+	set("sc_vrihedd_brigade", { px: [{ on: "deploy", fx: "move", n: 1 }] });
+	set("sc_dol_archer", { px: [{ on: "special", fx: "boost", n: 1 }] });
+	set("sc_yaevinn", { px: [{ on: "deploy", fx: "tutor", type: "special" }] });
+	set("ps_vrihedd_dragoon", { px: [{ on: "deploy", fx: "move", n: 1 }] });
+	// Skellige – Langschiffe ohne Schaden, dafür ein reines Kanonenschiff
+	set("sk_war_longship", { px: P.sk_war_longship.px.filter(e => e.fx !== "damage") });
+	set("sk_light_longship", { px: P.sk_light_longship.px.filter(e => e.fx !== "damage") });
+	if (!P.sk_war_longship.px.length) delete P.sk_war_longship.px;
+	if (!P.sk_light_longship.px.length) delete P.sk_light_longship.px;
+	set("sk_war_longship", { strength: "3" });
+	add("pk_drakkar", "skellige", "siege", 3, "Dimun Drakkar", "skellige_war_longship_2", { count: "2", tags: "ship", px: [{ on: "turnEnd", fx: "damage", t: "strongest", n: 1 }] });
+	set("sk_brokva_archer", { px: [{ on: "deploy", fx: "boost", t: "rand", n: 2 }] });
+	set("sk_blueboy", { px: [{ on: "deploy", fx: "discard", from: "hand", n: 1 }, { on: "deploy", fx: "draw", n: 1 }] });
+	set("pk_harald", { px: [{ on: "deploy", fx: "damage", t: "rand", k: 4, n: 1 }] });
+	set("pk_svalblod", { px: [{ on: "discard", fx: "boost", t: "all", z: "hand", tag: "warrior", n: 1 }, { on: "hurt", fx: "boost", t: "self", n: 3 }] });
+	// Syndikat – Kronen nur noch über Karten
+	set("sy_hammond", { px: [{ on: "deploy", fx: "pay", cost: 3, then: [{ fx: "boost", t: "all", tag: "gang", n: 2 }] }] });
+	set("sy_salamandra_mage", { px: [{ on: "deploy", fx: "poison", t: "pick", n: 1 }] });
+	set("sy_sigi_reuven", { count: "1", px: [{ on: "deploy", fx: "coins", n: 3 }] });
+
+	// ------------------------------------------------------------------ Neutral: Hexer und berühmte Figuren
+	set("ntr_vesemir", { tags: "witcher", px: [{ on: "aura", fx: "selfPer", what: "tag", tag: "witcher", n: 1, max: 3 }] });
+	set("ntr_geralt", { tags: "witcher" });
+	set("ntr_triss", { px: [{ on: "deploy", fx: "move", n: 1 }, { on: "deploy", fx: "boost", t: "pick", n: 2 }] });
+	add("nx_eskel", "neutral", "close", 8, "Eskel", "witcher_universe_eskel", { ability: "hero", tags: "witcher", px: [{ on: "deploy", fx: "summon", key: "nx_lambert", n: 1 }] });
+	add("nx_lambert", "neutral", "close", 5, "Lambert", "witcher_universe_lambert", { count: "1", tags: "witcher", px: [{ on: "deploy", fx: "boost", t: "all", tag: "witcher", n: 2 }] });
+	add("nx_coen", "neutral", "close", 5, "Coën", "witcher_universe_coen", { count: "1", armor: 2, tags: "witcher", px: [{ on: "aura", fx: "selfPer", what: "tag", tag: "witcher", n: 1, max: 3 }] });
+	add("nx_leo_bonhart", "neutral", "close", 9, "Leo Bonhart", "witcher_universe_leo_bonhart", { ability: "hero", px: [{ on: "deploy", fx: "kill", t: "strongest", max: 6 }] });
+	add("nx_vilgefortz", "neutral", "ranged", 6, "Vilgefortz", "witcher_universe_vilgefortz_sorcerer", { ability: "hero", tags: "mage", px: [{ on: "deploy", fx: "sacrificeStrike" }] });
+	add("nx_dorregaray", "neutral", "ranged", 5, "Dorregaray of Vole", "witcher_universe_dorregaray", { ability: "hero", tags: "mage", px: [{ on: "deploy", fx: "cycle", n: 2, back: 1 }] });
+	add("nx_djinn", "neutral", "siege", 4, "Djinn", "witcher_universe_djinn", { ability: "hero", px: [{ on: "deploy", fx: "special" }] });
+	add("nx_iris", "neutral", "ranged", 3, "Iris von Everec", "witcher_universe_iris_von_everec", { ability: "hero", px: [{ on: "aura", fx: "selfPer", what: "grave", n: 1, max: 8 }] });
+	add("nx_phoenix", "neutral", "agile", 6, "Phoenix", "witcher_universe_phoenix", { ability: "hero", px: [{ on: "roundEnd", fx: "revive", t: "rand" }] });
+	add("nx_ortolan", "neutral", "siege", 4, "Grandmaster Ortolan", "witcher_universe_ortolan", { count: "1", tags: "mage", px: [{ on: "deploy", fx: "boost", t: "rand", z: "hand", n: 3 }] });
+	add("nx_bloody_baron", "neutral", "close", 6, "Bloody Baron", "witcher_universe_bloody_baron", { count: "1", px: [{ on: "deploy", fx: "consume", from: "board", opt: true }] });
+	add("nx_renfri", "neutral", "close", 5, "Renfri", "witcher_universe_renfri", { count: "1", px: [{ on: "pass", fx: "boost", t: "self", n: 4 }] });
+	add("nx_essi", "neutral", "ranged", 3, "Essi Daven", "witcher_universe_essi_daven", { count: "1", px: [{ on: "deploy", fx: "boost", t: "row", n: 2 }] });
+	add("nx_myrgtabrakke", "neutral", "siege", 7, "Myrgtabrakke", "witcher_universe_myrgtabrakke", { count: "1", px: [{ on: "hurt", fx: "boost", t: "self", n: 3 }] });
+	add("nx_alzur", "special", "", 0, "Alzur's Thunder", "special_sign_igni", { count: "1", px: [{ on: "play", fx: "damage", t: "pick", n: 6 }] });
+	add("nx_white_gull", "special", "", 0, "White Gull", "special_toussaint_wine", { count: "2", px: [{ on: "play", fx: "cleanse" }, { on: "play", fx: "boost", t: "all", n: 1 }] });
+	add("nx_portal", "special", "", 0, "Portal", "special_dimensional_door", { count: "1", px: [{ on: "play", fx: "tutor" }] });
+
+	// ------------------------------------------------------------------ Scoia'tael: Zauber-Kontrolle
+	add("ps_ithlinne", "scoiatael", "ranged", 5, "Ithlinne Aegli", "scoiatael_ithlinne", { ability: "hero", tags: "elf mage", px: [{ on: "aura", fx: "selfPer", what: "specials", n: 1, max: 6 }] });
+	add("ps_farseer", "scoiatael", "ranged", 3, "Elven Farseer", "scoiatael_farseer", { count: "2", tags: "elf mage", px: [{ on: "aura", fx: "selfPer", what: "specials", n: 1, max: 4 }] });
+	add("ps_aglais", "scoiatael", "ranged", 4, "Aglaïs", "scoiatael_aglais", { ability: "hero", tags: "elf mage", px: [{ on: "deploy", fx: "recast" }] });
+	add("ps_malena", "scoiatael", "close", 4, "Malena", "scoiatael_malena", { count: "1", tags: "elf", px: [{ on: "deploy", fx: "lock" }] });
+	add("ps_vines", "special scoiatael", "", 0, "Brokilon Vines", "special_sign_yrden", { count: "2", px: [{ on: "play", fx: "lock" }, { on: "play", fx: "lock" }] });
+	add("ps_dryad_venom", "special scoiatael", "", 0, "Dryad Venom", "special_morana", { count: "2", px: [{ on: "play", fx: "poison", t: "pick", n: 2 }] });
+	add("ps_westwind", "special scoiatael", "", 0, "Wind of Dol Blathanna", "special_stribog", { count: "2", px: [{ on: "play", fx: "move", n: 2 }] });
+	add("ps_memory", "special scoiatael", "", 0, "Memory of the Aen Seidhe", "special_veles", { count: "1", px: [{ on: "play", fx: "recast" }] });
+	add("ps_moonsong", "special scoiatael", "", 0, "Moon Song", "special_devana", { count: "2", px: [{ on: "play", fx: "draw", n: 1 }] });
+
+	// ------------------------------------------------------------------ Anführer: alle mit eigener, beschriebener Fähigkeit
+	lead("nr_foltest_lord", [{ on: "use", fx: "clearWeather" }, { on: "use", fx: "draw", n: 1 }]);
+	lead("nr_foltest_siegemaster", [{ on: "use", fx: "horn", r: 2 }]);
+	lead("ne_emhyr_imperial", [{ on: "use", fx: "weather", type: "pick" }]);
+	lead("ne_emhyr_relentless", [{ on: "use", fx: "stealGrave" }]);
+	lead("mo_eredin_commander", [{ on: "use", fx: "horn", r: 0 }]);
+	lead("mo_eredin_bringer_of_death", [{ on: "use", fx: "recall" }]);
+	lead("mo_eredin_destroyer", [{ on: "use", fx: "cycle", n: 2, back: 1 }]);
+	lead("mo_eredin_king", [{ on: "use", fx: "weather", type: "pick" }]);
+	lead("sc_francesca_queen", [{ on: "use", fx: "scorchRow", r: 0 }]);
+	lead("sc_francesca_beautiful", [{ on: "use", fx: "horn", r: 1 }]);
+	lead("sc_francesca_daisy", [{ on: "use", fx: "tutor", type: "special" }]);
+	set("sc_francesca_hope_of_the_aen_seidhe", { px: [{ on: "use", fx: "move", n: 2 }] });
+	set("pk_holger_leader", { px: [{ on: "use", fx: "boost", t: "all", tag: "warrior", n: 2 }] });
+	lead("sy_carlo_varese", [{ on: "use", fx: "scorchRow" }]);
+	lead("sy_cyprian_wiley", [{ on: "use", fx: "steal", max: 4 }]);
+	lead("sy_gudrun_bjornsdottir", [{ on: "use", fx: "spawn", key: "sy_flyndr_crew" }]);
+	lead("sy_cyrus_hemmelfart", [{ on: "use", fx: "lock" }]);
+	// Balance (Runde 3)
+	set("sc_elf_skirmisher", { strength: "3" });
+	set("ps_dwarf_mercenary", { strength: "4" });
+	set("sy_fence", { px: [{ on: "deploy", fx: "coins", n: 4 }] });
+	set("sy_payroll_specialist", { px: [{ on: "deploy", fx: "coins", n: 3 }] });
+	set("sy_halfling_safecracker", { px: [{ on: "deploy", fx: "coins", n: 3 }] });
+	set("sy_madame_luiza", { px: [{ on: "deploy", fx: "coins", n: 5 }] });
+	set("sy_nathaniel_pastodi", { px: [{ on: "deploy", fx: "coins", n: 2 }] });
+	set("sy_francis_bedlam", { px: [{ on: "use", fx: "coins", n: 6 }] });
+	set("pr_redanian_knight", { strength: "6" });
+	set("pr_tridam_infantry", { strength: "4" });
+	set("sc_isengrim", { px: [{ on: "aura", fx: "tagAura", tag: "elf", scope: "row", n: 1 }] });
+	set("sc_dol_infantry", { strength: "4" });
+	set("sy_px_ransacker", { strength: "5" });
+	set("sy_cleaver_gang", { strength: "4" });
+	set("pn_alba_pikeman", { strength: "4" });
+	set("pn_crossbowman", { strength: "4" });
+	set("pm_wh_rider", { strength: "5" });
+	set("ne_impera_brigade", { strength: "3" });
+	set("pk_greatsword", { strength: "4" });
+	set("pk_raider", { strength: "5" });
+	set("ne_young_emissary", { strength: "1" });
+	set("sc_vrihedd_cadet", { px: [{ on: "aura", fx: "selfPer", what: "tag", tag: "elf", n: 1, max: 3 }] });
+	set("ps_aelirenn", { px: [{ on: "deploy", fx: "summon", key: "sc_elf_skirmisher", n: 2 }] });
+	set("ps_mahakam_guard", { strength: "3" });
+	set("pn_rience", { px: [{ on: "aura", fx: "selfPer", what: "spies", n: 2, max: 3 }] });
+	set("mo_eredin_the_treacherous", { px: [{ on: "use", fx: "sacrifice" }, { on: "use", fx: "draw", n: 1 }] });
+	set("pr_battering_ram", { strength: "5" });
+	set("pr_kaedweni_knight", { strength: "7" });
+	set("pn_daerlan", { strength: "6" });
+	set("ps_trapper", { strength: "5" });
+	set("ne_impera_brigade", { px: [{ on: "aura", fx: "selfPer", what: "spies", n: 1, max: 3 }] });
+	set("mo_eredin_the_treacherous", { px: [{ on: "use", fx: "sacrifice" }, { on: "use", fx: "draw", n: 2 }] });
+	set("pm_wh_warrior", { strength: "6" });
+	set("pm_ice_troll", { strength: "6" });
+	set("sy_witch_hunter", { strength: "1" });
+	set("sc_elf_skirmisher", { count: "3" });
+	set("ps_elven_scout", { px: [{ on: "deploy", fx: "boost", t: "row", tag: "elf", n: 1 }], strength: "2" });
+	set("pn_officer", { px: [{ on: "aura", fx: "tagAura", tag: "soldier", scope: "row", n: 2 }] });
+	set("sy_whoreson_senior", { strength: "5" });
+	set("pk_drakkar", { strength: "4" });
+	set("pn_envoy", { strength: "2" });
 	return P;
 })();

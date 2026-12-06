@@ -1406,16 +1406,16 @@
 			if (s.flags.whiteflame) await this.fx("notify", { text: "Emhyr: Weiße Flamme hebt die Anführerfähigkeiten auf", icon: "nilfgaard" });
 			if (s.flags.medicCount === 2) await this.fx("notify", { text: "Weiße Königin: Sanitäter beleben 2 Einheiten", icon: "lyria_rivia" });
 			for (let p = 0; p < 2; p++) {
-				if (s.players[p].faction === "syndicate") {
+				if (s.players[p].faction === "syndicate" && !this.px) {
 					await this.placeAuto(this.newCard("sy_sigi_reuven", p, false), p, true);
 				}
-				if (this.px && s.players[p].faction === "syndicate") s.players[p].coins = 3;
 				if (this.nt && abs[p] === "ofir_aamad_crown" && DEFS.ofir_ofieri_prince) {
 					await this.placeAuto(this.newCard("ofir_ofieri_prince", p, false), p, true);
 				}
 			}
 			// Wer beginnt?
-			const scoia = [0, 1].filter(p => s.players[p].faction === "scoiatael");
+			// Classic Plus: keine Fraktionsfähigkeiten – immer Münzwurf
+			const scoia = this.px ? [] : [0, 1].filter(p => s.players[p].faction === "scoiatael");
 			if (scoia.length === 1) {
 				const p = scoia[0];
 				const ans = await this.ask(p, { kind: "option", purpose: "first", title: "Scoia'tael: Wer soll beginnen?", options: [{ id: "me", label: "Ich beginne" }, { id: "op", label: "Gegner beginnt" }] });
@@ -1459,7 +1459,7 @@
 			for (let side = 0; side < 2; side++) for (const c of this.boardCards(side)) c.noRemove = false;
 			await this.fx("roundStart", { round: s.round });
 			const prev = s.history[s.round - 2];
-			if (this.px && s.round > 1) for (let p = 0; p < 2; p++) if (s.players[p].faction === "syndicate") {
+			if (false) for (let p = 0; p < 2; p++) if (s.players[p].faction === "syndicate") {
 				s.players[p].coins = (s.players[p].coins || 0) + 2;
 				await this.fx("notify", { text: this.name(p) + " erhält 2 Kronen (Syndikat)", icon: "syndicate" });
 			}
@@ -1468,7 +1468,7 @@
 				const pl = s.players[p];
 				if (pl.faction === "witcher_universe") pl.factionUses = 1;
 				if (!prev) continue;
-				if (pl.faction === "realms" && prev.winner === p && pl.deck.length) {
+				if (pl.faction === "realms" && prev.winner === p && pl.deck.length && !this.px) {
 					await this.draw(p, 1);
 					await this.fx("notify", { text: this.name(p) + " zieht eine Karte (Nördliche Königreiche)", icon: "realms" });
 				}
@@ -1491,7 +1491,7 @@
 					}
 				}
 			}
-			if (s.round === 3) {
+			if (s.round === 3 && !this.px) {
 				for (let p = 0; p < 2; p++) {
 					const pl = s.players[p];
 					if (pl.faction !== "skellige") continue;
@@ -1568,7 +1568,7 @@
 			let diff = t[0] - t[1];
 			let nilfDraw = false;
 			if (diff === 0) {
-				const n0 = s.players[0].faction === "nilfgaard", n1 = s.players[1].faction === "nilfgaard";
+				const n0 = !this.px && s.players[0].faction === "nilfgaard", n1 = !this.px && s.players[1].faction === "nilfgaard";
 				if (n0 !== n1) { diff = n0 ? 1 : -1; nilfDraw = true; }
 			}
 			const winner = diff > 0 ? 0 : diff < 0 ? 1 : null;
@@ -1576,7 +1576,7 @@
 			// Rundenende-Effekte
 			if (this.ext) await this.roundEndNT();
 			for (let p = 0; p < 2; p++) {
-				if (this.nt || s.players[p].faction !== "monsters") continue;
+				if (this.nt || this.px || s.players[p].faction !== "monsters") continue;
 				const units = this.boardCards(p).filter(c => this.isU(c) && !c.noRemove);
 				if (units.length) {
 					const c = units[this.rand(0, units.length)];
@@ -1685,6 +1685,10 @@
 			this.recalc();
 			await this.fx("anim", { uid: c.uid, name: poison ? "curse" : "scorch" });
 			if (this.baseOf(c) <= 0) await this.killMany([c]);
+			else if (n > 0 && !poison && this.pxOf(c, "hurt").length) {
+				const l = this.locate(c.uid);
+				if (l && l.zone === "row" && !c.locked) await this.runPx(c, "hurt", { p: l.side, side: l.side, r: l.r });
+			}
 		}
 		// Gift: vergiftete Einheiten verlieren am Ende jedes Zuges ihres Besitzers 1 Stärke je Giftstufe
 		async poisonTick(side) {
@@ -1844,7 +1848,65 @@
 					for (const c of list) for (const x of this.pxOf(c, "deploy")) if (x.fx !== "reload" && this.locate(c.uid)) await this.pxDo(c, x, { p, side: p });
 					break;
 				}
-				case "weather": await this.fetchWeather(p, e.type); break;
+				case "weather":
+					if (e.type === "pick") {
+						const seen = new Set();
+						const pool = pl.deck.filter(c => this.d(c).type === "weather" && !seen.has(c.key) && seen.add(c.key));
+						const c = (await this.pick(p, pool, { source: "deck", purpose: "weather", title: nm + ": Wetterkarte aus dem Deck spielen" }))[0];
+						if (c) { this.detach(c); await this.playWeather(c, p); }
+					} else await this.fetchWeather(p, e.type);
+					break;
+				case "clearWeather": await this.fx("weather", { name: "clear" }); await this.clearWeather(); break;
+				case "horn": await this.leaderHorn(p, e.r); break;
+				case "scorchRow": {
+					let r = e.r;
+					if (r === undefined) {
+						const rows = [0, 1, 2].filter(x => this.canScorchRow(op, x));
+						if (!rows.length) break;
+						const id = await this.option(p, nm + ": Welche gegnerische Reihe versengen?", rows.map(x => ({ id: "r" + x, label: ["Nahkampf", "Fernkampf", "Belagerung"][x] + " (" + this.rowTotal(op, x) + ")" })), "r" + rows.sort((a, b) => this.rowTotal(op, b) - this.rowTotal(op, a))[0]);
+						r = Number(String(id).slice(1));
+					}
+					await this.scorchRow(op, r);
+					break;
+				}
+				case "recall": case "stealGrave": {
+					const src = e.fx === "recall" ? pl.grave : this.s.players[op].grave;
+					const pool = src.filter(c => this.isU(c));
+					const c = (await this.pick(p, pool, { source: e.fx === "recall" ? "grave" : "grave_op", purpose: "toHand", title: nm + ": Einheit auf die Hand nehmen" }))[0];
+					if (c) { this.toHand(p, c); await this.fx("draw", { p, n: 1 }); await this.log(this.name(p) + " nimmt " + this.d(c).name + " auf die Hand."); }
+					break;
+				}
+				case "cycle": {
+					await this.draw(p, e.n || 1);
+					const back = await this.pick(p, pl.hand.slice(), { min: Math.min(e.back || 1, pl.hand.length), max: e.back || 1, source: "hand", purpose: "discard", title: nm + ": " + (e.back || 1) + " Handkarte(n) unter das Deck legen" });
+					for (const c of back) this.toBottom(p, c);
+					this.recalc();
+					break;
+				}
+				case "tutor": {
+					const pool = pl.deck.filter(c => e.type ? this.d(c).type === e.type : this.hasTag(c, e.tag));
+					const c = (await this.pick(p, pool, { source: "deck", purpose: "toHand", title: nm + ": Karte aus dem Deck auf die Hand nehmen" }))[0];
+					if (c) { this.toHand(p, c); await this.fx("draw", { p, n: 1 }); }
+					break;
+				}
+				case "recast": {
+					const seen = new Set();
+					const pool = pl.grave.filter(c => this.d(c).type === "special" && !seen.has(c.key) && seen.add(c.key) && this.cardActions(p, c).length);
+					const c = (await this.pick(p, pool, { source: "grave", purpose: "playNow", title: nm + ": Spezialkarte aus dem Friedhof erneut spielen" }))[0];
+					if (c) await this.playCardNow(p, c);
+					break;
+				}
+				case "sacrificeStrike": {
+					const pool = this.boardCards(p).filter(c => this.isU(c) && (!card || c.uid !== card.uid));
+					const sug = pool.slice().sort((a, b) => (this.pxOf(b, "death").length - this.pxOf(a, "death").length) || (b.power - a.power));
+					const t = (await this.pick(p, pool, { min: 0, max: 1, purpose: "fx", title: nm + ": Welche eigene Einheit opfern?", extra: { suggest: sug.slice(0, 1).map(c => c.uid) } }))[0];
+					if (!t) break;
+					const v = t.power;
+					await this.killMany([t]);
+					const en = this.enemyTargets(p, e);
+					if (en.length && v > 0) { const mx = Math.max(...en.map(c => c.power)); await this.damage(en.find(c => c.power === mx), v); }
+					break;
+				}
 				case "move": await this.movePick(p, op, e.n || 1, nm + ": Gegnerische Einheiten verschieben"); break;
 				case "special": {
 					const seen = new Set();
@@ -1927,6 +1989,7 @@
 					else if (e.what === "tag") n = this.boardCards(side).filter(c => c.uid !== card.uid && this.hasTag(c, e.tag)).length;
 					else if (e.what === "grave") n = this.s.players[side].grave.filter(c => this.hasTag(c, e.tag)).length;
 					else if (e.what === "poisoned") n = this.boardCards(1 - side).filter(c => c.poison > 0).length;
+					else if (e.what === "specials") n = this.s.players[side].grave.filter(c => this.d(c).type !== "unit").length;
 					bonus += e.n * (e.max ? Math.min(n, e.max) : n);
 				}
 				if (e.fx === "weatherLord" && this.weatherGrid()[side][r].some(t => e.type === "any" || t === e.type)) bonus += e.n;

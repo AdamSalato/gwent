@@ -297,7 +297,7 @@
 		}
 		renderLeader() {
 			const d = E.DEFS[this.deck.leader];
-			const meta = root.ABILITIES[d.abilities[0]] || {};
+			const meta = CV.leaderMeta(d);
 			const f = root.FACTIONS[this.deck.faction];
 			this.$(".db-leader").innerHTML = `
 				<div class="lart" style="background-image:${CV.artBg(d, true)}" title="Anführer wechseln"></div>
@@ -430,7 +430,7 @@
 			const body = document.createElement("div");
 			body.className = "leader-pick";
 			for (const d of leaders) {
-				const meta = root.ABILITIES[d.abilities[0]] || {};
+				const meta = CV.leaderMeta(d);
 				const it = document.createElement("button");
 				it.type = "button";
 				it.className = "lp-item" + (d.key === this.deck.leader ? " on" : "");

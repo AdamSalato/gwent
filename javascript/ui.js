@@ -544,7 +544,7 @@
 			const opts = this.optionsFor("leader");
 			const pl = this.game.s.players[this.local];
 			if (!opts.length) {
-				const meta = root.ABILITIES[this.game.d(pl.leader).abilities[0]] || {};
+				const meta = CV.leaderMeta(this.game.d(pl.leader));
 				this.toast(this.game.s.flags.whiteflame ? "Anführerfähigkeiten sind aufgehoben." : !pl.leaderAvailable ? (meta.passive ? "Passive Fähigkeit – wirkt automatisch." : "Anführerfähigkeit bereits genutzt.") : "Gerade kein gültiges Ziel.");
 				return this.showDetailModal(pl.leader.uid);
 			}
