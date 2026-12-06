@@ -102,7 +102,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .fchip img { width: 20px; height: 22px; object-fit: contain; }
 .fchip:hover { color: var(--text); border-color: var(--fc, var(--gold)); }
 .fchip.on { color: #fff; border-color: var(--fc, var(--gold)); background: color-mix(in srgb, var(--fc, var(--gold)) 28%, transparent); }
-.deck-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; padding: 4px 6px 30px 2px; align-content: start; }
+.deck-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; padding: 4px 6px 30px 2px; align-content: start; grid-auto-rows: max-content; }
 .deck-tile { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); cursor: pointer; padding: 0; background: #1b1610; text-align: left; transition: transform .18s, box-shadow .18s, border-color .18s; }
 .deck-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--fc); }
 .deck-tile.on { border-color: var(--gold2); box-shadow: 0 0 0 2px var(--gold), 0 12px 34px rgba(216, 178, 90, .25); }
@@ -230,7 +230,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .db-badge.warn { background: rgba(216, 178, 90, .12); color: var(--gold2); }
 .db-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .db-actions .btn { padding: .42em .85em; font-size: .9em; }
-.db-factions { display: flex; gap: 4px; padding: 8px 14px; overflow-x: auto; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.db-factions { display: flex; gap: 4px; padding: 8px 14px; flex-wrap: wrap; overflow-x: auto; border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .db-factions button { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; white-space: nowrap; }
 .db-factions button img { width: 22px; height: 24px; object-fit: contain; }
 .db-factions button:hover { color: var(--text); background: rgba(255, 255, 255, .04); }
@@ -243,7 +243,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .db-filters .seg button { padding: .32em .65em; font-size: .85em; }
 .db-filters select { font-size: .88em; }
 .chk { display: flex; align-items: center; gap: 6px; font-size: .85em; color: var(--muted); cursor: pointer; }
-.db-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; padding: 4px 6px 40px 2px; align-content: start; }
+.db-grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; padding: 4px 6px 40px 2px; align-content: start; grid-auto-rows: max-content; }
 .tile { position: relative; cursor: pointer; transition: transform .15s; content-visibility: auto; contain-intrinsic-size: auto 210px; }
 .tile:hover { transform: translateY(-3px); }
 .tile:hover .bigcard { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
@@ -635,3 +635,9 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 	background: var(--grain-soft) 400px 0 / 1200px 200px, linear-gradient(180deg, #634229 0%, #583921 55%, #4d311c 100%);
 }
 .row.horned { background: var(--grain-soft) 0 0 / 1200px 200px, linear-gradient(180deg, #84592f 0%, #744d29 55%, #654224 100%); }
+
+/* Novigrad Tavern Version: zusätzliche Wetter, Auswahl-Buttons */
+.row[data-weather="sandstorm"] .rwx { opacity: .55; background-image: url("../images/icons/overlay_sandstorm.png"); }
+.modal-btns.many { flex-wrap: wrap; justify-content: center; }
+.modal-btns.many button { min-width: calc(var(--u) * 5.5); padding-left: 10px; padding-right: 10px; }
+.modal-cards .bigcard.static { cursor: default; }

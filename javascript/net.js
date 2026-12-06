@@ -8,7 +8,7 @@
  */
 (function (root) {
 	const E = root.GwentEngine;
-	const PROTO = 3;
+	const PROTO = 4;
 	const PEER_PREFIX = "gwent-classic-v4-";
 	const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	const PEERJS_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
@@ -214,15 +214,15 @@
 					this.status("Der Raum ist bereits voll.", "error");
 					break;
 				case "hello": {
-					if (m.proto !== PROTO || m.data !== dataVersion()) {
-						this.status("Versionen passen nicht zusammen – bitte beide die Seite neu laden.", "error");
-						this.send({ t: "error", text: "Version stimmt nicht überein" });
-						return;
-					}
 					if ((m.edition || "extended") !== (this.opts.edition || "extended")) {
 						const nm = e => (e === "classic" ? "Klassisch" : "Novigrad Tavern Version");
 						this.status("Unterschiedlicher Spielmodus: Du spielst „" + nm(this.opts.edition) + "“, dein Gegner „" + nm(m.edition) + "“. Bitte beide denselben Modus wählen.", "error");
 						this.send({ t: "error", text: "Unterschiedlicher Spielmodus – bitte beide „" + nm(this.opts.edition) + "“ oder beide „" + nm(m.edition) + "“ wählen." });
+						return;
+					}
+					if (m.proto !== PROTO || m.data !== dataVersion()) {
+						this.status("Versionen passen nicht zusammen – bitte beide die Seite neu laden.", "error");
+						this.send({ t: "error", text: "Version stimmt nicht überein" });
 						return;
 					}
 					const v = E.validateDeck(m.deck, this.opts.edition);

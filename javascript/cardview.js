@@ -2,8 +2,8 @@
 // Darstellung von Karten: kleine Spielfeldkarten, große Ansicht, Listenzeilen, Effekttexte
 (function (root) {
 	const E = root.GwentEngine;
-	const POWER_ICONS = ["bank", "cintra_slaughter", "clear", "decoy", "fog", "frost", "horn", "knockback", "lock", "mardroeme", "rain", "scorch", "seize", "shield", "storm", "toussaint_wine", "witch_hunt"];
-	const ROW_DE = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Beweglich", weather: "Wetter", leader: "Anführer" };
+	const POWER_ICONS = ["bank", "cintra_slaughter", "clear", "decoy", "fog", "frost", "horn", "knockback", "lock", "mardroeme", "rain", "scorch", "seize", "shield", "storm", "toussaint_wine", "witch_hunt", "chernobog", "cull", "curse", "decoration", "devana", "morana", "perun", "royal_decree", "skellige_fleet", "stribog", "svarog", "triglav", "veles", "zoria", "omen", "trade"];
+	const ROW_DE = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Beweglich", agile_cr: "Nah-/Fernkampf", agile_cs: "Nahkampf/Belagerung", agile_rs: "Fernkampf/Belagerung", agile_crs: "Alle Reihen", weather: "Wetter", leader: "Anführer" };
 
 	function esc(s) {
 		return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -29,11 +29,11 @@
 	}
 	function mainAbility(d) {
 		if (d.abilities.length) return d.abilities[d.abilities.length - 1];
-		if (d.row === "agile") return "agile";
+		if (d.agile) return "agile";
 		return null;
 	}
 	function badgeIcon(d) {
-		if (d.type === "weather") return d.key === "spe_storm" ? "storm" : d.abilities[0];
+		if (d.type === "weather") return d.key === "spe_storm" ? "storm" : d.abilities[d.abilities.length - 1];
 		if (d.type === "special") {
 			let a = d.abilities[0] || "";
 			if (/^shield/.test(a)) a = "shield";
@@ -60,7 +60,7 @@
 			out.push({ icon: null, name: meta.passive ? "Anführer (passiv)" : "Anführerfähigkeit", desc: meta.desc || "" });
 			return out;
 		}
-		if (d.row === "agile") out.push({ icon: "agile", name: A.agile.name, desc: A.agile.desc });
+		if (d.agile) { const m = A[d.row] || A.agile; out.push({ icon: "agile", name: m.name, desc: m.desc }); }
 		for (const ab of d.abilities.slice().reverse()) {
 			const meta = A[ab];
 			if (!meta) continue;

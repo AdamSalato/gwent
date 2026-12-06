@@ -16,7 +16,7 @@
 
 	function groupOf(d) {
 		if (d.type !== "unit") return "special";
-		return d.row;
+		return d.agile ? "agile" : d.row;
 	}
 	function sortCards(a, b, mode) {
 		if (mode === "name") return a.name.localeCompare(b.name);
@@ -317,7 +317,8 @@
 			if (f.origin === "faction" && d.neutral) return false;
 			if (f.avail && (this.deck.cards.get(d.key) || 0) >= d.count) return false;
 			switch (f.type) {
-				case "close": case "ranged": case "siege": case "agile": if (d.type !== "unit" || d.row !== f.type) return false; break;
+				case "close": case "ranged": case "siege": if (d.type !== "unit" || d.row !== f.type) return false; break;
+				case "agile": if (d.type !== "unit" || !d.agile) return false; break;
 				case "hero": if (!d.hero) return false; break;
 				case "special": if (d.type !== "special") return false; break;
 				case "weather": if (d.type !== "weather") return false; break;

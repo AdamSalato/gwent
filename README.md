@@ -1,13 +1,13 @@
 # Gwent – Browser-Edition
 
 Das Kartenspiel Gwent aus *The Witcher 3* im Browser – gegen die KI oder online gegen Freunde.
-Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) bzw. der Version 3.1 (RandomPianist), wurde aber komplett neu aufgebaut.
+Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.1 bzw. 5.0), wurde aber komplett neu aufgebaut.
 
 ## Funktionen
 
 - **Zwei Spielmodi** (Umschalter im Hauptmenü):
   - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
-  - **Novigrad Tavern Version** – alle Fan-Erweiterungen: 10 Fraktionen, 44 Anführer, 26 Starterdecks
+  - **Novigrad Tavern Version** – Karten, Werte und Regeln von *Gwent Classic v5.0*: 15 Fraktionen (zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria & Rivia, Syndikat, Zerrikanien, Ofir, Novigrad), über 700 Karten, 62 Anführer, 59 Starterdecks und alle neuen Fähigkeiten (Dimensionstore, Runensteine, Flüche, Hinterhalt, Kamerad, Unsterblich …)
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
 - **Online gegen Menschen**: Raum erstellen, Code oder Link teilen, spielen – ohne eigenen Server (WebRTC über PeerJS)
@@ -56,8 +56,8 @@ Jeder Zug wird per Prüfsumme abgeglichen; bei Abweichungen erscheint ein Hinwei
 }
 ```
 
-Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige`, `witcher_universe`, `toussaint`, `lyria_rivia`, `syndicate`, `zerrikania`.
-Kartenschlüssel stehen in `javascript/cards.js`. Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
+Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige` – in der Novigrad Tavern Version zusätzlich `redania`, `toussaint`, `velen`, `wild_hunt`, `witcher_universe`, `lyria_rivia`, `syndicate`, `zerrikania`, `ofir`, `novigrad`.
+Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/cards_nt.js` (Novigrad Tavern Version). Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
 
 ## Projektstruktur
 
@@ -66,7 +66,8 @@ Kartenschlüssel stehen in `javascript/cards.js`. Eine Liste mehrerer Decks (`[ 
 | `index.html` | Die komplette App (Menü, Deckwahl, Deckbuilder, Spiel) |
 | `rules.html` | Regeln auf Deutsch |
 | `css/style.css` | Gestaltung |
-| `javascript/cards.js`, `decks.js` | Kartendaten und Starterdecks (aus der Vorlage) |
+| `javascript/cards.js`, `decks.js` | Klassische Karten und Starterdecks |
+| `javascript/cards_nt.js`, `decks_nt.js` | Karten und Starterdecks der Novigrad Tavern Version (aus Gwent Classic v5.0) |
 | `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |
 | `javascript/gwent.js` | Spiel-Engine (ohne DOM, deterministisch) |
 | `javascript/ai.js` | KI-Gegner |
@@ -77,6 +78,15 @@ Kartenschlüssel stehen in `javascript/cards.js`. Eine Liste mehrerer Decks (`[ 
 | `tools/make_thumbs.py` | Erzeugt WebP-Vorschaubilder |
 
 Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
+
+## Bilder für die Novigrad Tavern Version
+
+Die neuen Fraktionen brauchen die Kartenbilder und Symbole aus Gwent Classic v5.0. Einmalig in den Projektordner kopieren (vorhandene Dateien werden nicht überschrieben):
+
+```bash
+cp -n ../../gwent-classic-v5.0-main/gwent-classic-v5.0-main/img/sm/* images/sm/
+cp -n ../../gwent-classic-v5.0-main/gwent-classic-v5.0-main/img/icons/* images/icons/
+```
 
 ## Aus der alten Version nicht mehr benötigt
 

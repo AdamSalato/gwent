@@ -92,7 +92,7 @@ var ABILITIES = {
 	rarog: { leader: true, desc: "Nimm eine zufällige Karte aus deinem Friedhof auf die Hand, der Rest wird ins Deck gemischt." }
 };
 
-var ROW_NAMES = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Nah-/Fernkampf", weather: "Wetter", leader: "Anführer", "": "Spezial" };
+var ROW_NAMES = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Nah-/Fernkampf", agile_cr: "Nah-/Fernkampf", agile_cs: "Nah-/Belagerung", agile_rs: "Fern-/Belagerung", agile_crs: "Alle Reihen", weather: "Wetter", leader: "Anführer", "": "Spezial" };
 
 var FACTIONS = {
 	realms: { name: "Nördliche Königreiche", short: "Nördliche Königreiche", color: "#3b6fb6", passive: "Ziehe eine Karte, wenn du eine Runde gewinnst." },
@@ -108,4 +108,119 @@ var FACTIONS = {
 };
 var FACTION_ORDER = ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "witcher_universe", "toussaint", "lyria_rivia", "syndicate", "zerrikania"];
 
-if (typeof module !== "undefined") module.exports = { ABILITIES, ROW_NAMES, FACTIONS, FACTION_ORDER };
+// ---------------------------------------------------------------------------------------------
+// Novigrad Tavern Version (Regeln von Gwent Classic v5.0): Ergänzungen und abweichende Texte.
+// Die Engine blendet diese Einträge beim Wechsel in den Modus ein (GwentEngine.useEdition).
+var ABILITIES_NT = {
+	agile: { name: "Beweglich (Nah/Fern)", icon: "agile", desc: "Kann in die Nahkampf- oder die Fernkampfreihe gelegt werden." },
+	agile_cr: { name: "Beweglich (Nah/Fern)", icon: "agile", desc: "Kann in die Nahkampf- oder die Fernkampfreihe gelegt werden." },
+	agile_cs: { name: "Beweglich (Nah/Belagerung)", icon: "agile", desc: "Kann in die Nahkampf- oder die Belagerungsreihe gelegt werden." },
+	agile_rs: { name: "Beweglich (Fern/Belagerung)", icon: "agile", desc: "Kann in die Fernkampf- oder die Belagerungsreihe gelegt werden." },
+	agile_crs: { name: "Beweglich (alle Reihen)", icon: "agile", desc: "Kann in jede Kampfreihe gelegt werden." },
+	hero: { name: "Held", icon: null, desc: "Wird von keiner Spezialkarte, keinem Wetter und keiner Fähigkeit beeinflusst (außer sie entziehen den Heldenstatus)." },
+	clear: { name: "Klares Wetter", icon: null, desc: "Entfernt alle Wettereffekte vom Spielfeld." },
+	frost: { name: "Klirrender Frost", icon: null, desc: "Setzt die Stärke aller Nahkampfeinheiten beider Spieler auf 1. Trägt eine Einheit diese Fähigkeit, spielt sie die passende Wetterkarte aus deinem Deck." },
+	storm: { name: "Skellige-Sturm", icon: null, desc: "Wähle: Nah- und Fernkampfreihe oder Fern- und Belagerungsreihe beider Spieler werden auf 1 gesetzt." },
+	white_frost: { name: "Weißer Frost", icon: null, desc: "Setzt die Stärke aller Einheiten in den 2 angegebenen Reihen beider Spieler auf 1." },
+	sandstorm: { name: "Sandsturm", icon: null, desc: "Setzt die Stärke aller Nah- und Fernkampfeinheiten beider Spieler auf 1." },
+	sandstorm_immunity: { name: "Sandsturm-Immunität", icon: "sandstorm_immunity", desc: "Sandsturm wirkt nicht auf diese Einheit." },
+	spider_web: { name: "Riesenspinnennetze", icon: null, desc: "Setzt die Stärke aller Nahkampfeinheiten beider Spieler auf 1." },
+	tse_tse: { name: "Tsetsefliegen", icon: null, desc: "Setzt die Stärke aller Fernkampfeinheiten beider Spieler auf 1." },
+	dragon_wrath: { name: "Drachenzorn", icon: null, desc: "Setzt die Stärke aller Belagerungseinheiten beider Spieler auf 1." },
+	fog_summoning: { name: "Nebelruf", icon: "fog_summoning", desc: "Wird „Undurchdringlicher Nebel“ gespielt, kommt diese Karte aus Deck oder Friedhof aufs Feld. Nebel wirkt nicht auf sie." },
+	adaptive: { name: "Anpassungsfähig", icon: "adaptive", desc: "Unter Wettereinfluss beträgt die Stärke 2 statt 1." },
+	toussaint_wine: { name: "Toussaint-Wein", icon: "toussaint_wine", desc: "Auf Nah- oder Fernkampfreihe: +3 Stärke für alle Einheiten der Reihe. Max. 1 pro Reihe." },
+	witch_hunt: { name: "Hexenjagd", icon: "witch_hunt", desc: "Vernichtet die schwächste Einheit der gegenüberliegenden gegnerischen Reihe (bei Gleichstand wählst du)." },
+	cull: { name: "Auslese", icon: "cull", desc: "Vernichtet die schwächste(n) Einheit(en) auf dem gesamten Spielfeld (keine Helden, keine geschützten Reihen)." },
+	comrade: { name: "Kamerad", icon: "comrade", desc: "Schützt eine eigene Einheit einmal vor der Vernichtung – auf Wunsch zusätzlich sich selbst." },
+	invoke: { name: "Anrufung", icon: "invoke", desc: "Ruft eine der zugehörigen Karten aus deinem Deck aufs Feld." },
+	emissary: { name: "Gesandter", icon: "emissary", desc: "Wird auf die Seite des Gegners gelegt. Ziehe 1 Karte – oder sieh dir die obersten 4 Karten deines Decks an und lege beliebige davon unter das Deck." },
+	necrophage: { name: "Nekrophage", icon: "necrophage", desc: "Mische bis zu 2 Einheiten aus deinem Friedhof zurück in dein Deck." },
+	goetia: { name: "Goetia", icon: "goetia", desc: "Nimm eine Karte deiner Wahl aus dem Deck auf die Hand und mische danach eine Handkarte ins Deck." },
+	ambush: { name: "Hinterhalt", icon: "ambush", desc: "Spielt der Gegner eine Einheit in die gegenüberliegende Reihe, ziehst du 2 Karten und diese Karte kommt in den Friedhof." },
+	skellige_fleet: { name: "Skellige-Flotte", icon: "skellige_fleet", desc: "Ziehe sofort 1 Karte – oder 2 Karten am Ende der Runde (max. 3 Karten pro Runde)." },
+	royal_decree: { name: "Königlicher Erlass", icon: "royal_decree", desc: "Nutze die Fähigkeit deines Anführers (auch wenn sie schon verbraucht ist)." },
+	summon_one_of: { name: "Herbeirufen", icon: "summon_one_of", desc: "Ruft eine der zugehörigen Karten aus Deck, Hand oder Friedhof aufs Feld." },
+	immortal: { name: "Unsterblich", icon: "immortal", desc: "Bleibt 2 Runden auf dem Feld und kann nicht durch Fähigkeiten vernichtet werden." },
+	monster_toussaint: { name: "Monster von Toussaint", icon: "monster_toussaint", desc: "Ab dem nächsten Zug kannst du statt einer Karte diese Einheit in ihre stärkere Gestalt verwandeln (Fraktionsfähigkeit)." },
+	aerondight: { name: "Aerondight", icon: "aerondight", desc: "Deine Einheit mit der höchsten Grundstärke wechselt in die Belagerungsreihe – dort wird ihre Stärke verdreifacht." },
+	bait: { name: "Köder (Bindung)", icon: "bait", desc: "Spiele sofort eine Karte mit „Enge Bindung“ aus deinem Deck." },
+	soothsayer: { name: "Wahrsagerin", icon: "soothsayer", desc: "Jede Wahrsagerin auf deiner Seite lässt dich durch die Velen-Fähigkeit eine Karte mehr ziehen." },
+	curse: { name: "Fluch", icon: "curse", desc: "Auf eine beliebige Reihe legen: Die nächste dort gespielte Einheit (kein Held) wird vernichtet – ihre Fähigkeiten wirken nicht." },
+	door: { name: "Dimensionstor", icon: "door", desc: "Solange es offen ist, wird am Ende deines Zuges die oberste Deckkarte aufgedeckt: Passt sie in die Reihe des Tors, wird sie dort gespielt, sonst zurückgemischt. Spezialkarten darfst du spielen." },
+	door_o: { name: "Navigator", icon: "door_o", desc: "Öffnet das Dimensionstor seiner Reihe, wenn noch keines offen ist. Verlässt der letzte Navigator die Reihe, schließt es sich." },
+	sage: { name: "Weiser", icon: "sage", desc: "Sieh dir die obersten 4 Karten deines Decks an und lege beliebige davon unter das Deck." },
+	zirael: { name: "Zireael", icon: "zirael", desc: "Decke 5 Karten deines Decks auf, nimm bis zu 2 davon auf die Hand und mische den Rest zurück." },
+	naglfar: { name: "Naglfar", icon: "naglfar", desc: "Spiele sofort bis zu 2 Karten mit „Naglfar“ im Namen aus deinem Deck." },
+	omen: { name: "Omen", icon: "omen", desc: "Erzeugt eine Kopie von „Katze und Hund“ auf deiner Hand." },
+	trade: { name: "Handel", icon: "trade", desc: "Nimm eine Einheit aus dem Deck des Gegners auf die Hand – dafür erhält er einen zufälligen Runenstein aus deinem Deck." },
+	clairvoyance: { name: "Hellsicht", icon: "clairvoyance", desc: "Sieh dir die obersten 3 Karten deines Decks oder 3 zufällige Handkarten des Gegners an." },
+	ofiri_envoy: { name: "Ofirischer Gesandter", icon: "ofiri_envoy", desc: "Wird auf die Seite des Gegners gelegt. Ziehe 2 Karten – eine davon darfst du aus dem Deck des Gegners ziehen." },
+	rune_call: { name: "Runenschmied", icon: "rune_call", desc: "Nimm einen Runenstein deiner Wahl aus dem Deck auf die Hand." },
+	wish1: { name: "Boshafter Wunsch I", icon: "wish1", desc: "Nimm 1 von 3 zufälligen gegnerischen Handkarten. Preis: Deine stärkste andere Einheit (Stärke ≥ 6, kein Held) wird vernichtet." },
+	wish2: { name: "Boshafter Wunsch II", icon: "wish2", desc: "Nimm 1 der obersten 3 Karten deines Decks. Preis: Deine stärkste andere Einheit (Stärke ≥ 6, kein Held) wird vernichtet." },
+	wish3: { name: "Boshafter Wunsch III", icon: "wish3", desc: "Vernichte eine gegnerische Einheit (kein Held). Preis: Deine stärkste andere Einheit (Stärke ≥ 7, kein Held) wird vernichtet." },
+	doppler: { name: "Doppler", icon: "doppler", desc: "Wird zu einer Kopie (nur Stärke) einer gegnerischen Einheit aus der gegenüberliegenden Reihe." },
+	decoration: { name: "Auszeichnung", icon: "decoration", desc: "Befördert eine eigene Einheit zum Helden." },
+	chernobog: { name: "Tschernobog", icon: "chernobog", desc: "Verdoppelt die Stärke einer eigenen Nahkampfeinheit (kein Held)." },
+	perun: { name: "Perun", icon: "perun", desc: "+5 Stärke für eine eigene Fernkampfeinheit (kein Held)." },
+	svarog: { name: "Svarog", icon: "svarog", desc: "Setzt eine gegnerische Belagerungseinheit (kein Held) auf Stärke 1." },
+	triglav: { name: "Triglav", icon: "triglav", desc: "Entzieht einem gegnerischen Helden den Heldenstatus." },
+	veles: { name: "Veles", icon: "veles", desc: "Deine stärkste Einheit wechselt in die Belagerungsreihe – dort wird ihre Stärke verdoppelt." },
+	morana: { name: "Morana", icon: "morana", desc: "Setzt eine gegnerische Nahkampfeinheit (kein Held) auf Stärke 1." },
+	devana: { name: "Devana", icon: "devana", desc: "Setzt alle gegnerischen Fernkampfeinheiten (keine Helden) auf Stärke 2." },
+	zoria: { name: "Zorja", icon: "zoria", desc: "Lässt die gegnerische Nahkampfreihe gefrieren (wie Klirrender Frost, nur beim Gegner)." },
+	stribog: { name: "Stribog", icon: "stribog", desc: "Holt die schwächste(n) gegnerische(n) Fernkampfeinheit(en) auf deine Seite." },
+
+	// Anführer (v5.0)
+	foltest_king: { leader: true, desc: "Spiele sofort einen „Undurchdringlichen Nebel“ oder „Strömenden Regen“ aus deinem Deck." },
+	emhyr_imperial: { leader: true, desc: "Nimm eine Einheit (kein Held) aus dem Friedhof des Gegners auf die Hand. Lege danach eine Handkarte unter dein Deck." },
+	emhyr_emperor: { leader: true, desc: "Sieh dir 4 zufällige Handkarten des Gegners an und wähle eine – er muss sie in seinem nächsten Zug spielen (sofern er nicht passt)." },
+	emhyr_whiteflame: { leader: true, passive: true, desc: "Passiv: Ziehst du durch Spione oder Gesandte, darfst du stattdessen aus dem Deck des Gegners ziehen (max. 3 Karten pro Partie)." },
+	emhyr_relentless: { leader: true, desc: "Vernichte eine eigene Einheit oder einen eigenen Helden. Nimm danach einen Spion oder Gesandten aus deinem Deck auf die Hand." },
+	emhyr_invader: { leader: true, desc: "Spiele aus dem Friedhof jedes Spielers eine Einheit oder einen Helden auf dessen Seite." },
+	eredin_commander: { leader: true, desc: "Nimm bis zu 2 eigene Einheiten oder Helden vom Feld zurück auf die Hand." },
+	francesca_daisy: { leader: true, passive: true, desc: "Passiv: Ziehe zu Spielbeginn 13 Karten und mische 2 davon zurück ins Deck." },
+	francesca_pureblood: { leader: true, desc: "Verschiebe bis zu 3 gegnerische Einheiten oder Helden in andere gegnerische Reihen." },
+	francesca_hope: { leader: true, desc: "Verschiebe bis zu 4 eigene Einheiten oder Helden in andere eigene Reihen." },
+	crach_an_craite: { leader: true, desc: "Mischt die Friedhöfe beider Spieler zurück in ihre Decks – eine Karte deines Friedhofs darfst du behalten." },
+	king_bran: { leader: true, desc: "Einmal pro Partie zu Beginn einer Runde: Nimm einen Skellige-Sturm aus dem Deck auf die Hand. In dieser Runde wirkt Wetter auf deine Einheiten nur halb." },
+	birna: { leader: true, desc: "Nimm eine Karte mit Mardroeme oder Berserker aus dem Deck: Einheiten werden sofort gespielt, Spezialkarten kommen auf die Hand." },
+	madman_lugos: { leader: true, desc: "Einmal pro Partie zu Beginn einer Runde: Der Gegner zeigt dir 2 zufällige Handkarten – eine davon muss er abwerfen." },
+	holger_blakhand: { leader: true, desc: "Setze die Stärke einer Einheit (kein Held) auf einen Wert von 0 bis 10 – bis Rundenende. 2 Einsätze pro Partie." },
+	radovid_king_redania: { leader: true, desc: "Decke 3 Einheiten deines Decks auf (keine Spione/Gesandten), spiele eine davon sofort und mische die anderen zurück." },
+	radovid_mad_king: { leader: true, desc: "Vernichte die stärkste Karte auf dem Feld (Einheit oder Held). Bei Gleichstand wählst du eine." },
+	radovid_strategist: { leader: true, desc: "Nimm einen eigenen Helden vom Feld zurück auf die Hand." },
+	anna_henrietta_duchess: { leader: true, desc: "Spiele sofort einen Helden aus deinem Friedhof." },
+	anna_henrietta_ladyship: { leader: true, desc: "Verwandle ein Toussaint-Monster in zweiter Gestalt zurück in seine schwächere Form (später erneut verwandelbar)." },
+	anna_henrietta_little_weasel: { leader: true, desc: "Entziehe einem gegnerischen Helden den Heldenstatus." },
+	lady_wood_whispess: { leader: true, desc: "Nimm bis zu 3 Einheiten aus deinem Friedhof auf die Hand, die in dieser Runde vernichtet wurden." },
+	lady_wood_brewess: { leader: true, passive: true, desc: "Passiv: Löst die Velen-Fähigkeit aus, deckst du 2 Karten auf – eine spielst du sofort, die andere wird zurückgemischt." },
+	lady_wood_weavess: { leader: true, desc: "Spiele sofort einen Fluch aus deinem Deck." },
+	ghost_tree: { leader: true, desc: "Vernichte die schwächste Einheit auf dem Feld (beliebiger Spieler). Bei Gleichstand wählst du." },
+	auberon_king: { leader: true, desc: "Nimm beliebig viele Navigatoren aus Deck oder Friedhof auf die Hand und mische dafür gleich viele Handkarten ins Deck." },
+	winter_queen: { leader: true, desc: "Spiele sofort eine Spezialkarte aus deinem Deck." },
+	caranthir_navigator: { leader: true, passive: true, desc: "Passiv: Du kannst zwei Dimensionstore gleichzeitig öffnen." },
+	imlerith_general: { leader: true, passive: true, desc: "Passiv: Deine Navigatoren können nicht vernichtet werden." },
+	cyrus_hemmelfart1: { leader: true, desc: "Spiele einen Inquisitionsscheiterhaufen (Hexenjagd) in eine Nah- oder Fernkampfreihe." },
+	nibras: { leader: true, desc: "Decke 3 Einheiten deines Decks auf (keine Spione/Gesandten), spiele eine davon sofort und mische die anderen zurück." },
+	ofir_aamad: { leader: true, passive: true, desc: "Passiv: Für jede gezogene Karte erhältst du +1 Gesamtstärke in dieser Runde." },
+	nibras_gale: { leader: true, desc: "Sieh dir die obersten 3 Karten des gegnerischen Decks an: Eine nimmst du auf die Hand, die anderen kommen in seinen Friedhof." },
+	ofir_aamad_crown: { leader: true, passive: true, desc: "Passiv: Du beginnst die Partie mit dem Ofirischen Prinzen auf dem Feld." },
+	novigrad_sigismund: { leader: true, passive: true, desc: "Passiv: Einmal pro Partie wird die erste Vernichtung einer eigenen Einheit verhindert." },
+	novigrad_sigismund2: { leader: true, passive: true, desc: "Passiv: Legt dir der Gegner einen Spion, ziehst du 1 Karte." }
+};
+var FACTIONS_NT = {
+	realms: { passive: "Ziehe eine Karte, wenn du eine Runde verlierst." },
+	monsters: { passive: "Einmal pro Partie darfst du am Rundenende eine eigene Einheit vom Feld zurück auf die Hand nehmen." },
+	scoiatael: { passive: "Du entscheidest in jeder Runde, wer beginnt." },
+	toussaint: { passive: "Tausche zu Spielbeginn 3 statt 2 Karten. Statt eine Karte zu spielen, kannst du ein Toussaint-Monster verwandeln.", active: true },
+	redania: { name: "Redanien", short: "Redanien", color: "#b02a2a", passive: "Einmal pro Partie darfst du einen Zug aussetzen (ohne zu passen).", active: true },
+	velen: { name: "Velen", short: "Velen", color: "#6e7b3a", passive: "Wird eine Einheit vernichtet, ziehst du am Ende deines Zuges eine Karte (+1 je Wahrsagerin)." },
+	wild_hunt: { name: "Wilde Jagd", short: "Wilde Jagd", color: "#4a7fa8", passive: "Startet mit 11 Handkarten. Ab Runde 2 wählst du jede Runde einen neuen Anführer. Navigatoren öffnen Dimensionstore." },
+	ofir: { name: "Ofir", short: "Ofir", color: "#d4a63a", passive: "Einmal pro Partie: Spiele eine Wetterkarte deiner Wahl aus deinem Deck.", active: true },
+	novigrad: { name: "Freie Stadt Novigrad", short: "Novigrad", color: "#7a5c3a", passive: "Du darfst zu Spielbeginn 3 statt 2 Karten tauschen." }
+};
+var FACTION_ORDER_NT = ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "redania", "toussaint", "velen", "wild_hunt", "witcher_universe", "lyria_rivia", "syndicate", "zerrikania", "ofir", "novigrad"];
+
+if (typeof module !== "undefined") module.exports = { ABILITIES, ROW_NAMES, FACTIONS, FACTION_ORDER, ABILITIES_NT, FACTIONS_NT, FACTION_ORDER_NT };

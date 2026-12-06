@@ -48,31 +48,45 @@
 		</ul></section>
 </main>
 <script src="javascript/cards.js"></script>
+<script src="javascript/cards_nt.js"></script>
 <script src="javascript/abilities.js"></script>
 <script>
 	const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 	const CLASSIC = ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"];
-	const classicKeys = new Set(classic_card_keys);
 	const icons = { scorch_c: "scorch_combat", scorch_r: "scorch_combat", scorch_s: "scorch_combat", shield_c: "shield", shield_r: "shield", shield_s: "shield" };
 	const TEXT = {
 		classic: ["Modus „Klassisch“", "<p>Das Original aus <b>The Witcher 3</b>: alle Karten des Grundspiels sowie der Erweiterungen <b>Herzen aus Stein</b> (u. a. Olgierd, Gaunter O'Dimm, die Kuh) und <b>Blood &amp; Wine</b> (Fraktion Skellige). Gespielt wird mit den fünf Fraktionen Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael und Skellige sowie neutralen Karten.</p>"],
-		extended: ["Modus „Novigrad Tavern Version“", "<p>Alle Karten der Fan-Erweiterungen: zusätzlich die Fraktionen <b>Hexer-Universum, Toussaint, Lyria &amp; Rivia, Syndikat und Zerrikanien</b>, viele neue Einheiten und Anführer sowie weitere Fähigkeiten (z. B. Schilde, Sperre, Hexenjagd, Anbeter, Hexerschulen). Die Grundregeln sind dieselben wie im klassischen Modus.</p>"]
+		extended: ["Modus „Novigrad Tavern Version“", "<p>Die große Fan-Version auf Basis von <b>Gwent Classic v5.0</b>: <b>15 Fraktionen</b> – zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria &amp; Rivia, Syndikat, Zerrikanien, Ofir und die Freie Stadt Novigrad – mit über 700 Karten, neuen Anführern und vielen neuen Fähigkeiten. Die Werte der Karten entsprechen v5.0 (teils anders als im Klassik-Modus).</p>" +
+			"<ul><li><b>Bewegliche Einheiten</b> gibt es in vier Varianten: Nah/Fern, Nah/Belagerung, Fern/Belagerung oder alle drei Reihen.</li>" +
+			"<li><b>Neue Wetter:</b> Skellige-Sturm (du wählst Nah+Fern oder Fern+Belagerung), Weißer Frost, Sandsturm, Spinnennetze, Tsetsefliegen und Drachenzorn. Anpassungsfähige Einheiten fallen unter Wetter nur auf 2.</li>" +
+			"<li><b>Toussaint-Wein</b> gibt +3. Novigrad und Toussaint tauschen zu Beginn bis zu 3 Karten, die Wilde Jagd startet mit 11 Handkarten.</li>" +
+			"<li><b>Fraktionsaktionen</b> (Button neben dem Anführer): Redanien darf einmal pro Partie aussetzen, Ofir einmal pro Partie Wetter aus dem Deck spielen, Toussaint kann statt einer Karte ein Monster verwandeln.</li>" +
+			"<li><b>Dimensionstore</b> der Wilden Jagd: Ein Navigator öffnet das Tor seiner Reihe. Am Ende jedes eigenen Zuges wird die oberste Deckkarte aufgedeckt und – wenn sie in diese Reihe passt – sofort gespielt.</li>" +
+			"<li>Einige Anführer (Bran, Wahnsinniger Lugos) lösen zu Beginn einer Runde aus – das Spiel fragt dich dann.</li></ul>"]
 	};
+	const DICT = { classic: default_cards, extended: nt_card_dict };
+	function texts(ed) {
+		const A = Object.assign({}, ABILITIES, ed === "extended" ? ABILITIES_NT : {});
+		const F = {};
+		for (const f of Object.keys(FACTIONS).concat(Object.keys(FACTIONS_NT))) F[f] = Object.assign({}, FACTIONS[f] || {}, ed === "extended" ? FACTIONS_NT[f] || {} : {});
+		return { A, F };
+	}
 	function render(ed) {
 		document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === ed));
 		document.getElementById("modus-title").textContent = TEXT[ed][0];
 		document.getElementById("modus-text").innerHTML = TEXT[ed][1];
-		const facs = ed === "classic" ? CLASSIC : FACTION_ORDER;
-		const inEd = k => ed !== "classic" || classicKeys.has(k);
-		document.getElementById("factions").innerHTML = facs.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</b><p>${esc(FACTIONS[f].passive)}</p></div></div>`).join("");
+		const { A, F } = texts(ed);
+		const dict = DICT[ed];
+		const facs = ed === "classic" ? CLASSIC : FACTION_ORDER_NT;
+		document.getElementById("factions").innerHTML = facs.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${F[f].color}">${esc(F[f].name)}</b><p>${esc(F[f].passive)}</p></div></div>`).join("");
 		document.getElementById("leaders").innerHTML = facs.map(f => {
-			const ls = Object.keys(card_dict).filter(k => card_dict[k].row === "leader" && card_dict[k].deck === f && inEd(k));
-			return `<h3 style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</h3><div class="grid">` + ls.map(k => { const a = ABILITIES[card_dict[k].ability] || {}; return `<div class="item"><div><b>${esc(card_dict[k].name)}</b><p>${esc(a.desc || "")}</p></div></div>`; }).join("") + "</div>";
+			const ls = Object.keys(dict).filter(k => dict[k].row === "leader" && dict[k].deck === f);
+			return `<h3 style="color:${F[f].color}">${esc(F[f].name)}</h3><div class="grid">` + ls.map(k => { const a = A[dict[k].ability] || {}; return `<div class="item"><div><b>${esc(dict[k].name)}</b><p>${esc((a.passive && !/^Passiv/.test(a.desc || "") ? "Passiv: " : "") + (a.desc || ""))}</p></div></div>`; }).join("") + "</div>";
 		}).join("");
 		const used = new Set();
-		for (const k of Object.keys(card_dict)) if (inEd(k) && Number(card_dict[k].count) > 0 && card_dict[k].row !== "leader") card_dict[k].ability.split(" ").forEach(a => a && used.add(a));
-		if (Object.keys(card_dict).some(k => inEd(k) && card_dict[k].row === "agile")) used.add("agile");
-		document.getElementById("abilities").innerHTML = Object.entries(ABILITIES).filter(([k, v]) => !v.leader && used.has(k) && !["frost", "fog", "rain", "clear"].includes(k)).map(([k, v]) => `<div class="item">${v.icon || icons[k] ? `<img src="images/icons/card_ability_${icons[k] || v.icon}.png" alt="">` : '<span class="dot">★</span>'}<div><b>${esc(v.name)}</b><p>${esc(v.desc)}</p></div></div>`).join("");
+		for (const k of Object.keys(dict)) if (Number(dict[k].count) > 0 && dict[k].row !== "leader") String(dict[k].ability || "").split(" ").forEach(a => a && used.add(a));
+		for (const k of Object.keys(dict)) if (/^agile/.test(dict[k].row || "") && dict[k].deck.split(" ")[0] !== "weather") used.add(dict[k].row);
+		document.getElementById("abilities").innerHTML = Object.entries(A).filter(([k, v]) => !v.leader && used.has(k) && !["frost", "fog", "rain", "clear"].includes(k)).map(([k, v]) => `<div class="item">${v.icon || icons[k] ? `<img src="images/icons/card_ability_${icons[k] || v.icon}.png" alt="" onerror="this.style.visibility='hidden'">` : '<span class="dot">★</span>'}<div><b>${esc(v.name)}</b><p>${esc(v.desc)}</p></div></div>`).join("");
 		try { localStorage.setItem("gwent.v4.rulesTab", ed); } catch (e) {}
 	}
 	document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); render(b.dataset.tab); });

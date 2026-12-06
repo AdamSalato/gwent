@@ -25,6 +25,8 @@
 		if (d.type !== "unit") return 0;
 		let v = 5 + Math.min(d.base, 15) * 0.45;
 		if (d.abilities.includes("spy")) v = 17;
+		if (d.abilities.includes("emissary") || d.abilities.includes("ofiri_envoy")) v = 14;
+		for (const a of ["zirael", "goetia", "trade", "naglfar", "bait", "invoke", "summon_one_of", "comrade", "immortal", "aerondight", "wish1", "wish2", "wish3"]) if (d.abilities.includes(a)) v += 3;
 		if (d.abilities.includes("medic")) v += 6;
 		if (d.abilities.includes("muster")) v += 2;
 		if (d.hero) v += 3;
@@ -182,7 +184,8 @@
 		weatherScore(g, p, card) {
 			const d = g.d(card);
 			const rows = [];
-			for (const a of d.abilities) if (a === "frost") rows.push(0); else if (a === "fog") rows.push(1); else if (a === "rain") rows.push(2);
+			if (g.nt) { for (const x of g.weatherCover(card)) if (!rows.includes(x.r)) rows.push(x.r); }
+			else for (const a of d.abilities) if (a === "frost") rows.push(0); else if (a === "fog") rows.push(1); else if (a === "rain") rows.push(2);
 			const already = g.weatherRows();
 			let v = 0;
 			for (const r of rows) {
@@ -193,8 +196,13 @@
 			return v;
 		}
 		chooseHeuristic(g, p, req) {
-			if (req.kind === "option") return Math.random() < 0.6 ? "op" : "me";
+			if (req.kind === "option") {
+				if (req.def !== undefined && req.options.some(o => o.id === req.def)) return req.def;
+				return Math.random() < 0.6 ? "op" : "me";
+			}
 			const opts = req.options;
+			if (Array.isArray(req.suggest)) return req.suggest.filter(u => opts.includes(u)).slice(0, req.max);
+			const pw = c => c.power || g.d(c).base;
 			const cards = opts.map(u => g.findCard(u)).filter(Boolean);
 			const take = n => list => list.slice(0, n).map(c => c.uid);
 			switch (req.purpose) {
@@ -214,7 +222,47 @@
 				case "weather":
 					return take(1)(cards.slice().sort((a, b) => this.weatherScore(g, p, b) - this.weatherScore(g, p, a)));
 				case "toDeckOp":
+				case "reviveOp":
 					return take(req.max)(cards.slice().sort((a, b) => reviveValue(g.d(b)) - reviveValue(g.d(a))));
+				case "destroyOp": {
+					// eigene Karten nie bevorzugen
+					const opSide = cards.filter(c => { const l = g.locate(c.uid); return !l || l.side !== p; });
+					const list = (opSide.length ? opSide : cards).slice().sort((a, b) => pw(b) - pw(a));
+					return take(Math.max(req.min, 1))(list);
+				}
+				case "destroyOwn":
+					return take(1)(cards.slice().sort((a, b) => pw(a) - pw(b)));
+				case "buffOwn":
+				case "protect":
+					return take(1)(cards.slice().sort((a, b) => pw(b) - pw(a)));
+				case "holger": {
+					const own = cards.filter(c => g.locate(c.uid).side === p).sort((a, b) => pw(a) - pw(b));
+					const op = cards.filter(c => g.locate(c.uid).side !== p).sort((a, b) => pw(b) - pw(a));
+					if (op[0] && pw(op[0]) >= 8) return [op[0].uid];
+					return own[0] ? [own[0].uid] : take(1)(op);
+				}
+				case "force":
+					return take(1)(cards.slice().sort((a, b) => cardValue(g.d(a)) - cardValue(g.d(b))));
+				case "retake": {
+					if (req.min === 0) {
+						const best = cards.slice().sort((a, b) => g.d(b).base - g.d(a).base)[0];
+						return best && (g.d(best).base >= 7 || g.d(best).abilities.includes("spy") || g.d(best).abilities.includes("medic")) ? [best.uid] : [];
+					}
+					return take(req.max)(cards.slice().sort((a, b) => g.d(b).base - g.d(a).base));
+				}
+				case "bottom":
+					return cards.filter(c => cardValue(g.d(c)) < 7).map(c => c.uid).slice(0, req.max);
+				case "toDeck":
+					return take(req.max)(cards.slice().sort((a, b) => reviveValue(g.d(b)) - reviveValue(g.d(a))));
+				case "keepGrave":
+					return take(req.min)(cards.slice().sort((a, b) => reviveValue(g.d(b)) - reviveValue(g.d(a))));
+				case "navigators":
+					return opts.slice(0, req.max);
+				case "playNow":
+				case "leaderPick":
+					return take(1)(cards.slice().sort((a, b) => cardValue(g.d(b)) - cardValue(g.d(a))));
+				case "move":
+					return [];
 			}
 			return opts.slice(0, req.max);
 		}

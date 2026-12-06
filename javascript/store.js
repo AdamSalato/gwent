@@ -55,28 +55,25 @@
 		setOpDeck(ref) { this.settings.opDeckBy = Object.assign({}, this.settings.opDeckBy, { [this.edition]: ref }); this.saveSettings(); },
 
 		starterList(ed) {
-			const F = root.FACTIONS || {};
-			if (ed === "classic") {
-				const seen = {};
-				return (root.default_decks || []).map((d, i) => {
-					seen[d.faction] = (seen[d.faction] || 0) + 1;
-					const L = (root.card_dict[d.leader] || {}).name || "";
-					return {
-						ref: "starter:classic:" + i, starter: true, edition: "classic",
-						title: ((F[d.faction] || {}).short || d.faction) + " " + ["I", "II", "III"][seen[d.faction] - 1],
-						fullTitle: (F[d.faction] || {}).name + " – Starterdeck " + seen[d.faction],
-						description: "Klassisches Starterdeck mit " + L.replace(/^[^-–]+[-–]\s*/, "") + ".",
-						faction: d.faction, leader: d.leader, cards: root.GwentEngine.canonicalCards(d.cards)
-					};
-				});
-			}
-			return (root.premade_deck || []).map((d, i) => ({
-				ref: "starter:extended:" + i, starter: true, edition: "extended",
-				title: d.title.replace(/^[^-]+ - /, ""),
-				fullTitle: d.title,
-				description: d.description || "",
-				faction: d.faction, leader: d.leader, cards: root.GwentEngine.canonicalCards(d.cards)
-			}));
+			const E = root.GwentEngine;
+			ed = ed === "extended" ? "extended" : "classic";
+			const F = Object.assign({}, root.FACTIONS || {}, ed === "extended" ? root.FACTIONS_NT || {} : {});
+			const D = E.defsOf(ed);
+			const src = ed === "classic" ? (root.default_decks || []) : (root.nt_premade_decks || []);
+			const seen = {};
+			const roman = ["I", "II", "III", "IV", "V", "VI"];
+			return src.map((d, i) => {
+				seen[d.faction] = (seen[d.faction] || 0) + 1;
+				const fac = Object.assign({}, (root.FACTIONS || {})[d.faction] || {}, F[d.faction] || {});
+				const L = (D[d.leader] || {}).name || "";
+				return {
+					ref: "starter:" + ed + ":" + i, starter: true, edition: ed,
+					title: (fac.short || d.faction) + " " + roman[seen[d.faction] - 1],
+					fullTitle: (fac.name || d.faction) + " – Starterdeck " + seen[d.faction],
+					description: (ed === "classic" ? "Klassisches Starterdeck mit " : "Starterdeck mit ") + L.replace(/^[^-–:]+[-–:]\s*/, "") + (ed === "classic" ? "." : " (" + L.split(/[:–-]/)[0].trim() + ")."),
+					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
+				};
+			});
 		},
 		// Alle wählbaren Decks des aktuellen (oder angegebenen) Modus: Starter + eigene
 		allDecks(ed) {

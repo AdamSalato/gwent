@@ -300,7 +300,14 @@
 				for (const c of s.weather) for (const a of g.d(c).abilities) if ((a === "frost" && r === 0) || (a === "fog" && r === 1) || (a === "rain" && r === 2)) return a;
 				return "";
 			};
-			this.el.querySelectorAll(".row").forEach(rowEl => {
+			if (g.nt) {
+				const grid = g.weatherGrid();
+				const map = { spider_web: "frost", tse_tse: "fog", dragon_wrath: "rain" };
+				for (const [side, p] of [["me", L], ["op", O]]) this.el.querySelectorAll(".rows-" + side + " .row").forEach(rowEl => {
+					const t = grid[p][Number(rowEl.dataset.r)];
+					rowEl.dataset.weather = t.length ? (map[t[0]] || t[0]) : "";
+				});
+			} else this.el.querySelectorAll(".row").forEach(rowEl => {
 				const r = Number(rowEl.dataset.r);
 				const w = wr[r] ? wtype(r) : "";
 				rowEl.dataset.weather = w;
@@ -435,9 +442,9 @@
 			const fdef = root.FACTIONS[pl.faction] || {};
 			if (fdef.active) {
 				fab.classList.remove("hidden");
-				fab.textContent = pl.faction === "witcher_universe" ? "Aussetzen ×" + pl.factionUses : "Moral ×" + pl.factionUses;
+				fab.textContent = pl.faction === "toussaint" ? "Verwandeln" : pl.faction === "ofir" ? "Wetter ×" + pl.factionUses : (pl.faction === "witcher_universe" || pl.faction === "redania") ? "Aussetzen ×" + pl.factionUses : "Moral ×" + pl.factionUses;
 				fab.title = fdef.passive;
-				fab.disabled = side !== "me" || !this.pending || pl.factionUses <= 0 || !g.factionActions(p).length;
+				fab.disabled = side !== "me" || !this.pending || (pl.faction !== "toussaint" && pl.factionUses <= 0) || !g.factionActions(p).length;
 			} else fab.classList.add("hidden");
 		}
 
@@ -544,7 +551,7 @@
 			if (!this.pending) return;
 			const opts = this.optionsFor("faction");
 			if (!opts.length) return;
-			if (opts.length === 1 && !opts[0].row) return this.finishAction(opts[0]);
+			if (opts.length === 1 && !opts[0].row && !opts[0].target) return this.finishAction(opts[0]);
 			this.sel = "faction";
 			this.applySelection(opts);
 		}
@@ -615,7 +622,7 @@
 			const cardsBox = box.querySelector(".modal-cards");
 			const btns = box.querySelector(".modal-btns");
 			box.querySelector("h2").textContent = req.title || "Auswahl";
-			box.querySelector(".hint").textContent = req.hint || (req.max > 1 ? "Wähle " + (req.min === req.max ? req.max : "bis zu " + req.max) + " Karten." : "Wähle eine Karte.");
+			box.querySelector(".hint").textContent = req.hint || (req.kind === "option" ? "" : req.min === 0 ? "Optional – du kannst auch ohne Auswahl bestätigen." : req.max > 1 ? "Wähle " + (req.min === req.max ? req.max : "bis zu " + req.max) + " Karten." : "Wähle eine Karte.");
 			cardsBox.innerHTML = "";
 			box.querySelector(".modal-detail").innerHTML = "";
 			btns.innerHTML = "";
@@ -623,6 +630,10 @@
 			modal.classList.remove("hidden");
 			modal.classList.toggle("redraw", !!req.redraw);
 			if (req.kind === "option") {
+				const shown = (req.show || []).map(u => g.findCard(u)).filter(Boolean);
+				for (const c of shown) { const el = CV.large(g.d(c)); el.classList.add("static"); cardsBox.appendChild(el); }
+				if (shown[0]) this.choiceDetail(g.d(shown[0]));
+				if (req.options.length > 4) btns.classList.add("many"); else btns.classList.remove("many");
 				for (const o of req.options) {
 					const b = h('<button type="button" class="primary"></button>');
 					b.textContent = o.label;
@@ -709,7 +720,7 @@
 
 		// --------------------------------------------------------------- Effekte (vom Spiel)
 		async fx(type, d, g) {
-			if (!this.game) return;
+			if (!this.game || (g && g !== this.game)) return;
 			const S = root.Sound;
 			switch (type) {
 				case "setup":
@@ -810,7 +821,10 @@
 					break;
 				}
 				case "reveal":
-					if (d.p === this.local && !this.spectate) {
+					if (d.all) {
+						const c = g.findCard(d.uids[0]);
+						if (c) await this.showPlayed(c.key, d.p, d.title);
+					} else if (d.p === this.local && !this.spectate) {
 						const cards = d.uids.map(u => g.findCard(u)).filter(Boolean);
 						this.viewCards(d.title, cards, "Nur du siehst diese Karten.");
 						await new Promise(res => {

@@ -6,7 +6,8 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.card_dict, root.classic_card_keys, root.card_aliases);
+	E.initDefs(root.default_cards, root.nt_card_dict, root.card_aliases);
+	E.useEdition(S.edition);
 
 	const $ = s => document.querySelector(s);
 
@@ -113,6 +114,7 @@
 		// ------------------------------------------------------------ Start
 		renderEdition() {
 			const ed = S.edition;
+			E.useEdition(ed);
 			document.querySelectorAll("[data-ed]").forEach(b => b.classList.toggle("on", b.dataset.ed === ed));
 			document.querySelectorAll(".ed-badge").forEach(b => { b.textContent = E.EDITIONS[ed].name; b.dataset.ed = ed; });
 			document.body.dataset.edition = ed;
@@ -122,7 +124,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Novigrad Tavern Version“: alle Fraktionen und Erweiterungskarten");
+			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
 		},
 		renderHome() {
 			this.renderEdition();
@@ -288,7 +290,7 @@
 			if (spectate) { human.thinkMs = 900; ai.thinkMs = 900; }
 			const names = spectate ? ["KI 1", "KI 2"] : [me, "KI (" + lname + ")"];
 			const seed = (Math.random() * 2 ** 31) >>> 0;
-			const g = E.createGame({ decks: [myDeck, opDeck], names, seed, controllers: [human, ai], hooks: { fx: (t, d, gg) => this.board.fx(t, d, gg) } });
+			const g = E.createGame({ edition: S.edition, decks: [myDeck, opDeck], names, seed, controllers: [human, ai], hooks: { fx: (t, d, gg) => this.board.fx(t, d, gg) } });
 			this.show("game");
 			root.Sound.play("game_opening");
 			this.board.mount(g, 0, {
@@ -387,7 +389,7 @@
 			const controllers = [];
 			controllers[info.local] = info.wrapLocal(human);
 			controllers[1 - info.local] = info.remoteCtrl;
-			const g = E.createGame({ decks: info.decks, names: info.names, seed: info.seed, controllers, hooks: { fx: async (t, d, gg) => { await this.board.fx(t, d, gg); sess.onFx(t, d, gg); } } });
+			const g = E.createGame({ edition: S.edition, decks: info.decks, names: info.names, seed: info.seed, controllers, hooks: { fx: async (t, d, gg) => { await this.board.fx(t, d, gg); sess.onFx(t, d, gg); } } });
 			g.online = true;
 			g.localIdx = info.local;
 			info.attach(g);
