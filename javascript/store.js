@@ -66,7 +66,7 @@
 						title: ((F[d.faction] || {}).short || d.faction) + " " + ["I", "II", "III"][seen[d.faction] - 1],
 						fullTitle: (F[d.faction] || {}).name + " – Starterdeck " + seen[d.faction],
 						description: "Klassisches Starterdeck mit " + L.replace(/^[^-–]+[-–]\s*/, "") + ".",
-						faction: d.faction, leader: d.leader, cards: d.cards.map(c => [c[0], Number(c[1])])
+						faction: d.faction, leader: d.leader, cards: root.GwentEngine.canonicalCards(d.cards)
 					};
 				});
 			}
@@ -75,13 +75,13 @@
 				title: d.title.replace(/^[^-]+ - /, ""),
 				fullTitle: d.title,
 				description: d.description || "",
-				faction: d.faction, leader: d.leader, cards: d.cards.map(c => [c[0], Number(c[1])])
+				faction: d.faction, leader: d.leader, cards: root.GwentEngine.canonicalCards(d.cards)
 			}));
 		},
 		// Alle wählbaren Decks des aktuellen (oder angegebenen) Modus: Starter + eigene
 		allDecks(ed) {
 			ed = ed || this.edition;
-			const own = this.decks.filter(d => (d.edition || "extended") === ed).map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d, { edition: ed }));
+			const own = this.decks.filter(d => (d.edition || "extended") === ed).map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d, { edition: ed, cards: root.GwentEngine.canonicalCards(d.cards) }));
 			return this.starterList(ed).concat(own);
 		},
 		getDeck(ref) {
@@ -90,7 +90,7 @@
 			if (ref && ref.startsWith("starter:")) d = this.starterList(ref.split(":")[1]).find(x => x.ref === ref);
 			else if (ref && ref.startsWith("own:")) {
 				const o = this.decks.find(x => "own:" + x.id === ref);
-				if (o) d = Object.assign({ ref, starter: false, fullTitle: o.title, edition: o.edition || "extended" }, o);
+				if (o) d = Object.assign({ ref, starter: false, fullTitle: o.title, edition: o.edition || "extended" }, o, { cards: root.GwentEngine.canonicalCards(o.cards) });
 			}
 			return d || this.allDecks()[0];
 		},

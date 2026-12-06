@@ -326,7 +326,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 #screen-game { background: #070605; overflow: hidden; }
 .game-root { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #2a2016 0%, #0b0907 75%); }
 .board { position: relative; width: calc(var(--u) * 177.7); height: calc(var(--u) * 100); display: grid; grid-template-columns: calc(var(--u) * 30) 1fr calc(var(--u) * 29); gap: calc(var(--u) * .8); padding: calc(var(--u) * .8); font-size: calc(var(--u) * 1.55); }
-.board::before { content: ""; position: absolute; inset: 0; background: url("../images/board.jpg") center / cover; opacity: .18; filter: blur(2px); pointer-events: none; }
+
 .col-left, .col-right, .field { position: relative; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
 
 /* Spielerpanels */
@@ -357,8 +357,8 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .ptotal.lead { border-color: var(--gold2); color: var(--gold2); box-shadow: 0 0 calc(var(--u) * 1.8) rgba(243, 213, 138, .45); }
 .passed-badge { position: absolute; right: calc(var(--u) * 8); top: 50%; transform: translateY(-50%) rotate(-8deg) scale(.6); opacity: 0; pointer-events: none; font-family: var(--title); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ffd9a0; border: 2px solid #ffd9a0; padding: .2em .6em; border-radius: 8px; background: rgba(0, 0, 0, .6); transition: .25s; }
 .ppanel.passed .passed-badge { opacity: 1; transform: translateY(-50%) rotate(-8deg) scale(1); }
-.ppanel.op .passed-badge { top: 72%; }
-.ppanel.me .passed-badge { top: 28%; }
+.ppanel.op .passed-badge { top: 30%; right: calc(var(--u) * 2); }
+.ppanel.me .passed-badge { top: 72%; right: calc(var(--u) * 2); }
 .emote-bubble { position: absolute; left: 50%; transform: translate(-50%, 10px) scale(.9); background: #f5ead2; color: #20170c; font-weight: 700; padding: .5em .9em; border-radius: 14px; opacity: 0; transition: .2s; pointer-events: none; white-space: nowrap; z-index: 40; box-shadow: var(--shadow); }
 .ppanel.op .emote-bubble { top: 100%; }
 .ppanel.me .emote-bubble { bottom: 100%; }
@@ -529,3 +529,80 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .edition-switch button.on b { color: var(--gold2); }
 .ed-badge { font-family: var(--title); font-size: .85em; letter-spacing: .06em; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--gold2); background: rgba(216, 178, 90, .1); white-space: nowrap; }
 .ed-badge[data-ed="extended"] { color: #9fd0ff; border-color: rgba(106, 168, 255, .5); background: rgba(106, 168, 255, .1); }
+
+/* ==========================================================================
+   Nilfgaard: Einheiten (keine Helden) mit schwarz-gold kariertem Rand
+   ========================================================================== */
+.card.f-nilfgaard:not(.hero):not(.leader), .bigcard.f-nilfgaard:not(.hero):not(.t-leader) {
+	border: 0;
+	background: repeating-conic-gradient(#111 0 25%, #d4a82a 0 50%) 0 0 / 6px 6px;
+}
+.card.f-nilfgaard:not(.hero):not(.leader) .art { inset: 2px; border-radius: calc(var(--u) * .5); }
+.bigcard.f-nilfgaard:not(.hero):not(.t-leader) { padding: 0; }
+.bigcard.f-nilfgaard:not(.hero):not(.t-leader) .art, .bigcard.f-nilfgaard:not(.hero):not(.t-leader) .shade { inset: 2px; border-radius: 7px; }
+.bigcard.hero { border-color: #e8c25a; }
+
+/* ==========================================================================
+   Holzbrett-Optik (selbst gezeichnet: Maserung per SVG-Rauschen)
+   ========================================================================== */
+:root {
+	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0035 0.11' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.10 0 0 0 0 0.05 0 0 0 0 0.02 0 0 0 2.2 -0.85'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+	--grain-fine: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='120'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 0.6' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.8 0 0 0 0 0.6 0 0 0 0.7 -0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+.game-root {
+	background:
+		radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, .7) 100%),
+		var(--grain) 0 0 / 900px 240px,
+		linear-gradient(180deg, #2c1c10, #22160c);
+}
+.board {
+	border-radius: calc(var(--u) * 1.6);
+	background:
+		var(--grain) 0 0 / 1200px 320px,
+		var(--grain-fine) 0 0 / 400px 120px,
+		linear-gradient(180deg, #4a301b, #3d2715 50%, #36230f);
+	box-shadow: 0 0 0 calc(var(--u) * .35) #1c1109, 0 0 0 calc(var(--u) * .55) #6b4a24, 0 20px 60px rgba(0, 0, 0, .7), inset 0 0 calc(var(--u) * 6) rgba(0, 0, 0, .55);
+}
+/* Reihen = Holzplanken */
+.row, .rows-op .row {
+	background:
+		var(--grain) 0 0 / 1000px 260px,
+		var(--grain-fine) 0 0 / 400px 120px,
+		linear-gradient(180deg, #7b5332 0%, #6a4527 45%, #5a3a20 100%);
+	border: 1px solid #24160b;
+	box-shadow: inset 0 1px 0 rgba(255, 222, 170, .22), inset 0 -3px 6px rgba(0, 0, 0, .45), 0 2px 3px rgba(0, 0, 0, .45);
+}
+.rows-op .row {
+	background:
+		var(--grain) 300px 0 / 1000px 260px,
+		var(--grain-fine) 0 0 / 400px 120px,
+		linear-gradient(180deg, #6b472b 0%, #5c3c22 45%, #4e321b 100%);
+}
+.row.horned { background: var(--grain) 0 0 / 1000px 260px, var(--grain-fine) 0 0 / 400px 120px, linear-gradient(180deg, #8d6232 0%, #77502a 45%, #634222 100%); }
+.row::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s; background: linear-gradient(90deg, rgba(243, 213, 138, .28), rgba(243, 213, 138, .1)); box-shadow: inset 0 0 0 2px var(--gold2); z-index: 5; }
+.row.target { background: var(--grain) 0 0 / 1000px 260px, var(--grain-fine) 0 0 / 400px 120px, linear-gradient(180deg, #7b5332 0%, #6a4527 45%, #5a3a20 100%); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(243, 213, 138, .45); }
+.rows-op .row.target { background: var(--grain) 300px 0 / 1000px 260px, var(--grain-fine) 0 0 / 400px 120px, linear-gradient(180deg, #6b472b 0%, #5c3c22 45%, #4e321b 100%); }
+.row.target::after { opacity: 1; }
+.rspecial { background: rgba(20, 11, 4, .35); border: 1px solid rgba(0, 0, 0, .45); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .55); }
+.rowicon { opacity: .22; filter: grayscale(1) brightness(.35); mix-blend-mode: multiply; }
+.game-root.selecting .rows .row:not(.target) { opacity: .82; }
+.midline::before, .midline::after { background: linear-gradient(90deg, transparent, #b8893d, transparent); height: 2px; }
+.midline { color: #d9c08a; text-shadow: 0 1px 2px #000; }
+/* Wetterzone & Hand = eingelassene Ablagen */
+.weather-zone { background: rgba(18, 10, 4, .45); border: 1px solid rgba(0, 0, 0, .5); box-shadow: inset 0 3px 10px rgba(0, 0, 0, .6); }
+.handbar { background: var(--grain-fine) 0 0 / 400px 120px, linear-gradient(180deg, #2a190c, #1d1108); border: 1px solid #120a04; box-shadow: inset 0 4px 12px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 220, 170, .12); }
+.ophand { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+/* Panels wie dunkles Leder mit Messingkante */
+.ppanel, .log, .inspector {
+	background: var(--grain-fine) 0 0 / 400px 120px, linear-gradient(180deg, rgba(38, 25, 14, .96), rgba(26, 17, 9, .96));
+	border-color: rgba(184, 137, 61, .45);
+}
+.pile { border-color: rgba(0, 0, 0, .55); background-color: rgba(18, 10, 4, .35); }
+.rows-op .rscore { border-color: #6b5a3c; }
+
+/* Gespielte Karte des Gegners: dezent oben einblenden statt mittig aufzublitzen */
+.played { top: calc(50% - var(--u) * 30); transform: translate(-50%, -6px); transition: opacity .25s, transform .25s; }
+.played.show { transform: translate(-50%, 0); }
+.played-inner { width: calc(var(--u) * 46); padding: calc(var(--u) * 1.1); font-size: calc(var(--u) * 1.45); box-shadow: 0 10px 30px rgba(0, 0, 0, .6); background: rgba(24, 16, 9, .94); }
+.played .card-detail .bigcard { width: 34%; }
+.played .quote { display: none; }

@@ -6,7 +6,7 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.card_dict, root.classic_card_keys);
+	E.initDefs(root.card_dict, root.classic_card_keys, root.card_aliases);
 
 	const $ = s => document.querySelector(s);
 

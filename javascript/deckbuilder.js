@@ -544,7 +544,8 @@
 			}
 			const cards = new Map();
 			for (const c of (x.cards || [])) {
-				const key = Array.isArray(c) ? c[0] : (c.index || c.key);
+				const rawKey = Array.isArray(c) ? c[0] : (c.index || c.key);
+				const key = (root.card_aliases || {})[rawKey] || rawKey;
 				const n = Number(Array.isArray(c) ? c[1] : c.count) || 1;
 				const d = E.DEFS[key];
 				if (!d) { warnings.push("unbekannte Karte " + key); continue; }

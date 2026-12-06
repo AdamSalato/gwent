@@ -96,6 +96,7 @@
 		el.dataset.uid = card.uid;
 		el.dataset.key = card.key;
 		if (d.hero) el.classList.add("hero");
+		el.classList.add("f-" + d.faction);
 		if (d.type === "special") el.classList.add("special");
 		if (d.type === "weather") el.classList.add("weather");
 		if (d.type === "leader") el.classList.add("leader");
@@ -131,7 +132,7 @@
 	function large(d, opts = {}) {
 		const f = root.FACTIONS[d.faction];
 		const el = document.createElement("div");
-		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type;
+		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type + " f-" + d.faction;
 		el.style.setProperty("--fc", f ? f.color : "#8a7a55");
 		let html = '<div class="art" style="background-image:' + artBg(d, true) + '"></div><div class="shade"></div>';
 		if (d.type === "unit") html += '<div class="bpw">' + (opts.power !== undefined ? opts.power : d.base) + "</div>";

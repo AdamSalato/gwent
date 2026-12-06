@@ -333,6 +333,7 @@
 				dEl.style.backgroundImage = pl.deck.length ? "url('" + CV.back(pl.faction) + "')" : "none";
 				dEl.querySelector("b").textContent = pl.deck.length;
 				this.renderPanel(side, p);
+				if (pl.leader) visible.add(pl.leader.uid);
 			}
 			// Mittellinie
 			const t0 = g.total(L), t1 = g.total(O);
@@ -359,17 +360,26 @@
 				const el = this.els.get(uid);
 				const now = el.getBoundingClientRect();
 				let from = before.get(uid);
+				let fromHidden = false;
 				if (!from) {
 					const pz = prevZones.get(uid);
 					const anchor = pz ? this.zoneAnchor(pz) : null;
-					if (anchor) from = anchor.getBoundingClientRect();
+					if (anchor) {
+						// Aus verdeckter Zone (Gegnerhand, Deck, Friedhof): kartengroß und dezent einblenden
+						const a = anchor.getBoundingClientRect();
+						from = { left: a.left + a.width / 2 - now.width / 2, top: a.top + a.height / 2 - now.height / 2, width: now.width, height: now.height };
+						fromHidden = true;
+					}
 				}
 				if (!from || !now.width) continue;
 				const dx = from.left + from.width / 2 - (now.left + now.width / 2);
 				const dy = from.top + from.height / 2 - (now.top + now.height / 2);
-				const sc = from.width && now.width ? from.width / now.width : 1;
+				let sc = from.width && now.width ? from.width / now.width : 1;
+				sc = Math.max(0.6, Math.min(1.25, sc));
 				if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sc - 1) < 0.02) continue;
-				el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sc})`, zIndex: 50 }, { transform: "none", zIndex: 50 }], { duration: 420 * this.speed, easing: "cubic-bezier(.2,.8,.2,1)" });
+				const k0 = { transform: `translate(${dx}px, ${dy}px) scale(${fromHidden ? 0.85 : sc})`, zIndex: 50 };
+				if (fromHidden) k0.opacity = 0;
+				el.animate([k0, { transform: "none", opacity: 1, zIndex: 50 }], { duration: (fromHidden ? 520 : 420) * this.speed, easing: "cubic-bezier(.25,.8,.25,1)" });
 			}
 			this.zones = zones;
 			this.refreshInteractive();
@@ -622,7 +632,7 @@
 				return;
 			}
 			let cards = req.options.map(u => g.findCard(u)).filter(Boolean);
-			if (req.sort || req.source === "deck") cards.sort((a, b) => handSort(g, a, b));
+			cards.sort((a, b) => handSort(g, a, b));
 			const picked = new Set();
 			const confirm = h('<button type="button" class="primary"></button>');
 			const update = () => {
@@ -850,10 +860,9 @@
 			wrap.appendChild(CV.detail(d));
 			box.appendChild(wrap);
 			box.classList.add("show");
-			root.Sound.play("explaining");
-			await this.wait(1300);
+			await this.wait(1150);
 			box.classList.remove("show");
-			await this.wait(150);
+			await this.wait(120);
 		}
 		async banner(text, img, mult = 1) {
 			const b = this.$(".banner");
@@ -963,9 +972,9 @@
 	}
 	function handSort(g, a, b) {
 		const da = g.d(a), db = g.d(b);
-		const rank = d => (d.type === "special" ? 0 : d.type === "weather" ? 1 : 2);
+		// Spezial- & Wetterkarten → normale Einheiten → Helden; jeweils nach Stärke, dann alphabetisch
+		const rank = d => (d.type === "special" || d.type === "weather" ? 0 : d.hero ? 2 : 1);
 		if (rank(da) !== rank(db)) return rank(da) - rank(db);
-		if (da.hero !== db.hero) return da.hero ? 1 : -1;
 		if (da.base !== db.base) return da.base - db.base;
 		return da.name.localeCompare(db.name) || a.uid - b.uid;
 	}

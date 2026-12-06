@@ -28,13 +28,24 @@
 		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
 		extended: { name: "Extended", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "witcher_universe", "toussaint", "lyria_rivia", "syndicate", "zerrikania"] }
 	};
-	function initDefs(dict, classicKeys) {
+	let ALIASES = {};
+	function initDefs(dict, classicKeys, aliases) {
+		ALIASES = aliases || {};
 		const cls = new Set(classicKeys || []);
 		for (const key of Object.keys(dict)) {
 			DEFS[key] = normalize(key, dict[key]);
 			DEFS[key].classic = cls.has(key);
 		}
 		return DEFS;
+	}
+	// Zusammengefasste Karten auf ihren Haupteintrag umrechnen
+	function canonicalCards(cards) {
+		const m = new Map();
+		for (const [k, n] of (cards || [])) {
+			const key = ALIASES[k] || k;
+			m.set(key, (m.get(key) || 0) + Number(n));
+		}
+		return [...m.entries()];
 	}
 	function edition(e) { return EDITIONS[e] ? e : "extended"; }
 	function inEdition(d, e) { return edition(e) !== "classic" || d.classic; }
@@ -111,7 +122,7 @@
 		else if (ld.faction !== deck.faction) errors.push("Anführer passt nicht zur Fraktion");
 		else if (!inEdition(ld, ed)) errors.push("Anführer ist im Modus „" + EDITIONS[ed].name + "“ nicht verfügbar");
 		let units = 0, specials = 0, total = 0, strength = 0, heroes = 0;
-		for (const entry of (deck.cards || [])) {
+		for (const entry of canonicalCards(deck.cards)) {
 			const [key, n] = entry;
 			const d = DEFS[key];
 			if (!d) { errors.push("Unbekannte Karte: " + key); continue; }
@@ -1280,11 +1291,11 @@
 	// Komfort-Fabrik: Game mit Decks
 	function createGame(opts) {
 		const g = new Game(opts);
-		g.deckInput = opts.decks.map(d => ({ faction: d.faction, leader: d.leader, cards: d.cards.map(x => [x[0], Number(x[1])]), title: d.title }));
+		g.deckInput = opts.decks.map(d => ({ faction: d.faction, leader: d.leader, cards: canonicalCards(d.cards), title: d.title }));
 		return g;
 	}
 
-	const Engine = { Game, createGame, initDefs, def, DEFS, validateDeck, deckAllows, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
+	const Engine = { Game, createGame, initDefs, def, DEFS, validateDeck, deckAllows, canonicalCards, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
 	root.GwentEngine = Engine;
 	if (typeof module !== "undefined") module.exports = Engine;
 })(typeof window !== "undefined" ? window : globalThis);

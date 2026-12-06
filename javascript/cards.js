@@ -478,7 +478,7 @@ var default_cards = {
         "strength": "1",
         "ability": "bond",
         "filename": "poor_infantry_1",
-        "count": "1",
+        "count": "2",
         "target": "nr_poor_infantry",
         "quote": "I's a war veteran! ... spare me a crown?"
     },
@@ -2156,7 +2156,7 @@ var default_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "craite_warrior_1",
-        "count": "1",
+        "count": "3",
         "target": "sk_craite_warrior",
         "quote": "I'll bring the an Craites such glory, bards'll go hoarse singin' me praises!"
     },
@@ -2168,7 +2168,7 @@ var default_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "craite_warrior_2",
-        "count": "1",
+        "count": "0",
         "target": "sk_craite_warrior",
         "quote": "I'll bring the an Craites such glory, bards'll go hoarse singin' me praises!"
     },
@@ -2180,7 +2180,7 @@ var default_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "craite_warrior_3",
-        "count": "1",
+        "count": "0",
         "target": "sk_craite_warrior",
         "quote": "I'll bring the an Craites such glory, bards'll go hoarse singin' me praises!"
     },
@@ -2357,7 +2357,7 @@ var default_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "war_longship_1",
-        "count": "1",
+        "count": "3",
         "target": "sk_war_longship",
         "quote": "They say Hemdall's heart swells whenever the longships sail out on a raid."
     },
@@ -2369,7 +2369,7 @@ var default_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "war_longship_2",
-        "count": "1",
+        "count": "0",
         "target": "sk_war_longship",
         "quote": "They say Hemdall's heart swells whenever the longships sail out on a raid."
     },
@@ -2418,6 +2418,14 @@ var default_cards = {
 
 // Originalkarten aus The Witcher 3 (Grundspiel, Herzen aus Stein, Blood & Wine) = Modus „Klassisch“
 var classic_card_keys = Object.keys(default_cards);
+
+// Gleiche Karten, die zu einem Eintrag zusammengefasst wurden (alte Decks werden automatisch umgerechnet)
+var card_aliases = {
+    "sk_war_longship_2": "sk_war_longship_1",
+    "sk_war_longship_3": "sk_war_longship_1",
+    "sk_craite_warrior_2": "sk_craite_warrior_1",
+    "sk_craite_warrior_3": "sk_craite_warrior_1"
+};
 
 var ext_nr_cards = {
     "nr_foltest_pride": {
@@ -5200,7 +5208,7 @@ var ext_sk_cards = {
         "strength": "6",
         "ability": "bond",
         "filename": "war_longship_3",
-        "count": "1",
+        "count": "0",
         "target": "sk_war_longship",
         "quote": "They say Hemdall's heart swells whenever the longships sail out on a raid."
     },
