@@ -530,7 +530,7 @@ var plus_card_dict = (function () {
 
 	// ------------------------------------------------------------------ Überarbeitung 3: Manöver, Unwetter-Harpunen, Königsmörder
 	set("ne_letho", { strength: "8", px: [{ on: "deploy", fx: "regicide", n: 3 }] });
-	set("pk_drakkar", { img: "realms_skellige_fleet_3" });
+	set("pk_drakkar", { img: "realms_skellige_fleet_2" });
 	set("pk_whale_harpooner", { px: [{ on: "deploy", fx: "move", n: 1 }] });
 	add("pk_blue_whale", "skellige", "siege", 6, "Blue Whale", "skellige_blue_whale", { count: "1", px: [{ on: "deploy", fx: "pull", n: 2 }] });
 	// Scoia'tael: Hinterhalt & Manöver – eigene Einheiten wechseln die Reihe und lösen dabei „Bewegt“ aus
