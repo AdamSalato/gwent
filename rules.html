@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<title>Gwent – Regeln</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/rules.css">
+</head>
+<body>
+<header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1></header>
+<nav id="toc"></nav>
+<main>
+	<section id="ziel"><h2>Ziel des Spiels</h2>
+		<p>Gwent ist ein Duell über <b>bis zu drei Runden</b>. Wer am Ende einer Runde die höhere Gesamtstärke auf seiner Seite hat, gewinnt sie. Jeder Spieler hat zwei Leben (die roten Edelsteine) – wer zwei Runden gewinnt, gewinnt das Spiel. Bei Gleichstand verlieren beide ein Leben.</p>
+		<p>Wichtig: <b>Zwischen den Runden werden keine Karten nachgezogen</b> (außer durch Fähigkeiten). Die 10 Startkarten müssen also für alle Runden reichen – oft lohnt es sich, eine Runde bewusst abzugeben.</p></section>
+	<section id="ablauf"><h2>Ablauf</h2>
+		<ol>
+			<li>Beide Spieler ziehen 10 Karten und dürfen danach <b>bis zu 2 Karten tauschen</b>.</li>
+			<li>Ein Münzwurf entscheidet, wer beginnt (Scoia'tael dürfen selbst wählen).</li>
+			<li>Abwechselnd spielt jeder <b>genau eine Aktion</b>: eine Karte ausspielen, die Anführerfähigkeit nutzen oder <b>passen</b>.</li>
+			<li>Wer passt, darf in dieser Runde nichts mehr tun. Der Gegner kann weiterspielen, bis auch er passt.</li>
+			<li>Danach wird gewertet, das Feld geräumt (Karten kommen auf den Friedhof) und die nächste Runde beginnt. Der Gewinner der letzten Runde beginnt.</li>
+		</ol></section>
+	<section id="feld"><h2>Spielfeld</h2>
+		<p>Jede Seite hat drei Reihen: <b>Nahkampf</b>, <b>Fernkampf</b> und <b>Belagerung</b>. Einheiten haben eine feste Reihe – bewegliche Einheiten wählen zwischen Nah- und Fernkampf. Links neben jeder Reihe liegt der <b>Spezialslot</b> (z. B. für ein Kommandantenhorn). Wetterkarten liegen in der Wetterzone und wirken auf <b>beide</b> Spieler.</p>
+		<p><b>Helden</b> (goldener Rahmen) sind immun gegen Wetter, Spezialkarten und Fähigkeiten.</p></section>
+	<section id="deck"><h2>Deckbau</h2>
+		<ul>
+			<li>Mindestens <b>22 Einheitenkarten</b>.</li>
+			<li>Höchstens <b>10 Spezial- und Wetterkarten</b>.</li>
+			<li>Ein Anführer der eigenen Fraktion. Neutrale Karten dürfen in jedes Deck.</li>
+		</ul></section>
+	<section id="fraktionen"><h2>Fraktionen</h2><div id="factions" class="grid"></div></section>
+	<section id="faehigkeiten"><h2>Fähigkeiten</h2><div id="abilities" class="grid"></div></section>
+	<section id="bedienung"><h2>Bedienung</h2>
+		<ul>
+			<li><b>Karte spielen:</b> Handkarte anklicken – gültige Ziele leuchten auf – Ziel anklicken. Hat eine Karte nur ein Ziel, genügt ein zweiter Klick auf die Karte.</li>
+			<li><b>Effekte lesen:</b> Mit der Maus über eine Karte fahren (rechts erscheint der Inspektor) oder Rechtsklick bzw. langes Drücken für die Detailansicht.</li>
+			<li><b>Anführer:</b> Auf die eigene Anführerkarte klicken oder <kbd>X</kbd>.</li>
+			<li><b>Passen:</b> Button „Passen“ oder <kbd>Leertaste</kbd> (zweimal, solange der Gegner noch spielt).</li>
+			<li><b>Abbrechen / Menü:</b> <kbd>Esc</kbd>. Friedhöfe lassen sich per Klick ansehen.</li>
+			<li>Musik und Soundeffekte lassen sich jederzeit über ♫ und 🔊 abschalten.</li>
+		</ul></section>
+</main>
+<script src="javascript/cards.js"></script>
+<script src="javascript/abilities.js"></script>
+<script>
+	const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+	document.getElementById("factions").innerHTML = FACTION_ORDER.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</b><p>${esc(FACTIONS[f].passive)}</p></div></div>`).join("");
+	const icons = { scorch_c: "scorch_combat", scorch_r: "scorch_combat", scorch_s: "scorch_combat", shield_c: "shield", shield_r: "shield", shield_s: "shield" };
+	document.getElementById("abilities").innerHTML = Object.entries(ABILITIES).filter(([k, v]) => !v.leader && !["frost", "fog", "rain", "storm", "clear"].includes(k)).map(([k, v]) => `<div class="item">${v.icon || icons[k] ? `<img src="images/icons/card_ability_${icons[k] || v.icon}.png" alt="">` : '<span class="dot">★</span>'}<div><b>${esc(v.name)}</b><p>${esc(v.desc)}</p></div></div>`).join("");
+	document.getElementById("toc").innerHTML = [...document.querySelectorAll("main h2")].map(h => `<a href="#${h.parentElement.id}">${h.textContent}</a>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# Gwent – Browser-Edition
+
+Das Kartenspiel Gwent aus *The Witcher 3* im Browser – gegen die KI oder online gegen Freunde.
+Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) bzw. der Version 3.1 (RandomPianist), wurde aber komplett neu aufgebaut.
+
+## Funktionen
+
+- **Alle Karten & Fraktionen**: 10 Fraktionen, 44 Anführer, alle Fähigkeiten der Vorlage (inkl. DLC und Erweiterungen)
+- **26 Starterdecks** bleiben erhalten und können als Kopie bearbeitet werden
+- **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
+- **Online gegen Menschen**: Raum erstellen, Code oder Link teilen, spielen – ohne eigenen Server (WebRTC über PeerJS)
+- **Deckbuilder** mit Suche, Filtern (Reihe, Held, Spezial, Fähigkeit), Sortierung, kompakter Deckliste, Anführerwahl und **Import/Export als JSON** (Datei oder Zwischenablage; auch das alte Gwent-Classic-Format)
+- **Lesbare Effekte**: deutsche Beschreibungen aller Fähigkeiten, Karteninspektor beim Überfahren, Detailansicht per Rechtsklick/langem Drücken, Spielverlauf
+- **Musik und Soundeffekte** getrennt abschaltbar (♫ / 🔊 oben rechts bzw. im Spiel unten rechts), Lautstärke in den Einstellungen
+- Statistik (Siege, Niederlagen, beste Serie), Emotes im Online-Modus, Revanche
+
+## Auf GitHub Pages veröffentlichen
+
+1. Workflow-Datei an ihren Platz verschieben (einmalig):
+   ```bash
+   mkdir -p .github/workflows && mv tools/pages.yml .github/workflows/pages.yml
+   ```
+2. Alles in das Repository `gwent` pushen.
+3. Im Repository: **Settings → Pages → Build and deployment → Source: „GitHub Actions“**.
+4. Fertig – der Workflow `.github/workflows/pages.yml` läuft bei jedem Push auf `main`. Er erzeugt automatisch kleine **WebP-Vorschaubilder** (`tools/make_thumbs.py`, ca. 95 % weniger Bilddaten) und veröffentlicht die Seite unter `https://<benutzername>.github.io/gwent/`.
+
+Alternativ (ohne Actions, Source „Deploy from a branch“) funktioniert die Seite auch – dann werden die großen Originalbilder geladen. Wer das will, kann die Vorschaubilder einmal lokal erzeugen und mitcommitten:
+
+```bash
+pip install pillow
+python3 tools/make_thumbs.py
+```
+
+## Lokal spielen
+
+`index.html` lässt sich direkt im Browser öffnen. Für Musik, Schriftarten und den Online-Modus ist eine Internetverbindung nötig.
+Zum Testen des Online-Modus im selben Browser: `index.html?local=1` in zwei Tabs öffnen (lokaler Kanal statt WebRTC).
+
+## Online-Modus – wie er funktioniert
+
+Beide Browser berechnen das Spiel selbst mit demselben Zufalls-Seed (Lockstep); übertragen werden nur die Entscheidungen.
+Die Verbindung läuft direkt zwischen den Browsern (WebRTC); nur der Verbindungsaufbau nutzt den kostenlosen öffentlichen PeerJS-Server.
+In sehr restriktiven Netzwerken (manche Firmen- oder Mobilfunknetze) kann der direkte Verbindungsaufbau scheitern – dann hilft meist ein anderes Netz.
+Jeder Zug wird per Prüfsumme abgeglichen; bei Abweichungen erscheint ein Hinweis.
+
+## Deck-Format (JSON)
+
+```json
+{
+  "title": "Mein Deck",
+  "faction": "realms",
+  "leader": "nr_foltest_king",
+  "cards": [["spe_horn", 1], ["nr_ballista", 1], ["ntr_geralt", 1]]
+}
+```
+
+Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige`, `witcher_universe`, `toussaint`, `lyria_rivia`, `syndicate`, `zerrikania`.
+Kartenschlüssel stehen in `javascript/cards.js`. Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
+
+## Projektstruktur
+
+| Datei | Inhalt |
+|---|---|
+| `index.html` | Die komplette App (Menü, Deckwahl, Deckbuilder, Spiel) |
+| `rules.html` | Regeln auf Deutsch |
+| `css/style.css` | Gestaltung |
+| `javascript/cards.js`, `decks.js` | Kartendaten und Starterdecks (aus der Vorlage) |
+| `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |
+| `javascript/gwent.js` | Spiel-Engine (ohne DOM, deterministisch) |
+| `javascript/ai.js` | KI-Gegner |
+| `javascript/ui.js` | Spielbrett, Animationen, Eingaben |
+| `javascript/deckbuilder.js` | Deckbuilder |
+| `javascript/net.js` | Online-Modus |
+| `javascript/app.js`, `store.js`, `audio.js`, `cardview.js` | Navigation, Speicher, Sound, Kartendarstellung |
+| `tools/make_thumbs.py` | Erzeugt WebP-Vorschaubilder |
+
+Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
+
+## Aus der alten Version nicht mehr benötigt
+
+Diese Dateien werden nicht mehr verwendet und können gelöscht werden:
+
+```bash
+git rm -r javascript/factions.js javascript/gametracker.js javascript/rules.js css/pure.min.css images/lg
+```
+
+## Lizenz & Hinweise
+
+Code: siehe `LICENSE` (MIT mit „Commons Clause“ der Vorlage – nicht verkaufen).
+Gwent, The Witcher sowie alle Bilder und Sounds gehören CD PROJEKT RED. Dies ist ein nicht-kommerzielles Fan-Projekt.

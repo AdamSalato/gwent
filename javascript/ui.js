@@ -1,0 +1,982 @@
+"use strict";
+// Spielbrett: Darstellung, Animationen und Eingaben des lokalen Spielers
+(function (root) {
+	const E = root.GwentEngine;
+	const CV = root.CardView;
+	const ROWNAMES = ["Nahkampf", "Fernkampf", "Belagerung"];
+	const ROWCLS = ["close", "ranged", "siege"];
+	const SPEED = { normal: 1, fast: 0.55, instant: 0.2 };
+	const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+	function h(html) {
+		const t = document.createElement("template");
+		t.innerHTML = html.trim();
+		return t.content.firstElementChild;
+	}
+
+	const PANEL = side => `
+		<div class="ppanel ${side}">
+			<div class="leader-slot" title="Anführer"></div>
+			<div class="pinfo">
+				<div class="avatar"><img class="shield" alt=""></div>
+				<div class="meta">
+					<div class="pname"></div>
+					<div class="pdeck"></div>
+					<div class="pstats">
+						<span class="gems" title="Leben"><i></i><i></i></span>
+						<span class="hcount" title="Karten auf der Hand"><img src="images/icons/icon_card_count.png" alt=""><b>0</b></span>
+						<button class="fab hidden" type="button"></button>
+					</div>
+				</div>
+				<div class="ptotal" title="Gesamtstärke"><span>0</span></div>
+			</div>
+			<div class="passed-badge">Gepasst</div>
+			<div class="emote-bubble"></div>
+		</div>`;
+	const ROW = (side, r) => `
+		<div class="row r-${ROWCLS[r]}" data-side="${side}" data-r="${r}">
+			<div class="rscore"><span>0</span></div>
+			<div class="rspecial" data-side="${side}" data-r="${r}" title="Spezialslot (Horn, Schild, …)"></div>
+			<div class="rcards"><img class="rowicon" src="images/icons/card_row_${ROWCLS[r]}.png" alt=""></div>
+			<div class="rwx"></div>
+		</div>`;
+
+	class BoardUI {
+		constructor(host) {
+			this.host = host;
+			this.el = h(`<section class="game-root">
+				<div class="board">
+					<aside class="col-left">
+						${PANEL("op")}
+						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div></div>
+						${PANEL("me")}
+					</aside>
+					<main class="field">
+						<div class="ophand"></div>
+						<div class="rows rows-op">${ROW("op", 2)}${ROW("op", 1)}${ROW("op", 0)}</div>
+						<div class="midline"><span class="round-label">Runde 1</span><span class="turn-label"></span></div>
+						<div class="rows rows-me">${ROW("me", 0)}${ROW("me", 1)}${ROW("me", 2)}</div>
+						<div class="handbar"><div class="hand"></div></div>
+					</main>
+					<aside class="col-right">
+						<div class="piles op"><div class="pile grave" title="Friedhof des Gegners"><span class="plabel">Friedhof</span><b>0</b></div><div class="pile deck" title="Deck des Gegners"><span class="plabel">Deck</span><b>0</b></div></div>
+						<div class="infobox">
+							<div class="log"><div class="log-head">Verlauf</div><div class="log-list"></div></div>
+							<div class="inspector hidden"></div>
+						</div>
+						<div class="piles me"><div class="pile grave" title="Dein Friedhof"><span class="plabel">Friedhof</span><b>0</b></div><div class="pile deck" title="Dein Deck"><span class="plabel">Deck</span><b>0</b></div></div>
+						<div class="actions">
+							<button class="btn-play hidden" type="button">Ausspielen</button>
+							<button class="btn-pass" type="button" disabled>Passen</button>
+						</div>
+					</aside>
+				</div>
+				<div class="banner"><div class="banner-inner"><img alt=""><span></span></div></div>
+				<div class="played"></div>
+				<div class="modal hidden"><div class="modal-box"><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
+				<div class="endscreen hidden"></div>
+				<div class="topbar">
+					<button class="tb-emote hidden" type="button" title="Emote senden">💬</button>
+					<button class="tb-menu" type="button" title="Menü (Esc)">☰</button>
+				</div>
+				<div class="emote-menu hidden"></div>
+				<div class="gamemenu hidden"><div class="gm-box"><h2>Pause</h2>
+					<button data-act="resume" type="button">Weiterspielen</button>
+					<button data-act="rules" type="button">Regeln</button>
+					<button data-act="forfeit" type="button" class="danger">Aufgeben</button>
+				</div></div>
+				<div class="toast hidden"></div>
+			</section>`);
+			host.appendChild(this.el);
+			this.$ = sel => this.el.querySelector(sel);
+			this.els = new Map();
+			this.zones = new Map();
+			this.pending = null;
+			this.choice = null;
+			this.sel = null;
+			this.hoverUid = null;
+			this.bind();
+		}
+
+		// --------------------------------------------------------------- Setup
+		mount(game, local, opts = {}) {
+			this.game = game;
+			this.local = local;
+			this.opts = opts;
+			this.spectate = !!opts.spectate;
+			this.els.clear();
+			this.zones.clear();
+			this.el.querySelectorAll(".card").forEach(c => c.remove());
+			this.$(".log-list").innerHTML = "";
+			this.$(".endscreen").classList.add("hidden");
+			this.$(".modal").classList.add("hidden");
+			this.$(".gamemenu").classList.add("hidden");
+			this.$(".tb-emote").classList.toggle("hidden", !opts.emotes);
+			this.el.classList.toggle("spectate", this.spectate);
+			this.lastTurnBanner = null;
+			this.redrawWaiting = false;
+			this.over = false;
+			this.render(true);
+		}
+		get speed() { return SPEED[root.Store.settings.speed] || 1; }
+		wait(ms) { return sleep(ms * this.speed); }
+		sideOf(p) { return p === this.local ? "me" : "op"; }
+
+		// --------------------------------------------------------------- Events
+		bind() {
+			const el = this.el;
+			el.addEventListener("click", e => this.onClick(e));
+			el.addEventListener("contextmenu", e => {
+				const c = e.target.closest(".card");
+				e.preventDefault();
+				if (c) this.showDetailModal(Number(c.dataset.uid));
+			});
+			el.addEventListener("mouseover", e => {
+				const c = e.target.closest(".card");
+				if (c && !c.closest(".modal")) this.inspect(Number(c.dataset.uid), c);
+			});
+			el.addEventListener("mouseout", e => {
+				const c = e.target.closest(".card");
+				if (c && (!e.relatedTarget || !c.contains(e.relatedTarget))) this.inspect(null);
+			});
+			// Langes Drücken auf Touch-Geräten -> Detailansicht
+			let lp = null;
+			el.addEventListener("touchstart", e => {
+				const c = e.target.closest(".card");
+				if (!c) return;
+				lp = setTimeout(() => { lp = "fired"; this.showDetailModal(Number(c.dataset.uid)); }, 450);
+			}, { passive: true });
+			el.addEventListener("touchend", e => { if (lp === "fired") e.preventDefault(); clearTimeout(lp); lp = null; });
+			el.addEventListener("touchmove", () => { clearTimeout(lp); lp = null; }, { passive: true });
+
+			this.$(".btn-pass").addEventListener("click", () => this.clickPass());
+			this.$(".btn-play").addEventListener("click", () => this.playSelectedGlobal());
+			this.$(".tb-menu").addEventListener("click", () => this.toggleMenu());
+			this.$(".tb-emote").addEventListener("click", () => this.toggleEmotes());
+			this.$(".gamemenu").addEventListener("click", e => {
+				const b = e.target.closest("button");
+				if (e.target === this.$(".gamemenu")) return this.toggleMenu(false);
+				if (!b) return;
+				const act = b.dataset.act;
+				if (act === "resume") this.toggleMenu(false);
+				if (act === "rules") window.open("rules.html", "_blank");
+				if (act === "forfeit") this.confirmForfeit();
+			});
+			this.$(".modal").addEventListener("click", e => {
+				if (e.target === this.$(".modal") && this.modalCancelable) this.closeModal();
+			});
+			document.addEventListener("keydown", e => {
+				if (!this.el.isConnected || this.el.offsetParent === null) return;
+				if (e.key === "Escape") {
+					if (!this.$(".modal").classList.contains("hidden") && this.modalCancelable) return this.closeModal();
+					if (this.sel) return this.deselect();
+					this.toggleMenu();
+				} else if (e.key === " " && this.pending && e.target.tagName !== "INPUT") {
+					e.preventDefault();
+					this.clickPass();
+				} else if (e.key.toLowerCase() === "x" && this.pending) {
+					this.selectLeader();
+				}
+			});
+			window.addEventListener("resize", () => this.layoutOverlaps());
+		}
+
+		onClick(e) {
+			if (e.target.closest(".modal, .gamemenu, .endscreen, .topbar, .emote-menu")) {
+				const em = e.target.closest(".emote-menu button");
+				if (em) { this.opts.onEmote && this.opts.onEmote(em.dataset.id); this.showEmote("me", em.dataset.id); this.toggleEmotes(false); }
+				return;
+			}
+			const fab = e.target.closest(".ppanel.me .fab");
+			if (fab) return this.selectFaction();
+			const cardEl = e.target.closest(".card");
+			const pile = e.target.closest(".pile");
+			if (pile && !this.sel) {
+				const side = pile.parentElement.classList.contains("me") ? this.local : 1 - this.local;
+				if (pile.classList.contains("grave")) return this.viewZone(side, "grave");
+				return;
+			}
+			if (cardEl) {
+				const uid = Number(cardEl.dataset.uid);
+				if (cardEl.classList.contains("target")) return this.pickTarget({ target: uid });
+				if (cardEl.closest(".leader-slot")) {
+					if (cardEl.closest(".ppanel.me") && this.pending) return this.selectLeader();
+					return this.showDetailModal(uid);
+				}
+				if (cardEl.closest(".hand") && this.pending) return this.selectCard(uid);
+				if (cardEl.closest(".hand")) return; // nicht am Zug
+				// Karte auf dem Feld angeklickt: ggf. Reihe als Ziel
+			}
+			const rowEl = e.target.closest(".row");
+			if (rowEl && rowEl.classList.contains("target")) return this.pickTarget({ row: this.rowRef(rowEl) });
+			const spEl = e.target.closest(".rspecial");
+			if (spEl && spEl.closest(".row").classList.contains("target")) return this.pickTarget({ row: this.rowRef(spEl.closest(".row")) });
+			const wz = e.target.closest(".weather-zone");
+			if (wz && wz.classList.contains("target")) return this.pickTarget({ zone: "weather" });
+			if (this.sel && this.selGlobal && e.target.closest(".field")) return this.playSelectedGlobal();
+			if (rowEl && !this.sel) return; // nichts gewählt
+			if (this.sel && !e.target.closest(".hand")) this.deselect();
+		}
+		rowRef(rowEl) {
+			const side = rowEl.dataset.side === "me" ? this.local : 1 - this.local;
+			return { side, r: Number(rowEl.dataset.r) };
+		}
+
+		// --------------------------------------------------------------- Rendering
+		cardEl(card) {
+			let el = this.els.get(card.uid);
+			if (!el) {
+				el = CV.small(card);
+				this.els.set(card.uid, el);
+			}
+			return el;
+		}
+		zoneAnchor(zone) {
+			// Bildschirmposition verborgener Zonen
+			const [z, a] = zone.split(":");
+			const side = Number(a) === this.local ? "me" : "op";
+			if (z === "deck") return this.$(".piles." + side + " .deck");
+			if (z === "grave") return this.$(".piles." + side + " .grave");
+			if (z === "hand") return side === "me" ? this.$(".hand") : this.$(".ophand");
+			return null;
+		}
+		scanZones() {
+			const g = this.game, s = g.s;
+			const m = new Map();
+			for (let p = 0; p < 2; p++) {
+				for (const z of ["hand", "deck", "grave"]) for (const c of s.players[p][z]) m.set(c.uid, z + ":" + p);
+				for (let r = 0; r < 3; r++) {
+					for (const c of s.rows[p][r].cards) m.set(c.uid, "row:" + p + ":" + r);
+					for (const c of s.rows[p][r].special) m.set(c.uid, "special:" + p + ":" + r);
+				}
+				if (s.players[p].leader) m.set(s.players[p].leader.uid, "leader:" + p);
+			}
+			for (const c of s.weather) m.set(c.uid, "weather");
+			return m;
+		}
+
+		render(instant = false) {
+			const g = this.game;
+			if (!g) return;
+			const s = g.s;
+			const L = this.local, O = 1 - L;
+			// Positionen vorher merken (FLIP)
+			const before = new Map();
+			for (const [uid, el] of this.els) if (el.isConnected) before.set(uid, el.getBoundingClientRect());
+			const prevZones = this.zones;
+			const zones = this.scanZones();
+			const visible = new Set();
+			const place = (container, cards) => {
+				let i = 0;
+				for (const c of cards) {
+					const el = this.cardEl(c);
+					CV.setPower(el, c);
+					visible.add(c.uid);
+					const at = container.children[i];
+					if (at !== el) container.insertBefore(el, at || null);
+					i++;
+				}
+				while (container.children.length > i) {
+					const extra = container.children[i];
+					if (extra.classList.contains("card")) extra.remove(); else i++;
+				}
+			};
+			// Reihen
+			for (const [side, p] of [["me", L], ["op", O]]) {
+				for (let r = 0; r < 3; r++) {
+					const rowEl = this.$(".rows-" + side + ` .row[data-r="${r}"]`);
+					const row = s.rows[p][r];
+					const sorted = row.cards.slice().sort((a, b) => sortKey(g, a) - sortKey(g, b));
+					place(rowEl.querySelector(".rcards"), sorted);
+					place(rowEl.querySelector(".rspecial"), row.special);
+					rowEl.querySelector(".rscore span").textContent = g.rowTotal(p, r);
+					rowEl.classList.toggle("shielded", g.isShielded(p, r));
+					rowEl.classList.toggle("horned", row.special.some(c => g.has(c, "horn")) || row.cards.some(c => g.active(c, "horn")));
+				}
+			}
+			// Wetter
+			const wr = g.weatherRows();
+			const wtype = r => {
+				for (const c of s.weather) for (const a of g.d(c).abilities) if ((a === "frost" && r === 0) || (a === "fog" && r === 1) || (a === "rain" && r === 2)) return a;
+				return "";
+			};
+			this.el.querySelectorAll(".row").forEach(rowEl => {
+				const r = Number(rowEl.dataset.r);
+				const w = wr[r] ? wtype(r) : "";
+				rowEl.dataset.weather = w;
+			});
+			place(this.$(".wz-cards"), s.weather);
+			// Hand
+			const myHand = s.players[L].hand.slice().sort((a, b) => handSort(g, a, b));
+			place(this.$(".hand"), myHand);
+			// Gegnerhand (Rückseiten)
+			const opN = s.players[O].hand.length;
+			const oh = this.$(".ophand");
+			if (oh.childElementCount !== opN) {
+				oh.innerHTML = "";
+				const back = CV.back(s.players[O].faction);
+				for (let i = 0; i < opN; i++) {
+					const b = document.createElement("div");
+					b.className = "cback";
+					b.style.backgroundImage = "url('" + back + "')";
+					oh.appendChild(b);
+				}
+			}
+			// Friedhof (oberste Karte) & Deck
+			for (const [side, p] of [["me", L], ["op", O]]) {
+				const pl = s.players[p];
+				const gEl = this.$(".piles." + side + " .grave");
+				const top = pl.grave.length ? [pl.grave[pl.grave.length - 1]] : [];
+				place(gEl, top);
+				gEl.querySelector("b").textContent = pl.grave.length;
+				const dEl = this.$(".piles." + side + " .deck");
+				dEl.style.backgroundImage = pl.deck.length ? "url('" + CV.back(pl.faction) + "')" : "none";
+				dEl.querySelector("b").textContent = pl.deck.length;
+				this.renderPanel(side, p);
+			}
+			// Mittellinie
+			const t0 = g.total(L), t1 = g.total(O);
+			this.$(".round-label").textContent = "Runde " + Math.max(1, s.round);
+			this.$(".ppanel.me .ptotal").classList.toggle("lead", t0 > t1);
+			this.$(".ppanel.op .ptotal").classList.toggle("lead", t1 > t0);
+
+			// Verschwundene Karten (FLIP-Geister)
+			for (const [uid, el] of this.els) {
+				if (visible.has(uid)) continue;
+				if (el.isConnected) el.remove();
+				const rect = before.get(uid);
+				if (rect && !instant) {
+					const z = zones.get(uid);
+					const anchor = z ? this.zoneAnchor(z) : null;
+					this.ghost(el, rect, anchor ? anchor.getBoundingClientRect() : null);
+				}
+				if (!zones.has(uid)) this.els.delete(uid);
+			}
+			this.layoutOverlaps();
+			if (instant) { this.zones = zones; return; }
+			// FLIP-Animation
+			for (const uid of visible) {
+				const el = this.els.get(uid);
+				const now = el.getBoundingClientRect();
+				let from = before.get(uid);
+				if (!from) {
+					const pz = prevZones.get(uid);
+					const anchor = pz ? this.zoneAnchor(pz) : null;
+					if (anchor) from = anchor.getBoundingClientRect();
+				}
+				if (!from || !now.width) continue;
+				const dx = from.left + from.width / 2 - (now.left + now.width / 2);
+				const dy = from.top + from.height / 2 - (now.top + now.height / 2);
+				const sc = from.width && now.width ? from.width / now.width : 1;
+				if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(sc - 1) < 0.02) continue;
+				el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sc})`, zIndex: 50 }, { transform: "none", zIndex: 50 }], { duration: 420 * this.speed, easing: "cubic-bezier(.2,.8,.2,1)" });
+			}
+			this.zones = zones;
+			this.refreshInteractive();
+		}
+		ghost(el, from, to) {
+			const gh = el.cloneNode(true);
+			gh.classList.add("ghost");
+			Object.assign(gh.style, { position: "fixed", left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", margin: 0 });
+			document.body.appendChild(gh);
+			const dx = to ? to.left + to.width / 2 - (from.left + from.width / 2) : 0;
+			const dy = to ? to.top + to.height / 2 - (from.top + from.height / 2) : 0;
+			const sc = to ? Math.min(1.2, (to.height || from.height) / from.height) : 0.6;
+			const an = gh.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})`, opacity: to ? 0.85 : 0 }], { duration: 450 * this.speed, easing: "ease-in" });
+			an.onfinish = () => gh.remove();
+		}
+		layoutOverlaps() {
+			const fit = (cont, minGap = 2) => {
+				const cards = [...cont.children].filter(c => c.classList.contains("card"));
+				if (!cards.length) return;
+				const W = cont.clientWidth;
+				const cw = cards[0].offsetWidth;
+				const n = cards.length;
+				let ov = minGap;
+				if (n * (cw + minGap) > W && n > 1) ov = (W - n * cw) / (n - 1);
+				cont.style.setProperty("--ov", ov + "px");
+			};
+			this.el.querySelectorAll(".rcards, .hand, .wz-cards").forEach(c => fit(c));
+		}
+		renderPanel(side, p) {
+			const g = this.game, s = g.s, pl = s.players[p];
+			const pan = this.$(".ppanel." + side);
+			pan.querySelector(".pname").textContent = pl.name;
+			pan.querySelector(".pdeck").textContent = (root.FACTIONS[pl.faction] || {}).name + (pl.title ? " · " + pl.title.replace(/^[^-]+ - /, "") : "");
+			pan.querySelector(".shield").src = "images/icons/deck_shield_" + pl.faction + ".png";
+			const gems = pan.querySelectorAll(".gems i");
+			gems[0].classList.toggle("on", pl.health >= 1);
+			gems[1].classList.toggle("on", pl.health >= 2);
+			pan.querySelector(".hcount b").textContent = pl.hand.length;
+			pan.querySelector(".ptotal span").textContent = g.total(p);
+			pan.classList.toggle("passed", pl.passed && s.phase === "play");
+			pan.classList.toggle("turn", s.cur === p);
+			pan.style.setProperty("--fc", (root.FACTIONS[pl.faction] || {}).color || "#999");
+			// Anführer
+			const slot = pan.querySelector(".leader-slot");
+			if (pl.leader) {
+				const el = this.cardEl(pl.leader);
+				if (el.parentElement !== slot) { slot.innerHTML = ""; slot.appendChild(el); }
+				el.classList.toggle("used", !pl.leaderAvailable);
+				el.classList.toggle("usable", side === "me" && !!this.pending && g.leaderActions(p).length > 0);
+			}
+			// Fraktionsfähigkeit
+			const fab = pan.querySelector(".fab");
+			const fdef = root.FACTIONS[pl.faction] || {};
+			if (fdef.active) {
+				fab.classList.remove("hidden");
+				fab.textContent = pl.faction === "witcher_universe" ? "Aussetzen ×" + pl.factionUses : "Moral ×" + pl.factionUses;
+				fab.title = fdef.passive;
+				fab.disabled = side !== "me" || !this.pending || pl.factionUses <= 0 || !g.factionActions(p).length;
+			} else fab.classList.add("hidden");
+		}
+
+		// --------------------------------------------------------------- Inspektor
+		inspect(uid, el) {
+			const box = this.$(".inspector");
+			const pinned = this.sel && typeof this.sel === "number" ? this.sel : null;
+			const show = uid !== null && uid !== undefined ? uid : pinned;
+			if (show === null || show === undefined) { box.classList.add("hidden"); this.$(".log").classList.remove("dim"); return; }
+			const card = this.game.findCard(show) || (this.choiceCards && this.choiceCards.get(show));
+			if (!card) return;
+			const d = E.DEFS[card.key];
+			// Gegnerische Handkarten nie anzeigen
+			const z = this.zones.get(show) || "";
+			if (z === "hand:" + (1 - this.local) || z.startsWith("deck:")) return;
+			box.innerHTML = "";
+			box.appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
+			box.classList.remove("hidden");
+			this.$(".log").classList.add("dim");
+		}
+		showDetailModal(uid) {
+			const card = this.game.findCard(uid) || (this.choiceCards && this.choiceCards.get(uid));
+			if (!card) return;
+			const z = this.zones.get(uid) || "";
+			if (z === "hand:" + (1 - this.local)) return;
+			const d = E.DEFS[card.key];
+			const ov = h('<div class="detail-ov"><div class="detail-box"></div></div>');
+			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
+			ov.addEventListener("click", () => ov.remove());
+			this.el.appendChild(ov);
+		}
+
+		// --------------------------------------------------------------- Zugeingabe
+		awaitAction(legal) {
+			return new Promise(resolve => {
+				this.pending = { resolve, legal };
+				this.$(".btn-pass").disabled = false;
+				this.el.classList.add("my-turn");
+				this.render();
+			});
+		}
+		finishAction(a) {
+			const p = this.pending;
+			if (!p) return;
+			this.pending = null;
+			this.deselect(true);
+			this.$(".btn-pass").disabled = true;
+			this.$(".btn-pass").classList.remove("confirm");
+			this.el.classList.remove("my-turn");
+			root.Sound.play("card");
+			p.resolve(a);
+			this.refreshInteractive();
+		}
+		clickPass() {
+			if (!this.pending) return;
+			const btn = this.$(".btn-pass");
+			const confirmNeeded = root.Store.settings.confirmPass && !this.game.s.players[1 - this.local].passed;
+			if (confirmNeeded && !btn.classList.contains("confirm")) {
+				btn.classList.add("confirm");
+				btn.textContent = "Wirklich passen?";
+				clearTimeout(this.passTimer);
+				this.passTimer = setTimeout(() => { btn.classList.remove("confirm"); btn.textContent = "Passen"; }, 2500);
+				return;
+			}
+			btn.textContent = "Passen";
+			this.finishAction({ type: "pass" });
+		}
+		optionsFor(sel) {
+			if (!this.pending) return [];
+			const L = this.pending.legal;
+			if (sel === "leader") return L.filter(a => a.type === "leader");
+			if (sel === "faction") return L.filter(a => a.type === "faction");
+			return L.filter(a => a.type === "play" && a.uid === sel);
+		}
+		selectCard(uid) {
+			if (this.sel === uid) {
+				// zweiter Klick: bei genau einer Möglichkeit direkt ausspielen
+				const o = this.optionsFor(uid);
+				if (o.length === 1) return this.finishAction(o[0]);
+				return this.deselect();
+			}
+			const opts = this.optionsFor(uid);
+			if (!opts.length) { this.toast("Diese Karte kann gerade nicht gespielt werden."); return; }
+			this.sel = uid;
+			root.Sound.play("explaining");
+			this.applySelection(opts);
+			this.inspect(uid);
+		}
+		selectLeader() {
+			if (!this.pending) return;
+			const opts = this.optionsFor("leader");
+			const pl = this.game.s.players[this.local];
+			if (!opts.length) {
+				const meta = root.ABILITIES[this.game.d(pl.leader).abilities[0]] || {};
+				this.toast(this.game.s.flags.whiteflame ? "Anführerfähigkeiten sind aufgehoben." : !pl.leaderAvailable ? (meta.passive ? "Passive Fähigkeit – wirkt automatisch." : "Anführerfähigkeit bereits genutzt.") : "Gerade kein gültiges Ziel.");
+				return this.showDetailModal(pl.leader.uid);
+			}
+			if (this.sel === "leader") return this.deselect();
+			this.sel = "leader";
+			this.applySelection(opts);
+			this.inspect(pl.leader.uid);
+		}
+		selectFaction() {
+			if (!this.pending) return;
+			const opts = this.optionsFor("faction");
+			if (!opts.length) return;
+			if (opts.length === 1 && !opts[0].row) return this.finishAction(opts[0]);
+			this.sel = "faction";
+			this.applySelection(opts);
+		}
+		applySelection(opts) {
+			this.clearTargets();
+			this.selOpts = opts;
+			this.selGlobal = opts.find(a => !a.row && !a.target && !a.zone) || null;
+			for (const a of opts) {
+				if (a.row) {
+					const side = a.row.side === this.local ? "me" : "op";
+					this.$(".rows-" + side + ` .row[data-r="${a.row.r}"]`).classList.add("target");
+				}
+				if (a.zone === "weather") this.$(".weather-zone").classList.add("target");
+				if (a.target) { const el = this.els.get(a.target); if (el) el.classList.add("target"); }
+			}
+			if (this.sel !== null && typeof this.sel === "number") {
+				this.el.querySelectorAll(".hand .card").forEach(c => c.classList.toggle("selected", Number(c.dataset.uid) === this.sel));
+			}
+			if (this.sel === "leader") { const el = this.els.get(this.game.s.players[this.local].leader.uid); if (el) el.classList.add("selected"); }
+			const btn = this.$(".btn-play");
+			btn.classList.toggle("hidden", !this.selGlobal);
+			btn.textContent = this.sel === "leader" ? "Fähigkeit nutzen" : "Ausspielen";
+			this.el.classList.add("selecting");
+		}
+		clearTargets() {
+			this.el.querySelectorAll(".target").forEach(x => x.classList.remove("target"));
+			this.el.querySelectorAll(".card.selected").forEach(x => x.classList.remove("selected"));
+			this.$(".btn-play").classList.add("hidden");
+			this.el.classList.remove("selecting");
+		}
+		deselect(silent) {
+			if (this.sel !== null && !silent) root.Sound.play("discard");
+			this.sel = null;
+			this.selOpts = null;
+			this.selGlobal = null;
+			this.clearTargets();
+			this.inspect(null);
+		}
+		pickTarget(t) {
+			if (!this.selOpts) return;
+			const a = this.selOpts.find(o =>
+				(t.row ? o.row && o.row.side === t.row.side && o.row.r === t.row.r && !o.target : true) &&
+				(t.target ? o.target === t.target : true) &&
+				(t.zone ? o.zone === t.zone : true));
+			if (a) this.finishAction(a);
+		}
+		playSelectedGlobal() {
+			if (this.selGlobal) this.finishAction(this.selGlobal);
+		}
+		refreshInteractive() {
+			const my = !!this.pending;
+			this.el.querySelectorAll(".hand .card").forEach(c => {
+				const ok = my && this.optionsFor(Number(c.dataset.uid)).length > 0;
+				c.classList.toggle("playable", ok);
+				c.classList.toggle("unplayable", my && !ok);
+			});
+			if (this.game) this.renderPanel("me", this.local);
+		}
+
+		// --------------------------------------------------------------- Auswahl-Dialoge
+		awaitChoice(req) {
+			return new Promise(resolve => this.openChoice(req, resolve));
+		}
+		openChoice(req, resolve) {
+			const g = this.game;
+			const modal = this.$(".modal");
+			const box = modal.querySelector(".modal-box");
+			const cardsBox = box.querySelector(".modal-cards");
+			const btns = box.querySelector(".modal-btns");
+			box.querySelector("h2").textContent = req.title || "Auswahl";
+			box.querySelector(".hint").textContent = req.hint || (req.max > 1 ? "Wähle " + (req.min === req.max ? req.max : "bis zu " + req.max) + " Karten." : "Wähle eine Karte.");
+			cardsBox.innerHTML = "";
+			box.querySelector(".modal-detail").innerHTML = "";
+			btns.innerHTML = "";
+			this.modalCancelable = false;
+			modal.classList.remove("hidden");
+			modal.classList.toggle("redraw", !!req.redraw);
+			if (req.kind === "option") {
+				for (const o of req.options) {
+					const b = h('<button type="button" class="primary"></button>');
+					b.textContent = o.label;
+					b.onclick = () => { modal.classList.add("hidden"); resolve(o.id); };
+					btns.appendChild(b);
+				}
+				return;
+			}
+			let cards = req.options.map(u => g.findCard(u)).filter(Boolean);
+			if (req.sort || req.source === "deck") cards.sort((a, b) => handSort(g, a, b));
+			const picked = new Set();
+			const confirm = h('<button type="button" class="primary"></button>');
+			const update = () => {
+				cardsBox.querySelectorAll(".bigcard").forEach(c => c.classList.toggle("picked", picked.has(Number(c.dataset.uid))));
+				confirm.disabled = picked.size < req.min || picked.size > req.max;
+				confirm.textContent = req.redraw ? "Fertig" : "Bestätigen" + (req.max > 1 ? " (" + picked.size + "/" + req.max + ")" : "");
+			};
+			const done = ans => { modal.classList.add("hidden"); resolve(ans); };
+			for (const c of cards) {
+				const d = g.d(c);
+				const el = CV.large(d);
+				el.dataset.uid = c.uid;
+				if (req.redraw && this.lastRedrawIn === c.uid) el.classList.add("fresh");
+				el.addEventListener("mouseenter", () => this.choiceDetail(d));
+				el.addEventListener("click", () => {
+					root.Sound.play("card");
+					if (req.redraw) { root.Sound.play("redraw"); return done([c.uid]); }
+					if (picked.has(c.uid)) picked.delete(c.uid);
+					else {
+						if (req.max === 1) picked.clear();
+						if (picked.size < req.max) picked.add(c.uid);
+					}
+					if (req.max === 1 && req.min === 1 && !root.matchMedia("(hover: none)").matches) { /* Bestätigen nötig */ }
+					update();
+					this.choiceDetail(d);
+				});
+				el.addEventListener("dblclick", () => { if (!req.redraw && req.max === 1) done([c.uid]); });
+				cardsBox.appendChild(el);
+			}
+			confirm.onclick = () => done(req.redraw ? [] : [...picked]);
+			btns.appendChild(confirm);
+			if (cards[0]) this.choiceDetail(g.d(cards[0]));
+			update();
+		}
+		choiceDetail(d) {
+			const box = this.$(".modal-detail");
+			box.innerHTML = '<div class="md-name">' + CV.esc(d.name) + (d.type === "unit" ? ' <span class="md-pw">' + d.base + "</span>" : "") + '</div><div class="md-type">' + CV.esc(CV.typeLine(d)) + "</div>" + CV.effectsHTML(d, { quote: false });
+		}
+		viewZone(p, zone) {
+			const g = this.game;
+			const cards = g.s.players[p][zone].slice().reverse();
+			this.viewCards((p === this.local ? "Dein " : "Gegnerischer ") + "Friedhof (" + cards.length + ")", cards);
+		}
+		viewCards(title, cards, hint) {
+			const modal = this.$(".modal");
+			const box = modal.querySelector(".modal-box");
+			box.querySelector("h2").textContent = title;
+			box.querySelector(".hint").textContent = hint || (cards.length ? "Bewege die Maus über eine Karte für Details." : "Keine Karten.");
+			const cb = box.querySelector(".modal-cards");
+			cb.innerHTML = "";
+			box.querySelector(".modal-detail").innerHTML = "";
+			this.choiceCards = new Map(cards.map(c => [c.uid, c]));
+			for (const c of cards) {
+				const d = this.game.d(c);
+				const el = CV.large(d);
+				el.addEventListener("mouseenter", () => this.choiceDetail(d));
+				el.addEventListener("click", () => this.choiceDetail(d));
+				cb.appendChild(el);
+			}
+			if (cards[0]) this.choiceDetail(this.game.d(cards[0]));
+			const btns = box.querySelector(".modal-btns");
+			btns.innerHTML = "";
+			const b = h('<button type="button" class="primary">Schließen</button>');
+			b.onclick = () => this.closeModal();
+			btns.appendChild(b);
+			modal.classList.remove("hidden", "redraw");
+			this.modalCancelable = true;
+		}
+		closeModal() {
+			this.$(".modal").classList.add("hidden");
+			this.modalCancelable = false;
+			this.choiceCards = null;
+		}
+
+		// --------------------------------------------------------------- Effekte (vom Spiel)
+		async fx(type, d, g) {
+			if (!this.game) return;
+			const S = root.Sound;
+			switch (type) {
+				case "setup":
+				case "update":
+				case "draw":
+				case "remove":
+					this.render();
+					if (type === "draw" && d.p === this.local && this.game.s.phase === "play") S.play("game_buy");
+					break;
+				case "redrawn":
+					if (d.p === this.local) this.lastRedrawIn = d.in;
+					this.render();
+					break;
+				case "redrawDone":
+					if (d.p === this.local) {
+						this.lastRedrawIn = null;
+						if (!this.spectate && g.s.phase === "redraw") this.showWaiting("Warte auf den Gegner …");
+					} else if (g.s.phase === "redraw") this.redrawWaiting = true;
+					break;
+				case "place": {
+					this.hideWaiting();
+					this.render();
+					const c = g.findCard(d.uid);
+					if (c) {
+						const def = g.d(c);
+						if (def.hero) S.play("hero");
+						else if (def.key === "spe_decoy") S.play("menu_buy");
+						else if (def.type === "unit") S.play(["common1", "common2", "common3"][d.r || 0]);
+					}
+					await this.wait(260);
+					break;
+				}
+				case "play":
+					this.hideWaiting();
+					if (d.p !== this.local || this.spectate) await this.showPlayed(d.key, d.p);
+					break;
+				case "leader": {
+					const pl = g.s.players[d.p];
+					if (d.p !== this.local || this.spectate) await this.showPlayed(pl.leader.key, d.p, "Anführerfähigkeit");
+					this.render();
+					break;
+				}
+				case "anim":
+					this.render();
+					await this.animCard(d.uid, d.name);
+					break;
+				case "anims":
+					this.render();
+					await Promise.all(d.uids.map(u => this.animCard(u, d.name)));
+					break;
+				case "scorch":
+					S.play("scorch");
+					await Promise.all(d.uids.map(u => this.animCard(u, "scorch", true)));
+					break;
+				case "weather":
+					S.play({ frost: "cold", fog: "fog", rain: "rain", clear: "clear", storm: "rain" }[d.name] || "card");
+					this.render();
+					await this.wait(350);
+					break;
+				case "notify":
+					await this.banner(d.text, d.icon ? (d.icon === "coin" ? "images/icons/notif_" + (d.first === this.local ? "me" : "op") + "_coin.png" : "images/icons/notif_" + (d.icon === "realms" ? "north" : d.icon) + ".png") : null);
+					break;
+				case "coin":
+					break;
+				case "roundStart":
+					this.render();
+					this.lastTurnBanner = null;
+					S.play(d.round === 1 ? "round1_start" : "game_start");
+					await this.banner("Runde " + d.round, "images/icons/notif_round_start.png");
+					break;
+				case "turn": {
+					this.render();
+					const mine = d.p === this.local && !this.spectate;
+					this.$(".turn-label").textContent = this.spectate ? g.name(d.p) + " ist am Zug" : mine ? "Dein Zug" : "Gegner ist am Zug";
+					this.$(".midline").classList.toggle("mine", mine);
+					if (this.lastTurnBanner !== d.p) S.play(mine ? "turn_me" : "turn_op");
+					if (d.first) await this.banner(this.spectate ? g.name(d.p) + " beginnt" : mine ? "Du beginnst" : "Der Gegner beginnt", "images/icons/notif_" + (mine ? "me" : "op") + "_turn.png", 0.8);
+					this.lastTurnBanner = d.p;
+					break;
+				}
+				case "pass":
+					this.render();
+					S.play("pass");
+					await this.banner(d.p === this.local && !this.spectate ? "Du hast gepasst" : g.name(d.p) + " hat gepasst", "images/icons/notif_round_passed.png", 0.8);
+					break;
+				case "roundEnd": {
+					this.render();
+					const w = d.winner;
+					const me = this.local;
+					let text, img, snd;
+					if (w === null) { text = "Unentschieden"; img = "notif_draw_round"; snd = "round_lose"; }
+					else if (w === me && !this.spectate) { text = "Du gewinnst die Runde!"; img = "notif_win_round"; snd = "round_win"; }
+					else if (this.spectate) { text = g.name(w) + " gewinnt die Runde"; img = "notif_win_round"; snd = "round_win"; }
+					else { text = "Der Gegner gewinnt die Runde"; img = "notif_lose_round"; snd = "round_lose"; }
+					if (d.nilfDraw) text += " (Nilfgaard gewinnt Gleichstand)";
+					S.play(snd);
+					await this.banner(text + "  ·  " + d.scores[me] + " : " + d.scores[1 - me], "images/icons/" + img + ".png", 1.4);
+					break;
+				}
+				case "reveal":
+					if (d.p === this.local && !this.spectate) {
+						const cards = d.uids.map(u => g.findCard(u)).filter(Boolean);
+						this.viewCards(d.title, cards, "Nur du siehst diese Karten.");
+						await new Promise(res => {
+							const iv = setInterval(() => { if (this.$(".modal").classList.contains("hidden")) { clearInterval(iv); res(); } }, 200);
+						});
+					}
+					break;
+				case "log":
+					this.addLog(d);
+					break;
+				case "gameEnd":
+					this.over = true;
+					this.render();
+					this.showEnd(d);
+					break;
+			}
+		}
+		addLog(d) {
+			const list = this.$(".log-list");
+			const row = document.createElement("div");
+			row.className = "log-row" + (d.p === this.local ? " me" : d.p !== undefined ? " op" : "") + (d.kind ? " k-" + d.kind : "");
+			row.textContent = d.text;
+			if (d.key) row.dataset.key = d.key;
+			list.appendChild(row);
+			while (list.children.length > 120) list.firstChild.remove();
+			list.scrollTop = list.scrollHeight;
+		}
+		async animCard(uid, name, scorch) {
+			const el = this.els.get(uid);
+			if (!el || !el.isConnected) return;
+			const snd = { medic: "med", muster: "ally", morale: "moral", bond: "moral", horn: "horn", spy: "spy", shield: "shield", lock: "lock", seize: "seize", knockback: "knockback", resilience: "resilience" }[name];
+			if (snd) root.Sound.play(snd);
+			const layer = el.querySelector(".fxlayer");
+			if (!layer) return;
+			layer.style.backgroundImage = "url('images/icons/anim_" + name + ".png')";
+			layer.className = "fxlayer go" + (scorch ? " scorch" : "");
+			await this.wait(scorch ? 900 : 750);
+			layer.className = "fxlayer";
+			layer.style.backgroundImage = "";
+		}
+		async showPlayed(key, p, label) {
+			const box = this.$(".played");
+			const d = E.DEFS[key];
+			box.innerHTML = "";
+			const wrap = h('<div class="played-inner"><div class="played-label"></div></div>');
+			wrap.querySelector(".played-label").textContent = (label ? label + " · " : "") + (p === this.local && !this.spectate ? "Du" : this.game.name(p));
+			wrap.appendChild(CV.detail(d));
+			box.appendChild(wrap);
+			box.classList.add("show");
+			root.Sound.play("explaining");
+			await this.wait(1300);
+			box.classList.remove("show");
+			await this.wait(150);
+		}
+		async banner(text, img, mult = 1) {
+			const b = this.$(".banner");
+			b.querySelector("span").textContent = text;
+			const im = b.querySelector("img");
+			if (img) { im.src = img; im.style.display = ""; } else im.style.display = "none";
+			b.classList.add("show");
+			await this.wait(1100 * mult);
+			b.classList.remove("show");
+			await this.wait(160);
+		}
+		toast(text) {
+			const t = this.$(".toast");
+			t.textContent = text;
+			t.classList.remove("hidden");
+			clearTimeout(this.toastT);
+			this.toastT = setTimeout(() => t.classList.add("hidden"), 2200);
+		}
+		showWaiting(text) {
+			this.toast(text);
+			clearTimeout(this.toastT);
+		}
+		hideWaiting() {
+			if (this.over) return;
+			this.$(".toast").classList.add("hidden");
+		}
+
+		// --------------------------------------------------------------- Ende, Menü, Emotes
+		showEnd(d) {
+			const g = this.game, s = g.s, me = this.local;
+			const end = this.$(".endscreen");
+			let title, cls;
+			if (d.winner === null || d.winner === undefined) { title = "Unentschieden"; cls = "draw"; }
+			else if (this.spectate) { title = g.name(d.winner) + " gewinnt"; cls = "win"; }
+			else if (d.winner === me) { title = "Sieg!"; cls = "win"; }
+			else { title = "Niederlage"; cls = "lose"; }
+			if (!this.spectate) root.Sound.play(cls === "win" ? "game_win" : cls === "lose" ? "game_lose" : "game_buy");
+			let sub = "";
+			if (d.forfeit !== null && d.forfeit !== undefined) sub = d.forfeit === me ? "Du hast aufgegeben." : g.name(d.forfeit) + " hat aufgegeben.";
+			const rows = [me, 1 - me].map(p => "<tr><th>" + CV.esc(g.name(p)) + "</th>" + [0, 1, 2].map(i => {
+				const r = s.history[i];
+				if (!r) return "<td>–</td>";
+				return '<td class="' + (r.winner === p ? "won" : "") + '">' + r.scores[p] + "</td>";
+			}).join("") + "</tr>").join("");
+			end.className = "endscreen " + cls;
+			end.innerHTML = `<div class="end-box"><div class="end-title">${title}</div><div class="end-sub">${sub}</div>
+				<table class="end-table"><tr><th></th><th>Runde 1</th><th>Runde 2</th><th>Runde 3</th></tr>${rows}</table>
+				<div class="end-btns">${this.opts.rematch !== false ? '<button type="button" class="primary" data-act="rematch">Revanche</button>' : ""}
+				<button type="button" data-act="menu">Hauptmenü</button></div><div class="end-note"></div></div>`;
+			end.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+				const a = b.dataset.act;
+				if (a === "rematch" && this.opts.onRematch) this.opts.onRematch(b);
+				if (a === "menu" && this.opts.onExit) this.opts.onExit();
+			}));
+			end.classList.remove("hidden");
+		}
+		endNote(text) { const n = this.$(".end-note"); if (n) n.textContent = text; }
+		toggleMenu(force) {
+			const m = this.$(".gamemenu");
+			const show = force !== undefined ? force : m.classList.contains("hidden");
+			if (this.over) { if (show && this.opts.onExit) return; }
+			m.classList.toggle("hidden", !show);
+		}
+		confirmForfeit() {
+			const m = this.$(".gamemenu .gm-box");
+			const b = m.querySelector('[data-act="forfeit"]');
+			if (!b.classList.contains("confirm")) {
+				b.classList.add("confirm");
+				b.textContent = "Wirklich aufgeben?";
+				setTimeout(() => { b.classList.remove("confirm"); b.textContent = "Aufgeben"; }, 3000);
+				return;
+			}
+			b.classList.remove("confirm");
+			b.textContent = "Aufgeben";
+			this.toggleMenu(false);
+			if (this.over) { if (this.opts.onExit) this.opts.onExit(); return; }
+			if (this.opts.onForfeit) this.opts.onForfeit();
+		}
+		toggleEmotes(force) {
+			const m = this.$(".emote-menu");
+			if (!m.childElementCount) {
+				m.innerHTML = Object.entries(EMOTES).map(([id, t]) => '<button type="button" data-id="' + id + '">' + t + "</button>").join("");
+			}
+			m.classList.toggle("hidden", force !== undefined ? !force : !m.classList.contains("hidden"));
+		}
+		showEmote(side, id) {
+			const text = EMOTES[id];
+			if (!text) return;
+			const b = this.$(".ppanel." + side + " .emote-bubble");
+			b.textContent = text;
+			b.classList.add("show");
+			clearTimeout(b._t);
+			b._t = setTimeout(() => b.classList.remove("show"), 2600);
+			if (side === "op") root.Sound.play("card");
+		}
+		destroy() {
+			this.game = null;
+			this.pending = null;
+		}
+	}
+	const EMOTES = { hi: "Hallo! 👋", gg: "Gut gespielt!", wow: "Wow!", oops: "Ups …", thx: "Danke!", think: "Hmm … 🤔", gl: "Viel Glück!" };
+
+	function sortKey(g, c) {
+		const d = g.d(c);
+		if (d.type === "special") return -1000;
+		return (d.hero ? 500 : 0) + d.base * 2 + (d.target ? (d.target.charCodeAt(0) % 7) * 0.01 : 0);
+	}
+	function handSort(g, a, b) {
+		const da = g.d(a), db = g.d(b);
+		const rank = d => (d.type === "special" ? 0 : d.type === "weather" ? 1 : 2);
+		if (rank(da) !== rank(db)) return rank(da) - rank(db);
+		if (da.hero !== db.hero) return da.hero ? 1 : -1;
+		if (da.base !== db.base) return da.base - db.base;
+		return da.name.localeCompare(db.name) || a.uid - b.uid;
+	}
+
+	class HumanController {
+		constructor(ui) { this.ui = ui; }
+		chooseAction(game, p, legal) { return this.ui.awaitAction(legal); }
+		choose(game, p, req) { return this.ui.awaitChoice(req); }
+	}
+
+	root.BoardUI = BoardUI;
+	root.HumanController = HumanController;
+	root.EMOTES = EMOTES;
+})(window);

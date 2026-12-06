@@ -1,0 +1,174 @@
+"use strict";
+// Darstellung von Karten: kleine Spielfeldkarten, große Ansicht, Listenzeilen, Effekttexte
+(function (root) {
+	const E = root.GwentEngine;
+	const POWER_ICONS = ["bank", "cintra_slaughter", "clear", "decoy", "fog", "frost", "horn", "knockback", "lock", "mardroeme", "rain", "scorch", "seize", "shield", "storm", "toussaint_wine", "witch_hunt"];
+	const ROW_DE = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Beweglich", weather: "Wetter", leader: "Anführer" };
+
+	function esc(s) {
+		return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	}
+	function icon(name) { return "images/icons/" + name + ".png"; }
+	const THUMBS = () => !!root.GWENT_THUMBS;
+	function thumb(d) { return THUMBS() ? "images/cards/" + d.img + ".webp" : "images/sm/" + d.img + ".jpg"; }
+	function full(d) { return "images/sm/" + d.img + ".jpg"; }
+	function back(faction) { return THUMBS() ? "images/cards/back_" + faction + ".webp" : "images/icons/deck_back_" + faction + ".jpg"; }
+	function artBg(d, big) {
+		// Ein einziges Bild pro Karte (kein Doppel-Download): Vorschau für kleine Karten, Original für große Ansichten
+		return "url('" + thumb(d) + "')";
+	}
+	function abilityIconName(ab) {
+		if (!ab) return null;
+		if (ab === "cerys") return "muster";
+		if (ab.startsWith("avenger")) return "avenger";
+		if (/^scorch_[crs]$/.test(ab)) return "scorch_combat";
+		if (/^shield/.test(ab)) return "shield";
+		const meta = root.ABILITIES[ab];
+		if (meta && meta.leader) return null;
+		return ab;
+	}
+	function mainAbility(d) {
+		if (d.abilities.length) return d.abilities[d.abilities.length - 1];
+		if (d.row === "agile") return "agile";
+		return null;
+	}
+	function badgeIcon(d) {
+		if (d.type === "weather") return d.key === "spe_storm" ? "storm" : d.abilities[0];
+		if (d.type === "special") {
+			let a = d.abilities[0] || "";
+			if (/^shield/.test(a)) a = "shield";
+			return POWER_ICONS.includes(a) ? a : null;
+		}
+		return null;
+	}
+	function typeLine(d) {
+		if (d.type === "leader") return "Anführer · " + (root.FACTIONS[d.faction] ? root.FACTIONS[d.faction].short : "");
+		if (d.type === "weather") return "Wetterkarte";
+		if (d.type === "special") return "Spezialkarte";
+		const parts = [ROW_DE[d.row] || ""];
+		if (d.hero) parts.push("Held");
+		return parts.join(" · ");
+	}
+
+	// Liste der Effekte als Objekte {icon, name, desc}
+	function effects(d) {
+		const out = [];
+		const A = root.ABILITIES;
+		if (d.type === "leader") {
+			const ab = d.abilities[0];
+			const meta = A[ab] || {};
+			out.push({ icon: null, name: meta.passive ? "Anführer (passiv)" : "Anführerfähigkeit", desc: meta.desc || "" });
+			return out;
+		}
+		if (d.row === "agile") out.push({ icon: "agile", name: A.agile.name, desc: A.agile.desc });
+		for (const ab of d.abilities.slice().reverse()) {
+			const meta = A[ab];
+			if (!meta) continue;
+			let desc = meta.desc;
+			if (ab === "avenger" && d.target && E.DEFS[d.target]) {
+				const t = E.DEFS[d.target];
+				desc += " Ruft: " + t.name + " (" + t.base + (t.abilities.length ? ", " + t.abilities.map(a => (A[a] && A[a].name) || a).join(" / ") : "") + ").";
+			}
+			if (ab === "berserker" && d.target && E.DEFS[d.target]) desc += " Wird zu: " + E.DEFS[d.target].name + " (" + E.DEFS[d.target].base + ").";
+			out.push({ icon: abilityIconName(ab), name: meta.name, desc });
+		}
+		if (d.key === "spe_storm") return [{ icon: "storm", name: A.storm.name, desc: A.storm.desc }];
+		if (d.hero) out.push({ icon: null, name: A.hero.name, desc: A.hero.desc, hero: true });
+		return out;
+	}
+	function effectsHTML(d, opts = {}) {
+		const list = effects(d);
+		let html = list.map(e =>
+			'<div class="fx-line' + (e.hero ? " hero" : "") + '">' +
+			(e.icon ? '<img class="fx-icon" src="' + icon("card_ability_" + e.icon) + '" alt="">' : '<span class="fx-icon fx-dot">' + (e.hero ? "★" : "◆") + "</span>") +
+			'<div><b>' + esc(e.name) + "</b><span>" + esc(e.desc) + "</span></div></div>"
+		).join("");
+		if (!list.length && d.type === "unit") html = '<div class="fx-line muted"><span class="fx-icon fx-dot">·</span><div><span>Keine besondere Fähigkeit.</span></div></div>';
+		if (opts.quote !== false && d.quote) html += '<p class="quote">„' + esc(d.quote) + "“</p>";
+		return html;
+	}
+
+	// Kleine Karte (Spielfeld, Hand)
+	function small(card, opts = {}) {
+		const d = E.DEFS[card.key];
+		const el = document.createElement("div");
+		el.className = "card";
+		el.dataset.uid = card.uid;
+		el.dataset.key = card.key;
+		if (d.hero) el.classList.add("hero");
+		if (d.type === "special") el.classList.add("special");
+		if (d.type === "weather") el.classList.add("weather");
+		if (d.type === "leader") el.classList.add("leader");
+		let html = '<div class="art" style="background-image:' + artBg(d) + '"></div>';
+		if (d.type === "unit") html += '<div class="pw"><span>' + d.base + "</span></div>";
+		else {
+			const b = badgeIcon(d);
+			if (b) html += '<div class="pw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
+		}
+		const ab = d.type === "unit" ? abilityIconName(mainAbility(d)) : null;
+		if (ab) html += '<div class="ab" style="background-image:url(' + icon("card_ability_" + ab) + ')"></div>';
+		if (d.type === "unit" && d.abilities.length > 1) {
+			const ab2 = abilityIconName(d.abilities[d.abilities.length - 2]);
+			if (ab2) html += '<div class="ab ab2" style="background-image:url(' + icon("card_ability_" + ab2) + ')"></div>';
+		}
+		if (opts.name) html += '<div class="nm">' + esc(d.name) + "</div>";
+		html += '<div class="fxlayer"></div>';
+		el.innerHTML = html;
+		return el;
+	}
+	function setPower(el, card) {
+		const d = E.DEFS[card.key];
+		if (d.type !== "unit") return;
+		const pw = el.querySelector(".pw span");
+		if (!pw) return;
+		if (pw.textContent !== String(card.power)) pw.textContent = card.power;
+		el.classList.toggle("buff", card.power > d.base);
+		el.classList.toggle("debuff", card.power < d.base);
+		el.classList.toggle("locked", !!card.locked);
+	}
+
+	// Große Karte (Inspektor, Auswahl, Deckbuilder-Detail)
+	function large(d, opts = {}) {
+		const f = root.FACTIONS[d.faction];
+		const el = document.createElement("div");
+		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type;
+		el.style.setProperty("--fc", f ? f.color : "#8a7a55");
+		let html = '<div class="art" style="background-image:' + artBg(d, true) + '"></div><div class="shade"></div>';
+		if (d.type === "unit") html += '<div class="bpw">' + (opts.power !== undefined ? opts.power : d.base) + "</div>";
+		else {
+			const b = badgeIcon(d);
+			if (b) html += '<div class="bpw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
+		}
+		const chips = [];
+		if (d.type === "unit") chips.push(icon("card_row_" + d.row));
+		for (const ab of d.abilities.slice().reverse()) {
+			const n = abilityIconName(ab);
+			if (n && d.type === "unit") chips.push(icon("card_ability_" + n));
+		}
+		if (chips.length) html += '<div class="chips">' + chips.map(s => '<img src="' + s + '" alt="">').join("") + "</div>";
+		if (d.type === "leader" && f) html += '<img class="lshield" src="' + icon("deck_shield_" + d.faction) + '" alt="">';
+		html += '<div class="plate"><div class="nm">' + esc(d.name) + '</div><div class="tl">' + esc(typeLine(d)) + "</div></div>";
+		if (opts.count !== undefined) html += '<div class="cnt">' + opts.count + "</div>";
+		el.innerHTML = html;
+		return el;
+	}
+
+	// Detailpanel = große Karte + Effekte
+	function detail(d, opts = {}) {
+		const wrap = document.createElement("div");
+		wrap.className = "card-detail";
+		wrap.appendChild(large(d, opts));
+		const info = document.createElement("div");
+		info.className = "card-info";
+		const f = root.FACTIONS[d.faction];
+		info.innerHTML = '<h3>' + esc(d.name) + '</h3><div class="sub">' + esc(typeLine(d)) +
+			(d.type === "unit" ? ' · Stärke ' + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") : "") +
+			(f ? ' · <span style="color:' + f.color + '">' + esc(f.short) + "</span>" : d.neutral ? " · Neutral" : "") + "</div>" +
+			(opts.locked ? '<div class="fx-line warn"><img class="fx-icon" src="' + icon("card_ability_lock") + '"><div><b>Gesperrt</b><span>Die Fähigkeiten dieser Karte wirken nicht.</span></div></div>' : "") +
+			effectsHTML(d);
+		wrap.appendChild(info);
+		return wrap;
+	}
+
+	root.CardView = { small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };
+})(window);

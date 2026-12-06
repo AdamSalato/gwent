@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+	<meta charset="utf-8">
+	<title>Gwent – Das Kartenspiel im Browser</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<meta name="description" content="Gwent aus The Witcher 3 im Browser: gegen die KI oder online gegen Freunde. Mit Deckbuilder, 10 Fraktionen und allen DLC-Karten.">
+	<meta name="theme-color" content="#14110d">
+	<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+	<div id="quickbar">
+		<button type="button" id="qt-music" title="Musik">♫</button>
+		<button type="button" id="qt-sfx" title="Soundeffekte">🔊</button>
+		<button type="button" id="qt-full" title="Vollbild">⛶</button>
+		<button type="button" data-nav="settings" title="Einstellungen">⚙</button>
+	</div>
+
+	<!-- Hauptmenü -->
+	<section class="screen" id="screen-home">
+		<div class="home-bg"></div>
+		<div class="home-wrap">
+			<div class="home-brand">
+				<div class="logo">GWENT</div>
+				<div class="logo-sub">Das Kartenspiel aus The&nbsp;Witcher&nbsp;3</div>
+				<p class="home-hello" id="home-hello"></p>
+			</div>
+			<div class="home-modes">
+				<button type="button" class="mode-card featured" data-nav="play:ai">
+					<span class="mc-icon">⚔</span><span class="mc-text"><b>Gegen die KI</b><small>Drei Schwierigkeitsgrade, alle Fraktionen</small></span>
+				</button>
+				<button type="button" class="mode-card" data-nav="play:online">
+					<span class="mc-icon">🌐</span><span class="mc-text"><b>Online spielen</b><small>Raum erstellen, Code teilen, loslegen</small></span>
+				</button>
+				<button type="button" class="mode-card" data-nav="deck">
+					<span class="mc-icon">🂡</span><span class="mc-text"><b>Deckbuilder</b><small>Eigene Decks bauen, importieren, exportieren</small></span>
+				</button>
+				<div class="home-small">
+					<button type="button" class="btn ghost" data-nav="play:spectate">KI gegen KI zuschauen</button>
+					<button type="button" class="btn ghost" data-nav="rules">Regeln</button>
+					<button type="button" class="btn ghost" data-nav="settings">Einstellungen</button>
+				</div>
+				<div class="home-stats" id="home-stats"></div>
+			</div>
+		</div>
+		<footer class="home-foot">Fan-Projekt auf Basis von „Gwent Classic“ (Arun Sundaram u. a.). Gwent &amp; The Witcher © CD PROJEKT RED. Nicht kommerziell.</footer>
+	</section>
+
+	<!-- Deck- & Moduswahl -->
+	<section class="screen" id="screen-play">
+		<header class="play-head">
+			<button type="button" class="btn ghost" data-nav="home">← Menü</button>
+			<div class="seg big" id="play-modes">
+				<button type="button" data-mode="ai">Gegen KI</button>
+				<button type="button" data-mode="online">Online</button>
+				<button type="button" data-mode="spectate">KI vs KI</button>
+			</div>
+			<div class="spacer"></div>
+		</header>
+		<div class="play-body">
+			<section class="play-decks">
+				<div class="play-title"><h2>Wähle dein Deck</h2><button type="button" class="btn small" data-nav="deck">Deckbuilder</button></div>
+				<div class="fchips" id="deck-filter"></div>
+				<div class="deck-grid" id="deck-grid"></div>
+			</section>
+			<aside class="play-right">
+				<div class="deck-detail" id="deck-detail"></div>
+				<div class="play-side" id="play-side"></div>
+			</aside>
+		</div>
+	</section>
+
+	<!-- Deckbuilder -->
+	<section class="screen" id="screen-deck"></section>
+
+	<!-- Spiel -->
+	<section class="screen" id="screen-game"></section>
+
+	<div id="dialog" class="dialog hidden"><div class="dlg-box"><h2></h2><div class="dlg-body"></div><div class="dlg-btns"></div></div></div>
+	<div id="toast"></div>
+	<div id="rotate-hint">Bitte das Gerät ins Querformat drehen 🔄</div>
+
+	<script src="javascript/thumbs.js"></script>
+	<script src="javascript/cards.js"></script>
+	<script src="javascript/decks.js"></script>
+	<script src="javascript/abilities.js"></script>
+	<script src="javascript/gwent.js"></script>
+	<script src="javascript/ai.js"></script>
+	<script src="javascript/store.js"></script>
+	<script src="javascript/audio.js"></script>
+	<script src="javascript/cardview.js"></script>
+	<script src="javascript/ui.js"></script>
+	<script src="javascript/deckbuilder.js"></script>
+	<script src="javascript/net.js"></script>
+	<script src="javascript/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+"use strict";
+// App: Bildschirme, Hauptmenü, Deckauswahl, Online-Lobby, Einstellungen, Spielstart
+(function (root) {
+	const E = root.GwentEngine;
+	const CV = root.CardView;
+	const S = root.Store;
+	const esc = CV.esc;
+	const icon = CV.icon;
+	E.initDefs(root.card_dict);
+
+	const $ = s => document.querySelector(s);
+
+	const App = {
+		screen: null,
+		init() {
+			this.board = new root.BoardUI($("#screen-game"));
+			this.builder = new root.DeckBuilder($("#screen-deck"), this);
+			this.bindGlobal();
+			this.renderHome();
+			const join = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
+			if (join) { this.show("play"); this.setMode("online"); $("#join-code").value = join.toUpperCase(); }
+			else this.show("home");
+			document.body.classList.add("ready");
+		},
+
+		// ------------------------------------------------------------ Navigation
+		show(name) {
+			document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === "screen-" + name));
+			this.screen = name;
+			document.body.dataset.screen = name;
+			if (name === "home") this.renderHome();
+			if (name === "play") this.renderPlay();
+			root.scrollTo(0, 0);
+		},
+		bindGlobal() {
+			document.addEventListener("click", e => {
+				const nav = e.target.closest("[data-nav]");
+				if (nav) {
+					root.Sound.play("card");
+					const to = nav.dataset.nav;
+					if (to === "settings") return this.openSettings();
+					if (to === "rules") return root.open("rules.html", "_blank");
+					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }
+					if (to === "deck") { this.show("deck"); return this.builder.open(S.settings.lastDeck); }
+					this.show(to);
+				}
+			});
+			$("#qt-music").onclick = () => { S.set("music", !S.settings.music); root.Music.sync(); this.syncQuick(); };
+			$("#qt-sfx").onclick = () => { S.set("sfx", !S.settings.sfx); this.syncQuick(); root.Sound.play("card"); };
+			$("#qt-full").onclick = () => this.toggleFullscreen();
+			this.syncQuick();
+			document.addEventListener("mouseover", e => {
+				if (e.target.closest("button, .deck-tile, .mode-card, .fchip")) {
+					const t = e.target.closest("button, .deck-tile, .mode-card, .fchip");
+					if (t !== this._lastHover) { this._lastHover = t; root.Sound.play("card", { vol: 0.35 }); }
+				}
+			});
+			$("#dialog").addEventListener("click", e => { if (e.target.id === "dialog") this.closeDialog(); });
+		},
+		syncQuick() {
+			$("#qt-music").classList.toggle("off", !S.settings.music);
+			$("#qt-sfx").classList.toggle("off", !S.settings.sfx);
+			$("#qt-music").title = S.settings.music ? "Musik ausschalten" : "Musik einschalten";
+			$("#qt-sfx").title = S.settings.sfx ? "Soundeffekte ausschalten" : "Soundeffekte einschalten";
+		},
+		toggleFullscreen() {
+			try {
+				if (document.fullscreenElement) document.exitFullscreen();
+				else document.documentElement.requestFullscreen();
+			} catch (e) {}
+		},
+
+		// ------------------------------------------------------------ Dialoge
+		dialog(title, body, buttons = [{ label: "OK" }], cls = "") {
+			const d = $("#dialog");
+			d.className = "dialog " + cls;
+			d.querySelector("h2").textContent = title;
+			const b = d.querySelector(".dlg-body");
+			b.innerHTML = "";
+			if (typeof body === "string") b.innerHTML = body; else b.appendChild(body);
+			const bb = d.querySelector(".dlg-btns");
+			bb.innerHTML = "";
+			for (const btn of buttons) {
+				const el = document.createElement("button");
+				el.type = "button";
+				el.className = "btn" + (btn.primary ? " primary" : "") + (btn.danger ? " danger" : "");
+				el.textContent = btn.label;
+				el.onclick = () => {
+					const r = btn.action ? btn.action() : undefined;
+					if (r !== false) this.closeDialog();
+				};
+				bb.appendChild(el);
+			}
+			d.classList.remove("hidden");
+		},
+		closeDialog() { $("#dialog").classList.add("hidden"); },
+		confirm(title, text, okLabel, fn) {
+			root.Sound.play("warning");
+			this.dialog(title, "<p>" + esc(text) + "</p>", [{ label: "Abbrechen" }, { label: okLabel, primary: true, action: fn }]);
+		},
+		toast(text) {
+			const t = $("#toast");
+			t.textContent = text;
+			t.classList.add("show");
+			clearTimeout(this._tt);
+			this._tt = setTimeout(() => t.classList.remove("show"), 2600);
+		},
+
+		// ------------------------------------------------------------ Start
+		renderHome() {
+			const st = S.stats;
+			const all = (st.ai || [0, 0, 0]).map((v, i) => v + ((st.online || [0, 0, 0])[i] || 0));
+			$("#home-stats").innerHTML = all[0] + all[1] + all[2] ?
+				`<span><b>${all[0]}</b> Siege</span><span><b>${all[1]}</b> Niederlagen</span><span><b>${all[2]}</b> Unentschieden</span><span>Beste Serie <b>${st.best || 0}</b></span>` : "";
+			const n = S.settings.name;
+			$("#home-hello").textContent = n ? "Willkommen zurück, " + n + "!" : "Lust auf ein paar Runden Gwint?";
+		},
+
+		// ------------------------------------------------------------ Deckauswahl
+		setMode(mode) {
+			this.mode = mode;
+			document.querySelectorAll("#play-modes button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+			$("#screen-play").dataset.mode = mode;
+			this.renderPlaySide();
+		},
+		renderPlay() {
+			if (!this.mode) this.setMode("ai");
+			if (!this.pickFilter) this.pickFilter = "all";
+			const chips = $("#deck-filter");
+			chips.innerHTML = `<button type="button" class="fchip" data-f="all">Alle</button><button type="button" class="fchip" data-f="own">★ Eigene</button>` +
+				root.FACTION_ORDER.map(f => `<button type="button" class="fchip" data-f="${f}" title="${esc(root.FACTIONS[f].name)}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
+			chips.onclick = e => {
+				const b = e.target.closest(".fchip");
+				if (!b) return;
+				this.pickFilter = b.dataset.f;
+				this.renderDeckGrid();
+			};
+			$("#play-modes").onclick = e => { const b = e.target.closest("button"); if (b) this.setMode(b.dataset.mode); };
+			this.renderDeckGrid();
+			this.renderPlaySide();
+		},
+		renderDeckGrid() {
+			const grid = $("#deck-grid");
+			const f = this.pickFilter;
+			document.querySelectorAll("#deck-filter .fchip").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+			const decks = S.allDecks().filter(d => f === "all" || (f === "own" ? !d.starter : d.faction === f));
+			const sel = S.settings.lastDeck;
+			grid.innerHTML = "";
+			for (const d of decks) grid.appendChild(this.deckTile(d, d.ref === sel));
+			const nb = document.createElement("button");
+			nb.type = "button";
+			nb.className = "deck-tile new";
+			nb.innerHTML = '<span class="plus">+</span><span>Neues Deck bauen</span>';
+			nb.onclick = () => { this.show("deck"); this.builder.newDeck(f !== "all" && f !== "own" ? f : "realms"); };
+			grid.appendChild(nb);
+			grid.onclick = e => {
+				const t = e.target.closest(".deck-tile[data-ref]");
+				if (!t) return;
+				S.set("lastDeck", t.dataset.ref);
+				grid.querySelectorAll(".deck-tile").forEach(x => x.classList.toggle("on", x === t));
+				root.Sound.play("menu_buy");
+				this.renderDeckDetail();
+			};
+			grid.ondblclick = e => { if (e.target.closest(".deck-tile[data-ref]")) this.startFromPlay(); };
+			this.renderDeckDetail();
+		},
+		deckTile(d, on) {
+			const L = E.DEFS[d.leader];
+			const v = E.validateDeck(d);
+			const t = document.createElement("button");
+			t.type = "button";
+			t.className = "deck-tile" + (on ? " on" : "") + (v.ok ? "" : " invalid");
+			t.dataset.ref = d.ref;
+			t.style.setProperty("--fc", root.FACTIONS[d.faction].color);
+			t.innerHTML = `<span class="dt-art" style="background-image:${CV.artBg(L, true)}"></span><span class="dt-shade"></span>
+				<img class="dt-shield" src="${icon("deck_shield_" + d.faction)}" alt="">
+				${d.starter ? '<span class="dt-badge">Starter</span>' : '<span class="dt-badge own">Eigenes</span>'}
+				<span class="dt-text"><b>${esc(d.title)}</b><small>${esc(L.name)}</small>
+				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span><span title="Helden">★ ${v.stats.heroes}</span><span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
+				${v.ok ? "" : '<span class="dt-warn" title="' + esc(v.errors.join("\n")) + '">nicht spielbereit</span>'}`;
+			return t;
+		},
+		renderDeckDetail() {
+			const d = S.getDeck(S.settings.lastDeck);
+			const box = $("#deck-detail");
+			if (!d) { box.innerHTML = ""; return; }
+			const L = E.DEFS[d.leader];
+			const meta = root.ABILITIES[L.abilities[0]] || {};
+			const f = root.FACTIONS[d.faction];
+			const v = E.validateDeck(d);
+			box.style.setProperty("--fc", f.color);
+			box.innerHTML = `
+				<div class="dd-head">
+					<div class="dd-art" style="background-image:${CV.artBg(L, true)}"></div>
+					<div class="dd-title"><img src="${icon("deck_shield_" + d.faction)}" alt=""><div><h3>${esc(d.title)}</h3><span>${esc(f.name)}</span></div></div>
+				</div>
+				<div class="dd-row"><b>Anführer – ${esc(L.name)}</b><p>${esc(meta.desc || "")}</p></div>
+				<div class="dd-row"><b>Fraktion</b><p>${esc(f.passive)}</p></div>
+				${d.description ? `<div class="dd-row"><b>Spielstil</b><p>${esc(d.description.replace(/^.*Playstyle:\s*/i, ""))}</p></div>` : ""}
+				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span><span><b>${v.stats.heroes}</b>Helden</span><span><b>${v.stats.strength}</b>Stärke</span></div>
+				${v.ok ? "" : `<div class="dd-err">⚠ ${esc(v.errors.join(" · "))}</div>`}
+				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button></div>`;
+			$("#dd-edit").onclick = () => { this.show("deck"); this.builder.open(d.ref); };
+			$("#dd-cards").onclick = () => this.showDeckCards(d);
+		},
+		showDeckCards(d) {
+			const wrap = document.createElement("div");
+			wrap.className = "deck-preview";
+			const entries = d.cards.map(([k, n]) => [E.DEFS[k], n]).sort((a, b) => (a[0].type === "unit") - (b[0].type === "unit") || b[0].base - a[0].base);
+			for (const [def, n] of entries) {
+				const el = CV.large(def, { count: n > 1 ? "×" + n : undefined });
+				el.title = def.name;
+				el.onclick = () => { const ov = document.createElement("div"); ov.className = "detail-ov"; const b = document.createElement("div"); b.className = "detail-box"; b.appendChild(CV.detail(def)); ov.appendChild(b); ov.onclick = () => ov.remove(); document.body.appendChild(ov); };
+				wrap.appendChild(el);
+			}
+			this.dialog(d.title, wrap, [{ label: "Schließen" }], "wide");
+		},
+		renderPlaySide() {
+			const side = $("#play-side");
+			const mode = this.mode || "ai";
+			if (mode === "ai" || mode === "spectate") {
+				const decks = S.allDecks().filter(d => E.validateDeck(d).ok);
+				const opSel = S.settings.opDeck;
+				const opts = '<option value="random">🎲 Zufälliges Starterdeck</option>' + root.FACTION_ORDER.map(f => {
+					const ds = decks.filter(d => d.faction === f);
+					if (!ds.length) return "";
+					return `<optgroup label="${esc(root.FACTIONS[f].name)}">` + ds.map(d => `<option value="${d.ref}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
+				}).join("");
+				side.innerHTML = `
+					<h3>${mode === "spectate" ? "KI gegen KI" : "Gegner"}</h3>
+					<label class="field-lbl">${mode === "spectate" ? "Deck der zweiten KI" : "Deck der KI"}</label>
+					<select id="op-deck">${opts}</select>
+					<label class="field-lbl">Schwierigkeit</label>
+					<div class="seg" id="ai-level">${Object.entries(root.GwentAI.LEVELS).map(([k, v]) => `<button type="button" data-l="${k}" class="${S.settings.aiLevel === k ? "on" : ""}">${v.label}</button>`).join("")}</div>
+					<label class="field-lbl">Dein Name</label>
+					<input id="pname" maxlength="20" placeholder="Spieler" value="${esc(S.settings.name)}">
+					<button type="button" class="btn big primary" id="btn-start">${mode === "spectate" ? "Zuschauen" : "Spiel starten"}</button>
+					<p class="muted small">Tipp: Doppelklick auf ein Deck startet sofort.</p>`;
+				$("#op-deck").onchange = e => S.set("opDeck", e.target.value);
+				$("#ai-level").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("aiLevel", b.dataset.l); $("#ai-level").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+				$("#pname").onchange = e => S.set("name", e.target.value.trim());
+				$("#btn-start").onclick = () => this.startFromPlay();
+			} else {
+				this.renderLobby(side);
+			}
+		},
+		startFromPlay() {
+			const me = S.getDeck(S.settings.lastDeck);
+			const v = E.validateDeck(me);
+			if (!v.ok) { root.Sound.play("warning"); return this.dialog("Deck nicht spielbereit", "<p>" + v.errors.map(esc).join("<br>") + "</p>", [{ label: "OK" }, { label: "Im Deckbuilder öffnen", primary: true, action: () => { this.show("deck"); this.builder.open(me.ref); } }]); }
+			if (this.mode === "online") return;
+			const pn = $("#pname");
+			if (pn) S.set("name", pn.value.trim());
+			let op;
+			if (S.settings.opDeck === "random" || !S.allDecks().some(d => d.ref === S.settings.opDeck)) {
+				const st = S.allDecks().filter(d => d.starter);
+				op = st[Math.floor(Math.random() * st.length)];
+			} else op = S.getDeck(S.settings.opDeck);
+			this.startAI(me, op, this.mode === "spectate");
+		},
+
+		// ------------------------------------------------------------ Spiel gegen KI
+		startAI(myDeck, opDeck, spectate) {
+			const level = S.settings.aiLevel;
+			const lname = root.GwentAI.LEVELS[level].label;
+			const me = S.settings.name || "Du";
+			const ai = new root.GwentAI.AIController(level);
+			const human = spectate ? new root.GwentAI.AIController(level) : new root.HumanController(this.board);
+			if (spectate) { human.thinkMs = 900; ai.thinkMs = 900; }
+			const names = spectate ? ["KI 1", "KI 2"] : [me, "KI (" + lname + ")"];
+			const seed = (Math.random() * 2 ** 31) >>> 0;
+			const g = E.createGame({ decks: [myDeck, opDeck], names, seed, controllers: [human, ai], hooks: { fx: (t, d, gg) => this.board.fx(t, d, gg) } });
+			this.show("game");
+			root.Sound.play("game_opening");
+			this.board.mount(g, 0, {
+				spectate,
+				onExit: () => { g.forfeit(0); this.show("play"); },
+				onForfeit: () => g.forfeit(0),
+				onRematch: () => this.startAI(myDeck, opDeck, spectate)
+			});
+			this.current = g;
+			g.run().then(w => {
+				if (spectate || this.current !== g) return;
+				S.addResult("ai", w === null || w === undefined ? 2 : w === 0 ? 0 : 1);
+			}).catch(e => { console.error(e); this.toast("Fehler im Spiel: " + e.message); });
+		},
+
+		// ------------------------------------------------------------ Online
+		renderLobby(side) {
+			const sess = this.session;
+			const myDeck = S.getDeck(S.settings.lastDeck);
+			side.innerHTML = `
+				<h3>Online gegen Freunde</h3>
+				<label class="field-lbl">Dein Name</label>
+				<input id="pname" maxlength="20" placeholder="Spieler" value="${esc(S.settings.name)}">
+				<div class="lobby-box" id="lobby">
+					<button type="button" class="btn big primary" id="btn-host">Raum erstellen</button>
+					<div class="or">oder</div>
+					<div class="join-row"><input id="join-code" maxlength="8" placeholder="Raumcode" autocomplete="off"><button type="button" class="btn primary" id="btn-join">Beitreten</button></div>
+				</div>
+				<div class="lobby-status" id="lobby-status"></div>
+				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Dein gewähltes Deck: <b>${esc(myDeck.title)}</b>.</p>`;
+			$("#pname").onchange = e => S.set("name", e.target.value.trim());
+			$("#btn-host").onclick = () => this.onlineStart(true);
+			$("#btn-join").onclick = () => this.onlineStart(false);
+			$("#join-code").addEventListener("keydown", e => { if (e.key === "Enter") this.onlineStart(false); });
+			const jc = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
+			if (jc) $("#join-code").value = jc.toUpperCase();
+			if (sess && !sess.closed && sess.code) this.lobbyWaiting(sess.code);
+		},
+		lobbyStatus(text, kind) {
+			const el = $("#lobby-status");
+			if (!el) return;
+			el.textContent = text || "";
+			el.className = "lobby-status " + (kind || "");
+		},
+		lobbyWaiting(code) {
+			const url = location.origin + location.pathname + "#join=" + code;
+			$("#lobby").innerHTML = `<div class="room-code"><span>Raumcode</span><b>${code}</b></div>
+				<button type="button" class="btn" id="btn-copy">Einladungslink kopieren</button>
+				<button type="button" class="btn ghost" id="btn-cancel">Abbrechen</button>`;
+			$("#btn-copy").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => this.toast("Link kopiert – schick ihn deinem Gegner!")); };
+			$("#btn-cancel").onclick = () => { this.closeSession(); this.renderPlaySide(); };
+		},
+		closeSession() {
+			if (this.session) { this.session.close(); this.session = null; }
+		},
+		async onlineStart(host) {
+			const me = S.getDeck(S.settings.lastDeck);
+			const v = E.validateDeck(me);
+			if (!v.ok) return this.startFromPlay();
+			const name = ($("#pname").value.trim() || S.settings.name || "Spieler").slice(0, 20);
+			S.set("name", name);
+			this.closeSession();
+			const deck = { faction: me.faction, leader: me.leader, cards: me.cards, title: me.fullTitle || me.title };
+			const sess = this.session = new root.GwentNet.OnlineSession({
+				name, deck,
+				onStatus: (t, k) => this.lobbyStatus(t, k),
+				onPeer: r => this.lobbyStatus("Gegner: " + r.name + " (" + root.FACTIONS[r.deck.faction].name + ")", "ok"),
+				onStart: info => this.startOnline(sess, info),
+				onEmote: id => this.board.showEmote("op", id),
+				onRematchRequest: () => { this.board.endNote("Dein Gegner möchte eine Revanche!"); },
+				onDesync: () => this.board.toast("Warnung: Spielstände weichen voneinander ab (Desync)."),
+				onClose: () => {
+					if (this.current && this.current.online && !this.current.s.over) {
+						this.board.toast("Verbindung zum Gegner verloren.");
+						this.current.forfeit(1 - this.current.localIdx);
+					} else if (this.screen === "game") this.board.endNote("Der Gegner hat die Verbindung getrennt.");
+					else this.lobbyStatus("Verbindung getrennt.", "error");
+				}
+			});
+			try {
+				if (host) {
+					const code = await sess.host();
+					this.lobbyWaiting(code);
+				} else {
+					const code = ($("#join-code").value || "").trim();
+					if (!code) return this.lobbyStatus("Bitte einen Raumcode eingeben.", "error");
+					await sess.join(code);
+				}
+			} catch (e) {
+				console.error(e);
+				this.lobbyStatus((e && e.message) || "Verbindung fehlgeschlagen.", "error");
+			}
+		},
+		startOnline(sess, info) {
+			const human = new root.HumanController(this.board);
+			const controllers = [];
+			controllers[info.local] = info.wrapLocal(human);
+			controllers[1 - info.local] = info.remoteCtrl;
+			const g = E.createGame({ decks: info.decks, names: info.names, seed: info.seed, controllers, hooks: { fx: async (t, d, gg) => { await this.board.fx(t, d, gg); sess.onFx(t, d, gg); } } });
+			g.online = true;
+			g.localIdx = info.local;
+			info.attach(g);
+			this.current = g;
+			this.show("game");
+			root.Sound.play("game_opening");
+			this.board.mount(g, info.local, {
+				emotes: true,
+				onEmote: id => sess.emote(id),
+				onForfeit: () => { sess.forfeit(); g.forfeit(info.local); },
+				onExit: () => {
+					if (!g.s.over) { sess.forfeit(); g.forfeit(info.local); }
+					this.closeSession();
+					this.show("play");
+				},
+				onRematch: btn => {
+					if (sess.closed) return this.board.endNote("Der Gegner ist nicht mehr verbunden.");
+					btn.disabled = true;
+					btn.textContent = "Warte auf Gegner …";
+					sess.requestRematch();
+				}
+			});
+			g.run().then(w => {
+				if (this.current !== g) return;
+				S.addResult("online", w === null || w === undefined ? 2 : w === info.local ? 0 : 1);
+			}).catch(e => { console.error(e); this.board.toast("Fehler: " + e.message); });
+		},
+
+		// ------------------------------------------------------------ Einstellungen
+		openSettings() {
+			const st = S.settings;
+			const body = document.createElement("div");
+			body.className = "settings";
+			body.innerHTML = `
+				<div class="set-row"><label>Name</label><input id="set-name" maxlength="20" value="${esc(st.name)}" placeholder="Spieler"></div>
+				<div class="set-row"><label>Musik</label><label class="switch"><input type="checkbox" id="set-music" ${st.music ? "checked" : ""}><span></span></label><input type="range" id="set-mvol" min="0" max="100" value="${st.musicVol}"></div>
+				<div class="set-row"><label>Soundeffekte</label><label class="switch"><input type="checkbox" id="set-sfx" ${st.sfx ? "checked" : ""}><span></span></label><input type="range" id="set-svol" min="0" max="100" value="${st.sfxVol}"></div>
+				<div class="set-row"><label>Animationen</label><div class="seg" id="set-speed">${[["normal", "Normal"], ["fast", "Schnell"], ["instant", "Sehr schnell"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${st.speed === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+				<div class="set-row"><label>Passen bestätigen</label><label class="switch"><input type="checkbox" id="set-cpass" ${st.confirmPass ? "checked" : ""}><span></span></label><span class="muted small">Doppelklick nötig, solange der Gegner noch spielt</span></div>
+				<p class="muted small">Musik wird über YouTube gestreamt (erst nach dem ersten Klick). Soundeffekte liegen lokal vor.</p>
+				<div class="set-row"><label>Statistik</label><button type="button" class="btn small" id="set-reset">Zurücksetzen</button></div>`;
+			this.dialog("Einstellungen", body, [{ label: "Fertig", primary: true }]);
+			const q = s => body.querySelector(s);
+			q("#set-name").onchange = e => { S.set("name", e.target.value.trim()); this.renderHome(); };
+			q("#set-music").onchange = e => { S.set("music", e.target.checked); root.Music.sync(); this.syncQuick(); };
+			q("#set-mvol").oninput = e => { S.set("musicVol", Number(e.target.value)); root.Music.sync(); };
+			q("#set-sfx").onchange = e => { S.set("sfx", e.target.checked); this.syncQuick(); };
+			q("#set-svol").onchange = e => { S.set("sfxVol", Number(e.target.value)); root.Sound.play("card"); };
+			q("#set-cpass").onchange = e => S.set("confirmPass", e.target.checked);
+			q("#set-speed").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("speed", b.dataset.v); q("#set-speed").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+			q("#set-reset").onclick = () => { S.stats = { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }; localStorage.removeItem("gwent.v4.stats"); this.toast("Statistik zurückgesetzt."); this.renderHome(); };
+		}
+	};
+
+	root.App = App;
+	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => App.init());
+	else App.init();
+})(window);
