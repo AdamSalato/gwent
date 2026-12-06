@@ -209,7 +209,8 @@
 			this.dirty = false;
 			this.render();
 		}
-		leaders(f) { const ed = (this.deck && this.deck.edition) || root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed)); }
+		// Der Deckbuilder arbeitet immer im aktuell gewählten Modus (nach einem Moduswechsel darf kein altes Deck den Modus bestimmen)
+		leaders(f) { const ed = root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed)); }
 		toPlain() {
 			const d = this.deck;
 			return { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
