@@ -527,5 +527,18 @@ var plus_card_dict = (function () {
 	set("sy_whoreson_senior", { strength: "5" });
 	set("pk_drakkar", { strength: "4" });
 	set("pn_envoy", { strength: "2" });
+
+	// ------------------------------------------------------------------ Überarbeitung 3: Manöver, Unwetter-Harpunen, Königsmörder
+	set("ne_letho", { strength: "8", px: [{ on: "deploy", fx: "regicide", n: 3 }] });
+	set("pk_drakkar", { img: "realms_skellige_fleet_3" });
+	set("pk_whale_harpooner", { px: [{ on: "deploy", fx: "move", n: 1 }] });
+	add("pk_blue_whale", "skellige", "siege", 6, "Blue Whale", "skellige_blue_whale", { count: "1", px: [{ on: "deploy", fx: "pull", n: 2 }] });
+	// Scoia'tael: Hinterhalt & Manöver – eigene Einheiten wechseln die Reihe und lösen dabei „Bewegt“ aus
+	add("ps_swordmaster", "scoiatael", "close", 5, "Elven Swordmaster", "scoiatael_elven_swordmaster", { count: "3", tags: "elf", px: [{ on: "moved", fx: "boost", t: "self", n: 3 }] });
+	add("ps_hr_skirmisher", "scoiatael", "ranged", 4, "Aen Seidhe Skirmisher", "scoiatael_elf_skirmisher_1", { count: "3", tags: "elf", px: [{ on: "deploy", fx: "shift", n: 1 }, { on: "moved", fx: "damage", t: "rand", n: 1 }] });
+	add("ps_sentry", "scoiatael", "ranged", 5, "Dol Blathanna Sentry", "scoiatael_dol_blathanna_sentry", { count: "3", tags: "elf", px: [{ on: "deploy", fx: "shift", n: 2 }] });
+	add("ps_vrihedd_officer", "scoiatael", "close", 5, "Vrihedd Officer", "scoiatael_vrihedd_officer", { count: "3", tags: "elf", px: [{ on: "turnEnd", fx: "shift", n: 1 }] });
+	add("nx_lebioda", "neutral", "close", 4, "Prophet Lebioda", "witcher_universe_prophet_lebioda", { ability: "hero", px: [{ on: "turnEnd", fx: "wander" }, { on: "journey", fx: "boost", t: "self", n: 10 }] });
+	add("nx_marching_orders", "special", "", 0, "Marching Orders", "realms_marching_orders", { count: "1", px: [{ on: "play", fx: "shift", n: 3 }] });
 	return P;
 })();

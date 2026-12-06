@@ -238,8 +238,8 @@ var FACTIONS_PLUS = (function () {
 })();
 ABILITIES_PLUS.px_leader = { leader: true, desc: "" };
 var PX_TAGS = { soldier: "Soldaten", machine: "Belagerungsmaschinen", crew: "Mannschaften", knight: "Ritter", elf: "Elfen", dwarf: "Zwerge", nekker: "Nekker", beast: "Bestien", wildhunt: "Einheiten der Wilden Jagd", insect: "Insektoiden", fire: "Einheiten des Ewigen Feuers", gang: "Bandenmitglieder", mutant: "Mutanten", veteran: "Veteranen", warrior: "Krieger", ship: "Schiffe", mage: "Magier", alchemy: "Alchemisten", dryad: "Dryaden" };
-var PX_TRIG = { deploy: "Einsatz", death: "Todeswunsch", discard: "Abgeworfen", aura: "Dauerhaft", special: "Zauberkunde", play: "Effekt", turnEnd: "Zugende", roundEnd: "Rundenende", pass: "Beim Passen", use: "Anführerfähigkeit", hurt: "Wut" };
-var PX_ICON = { boost: "morale", damage: "scorch_combat", armor: "shield", armorToPower: "morale", draw: "bank", discard: "necrophage", revive: "medic", reviveSelf: "medic", summon: "muster", spawn: "muster", consume: "goetia", lock: "lock", coins: "trade", pay: "trade", reload: "invoke", weather: "frost", move: "knockback", special: "royal_decree", kill: "scorch", steal: "seize", horn: "horn", clearWeather: "clear", scorchRow: "scorch_combat", recall: "medic", stealGrave: "seize", cycle: "bank", tutor: "royal_decree", recast: "royal_decree", sacrificeStrike: "scorch", poison: "curse", venom: "curse", cleanse: "medic", drawPer: "spy", sacrifice: "necrophage", armorBonus: "shield", tagAura: "inspire", selfPer: "whorshipped", weatherLord: "frost" };
+var PX_TRIG = { deploy: "Einsatz", death: "Todeswunsch", discard: "Abgeworfen", aura: "Dauerhaft", special: "Zauberkunde", play: "Effekt", turnEnd: "Zugende", roundEnd: "Rundenende", pass: "Beim Passen", use: "Anführerfähigkeit", hurt: "Wut", moved: "Bewegt", journey: "Reise" };
+var PX_ICON = { boost: "morale", damage: "scorch_combat", armor: "shield", armorToPower: "morale", draw: "bank", discard: "necrophage", revive: "medic", reviveSelf: "medic", summon: "muster", spawn: "muster", consume: "goetia", lock: "lock", coins: "trade", pay: "trade", reload: "invoke", weather: "frost", move: "knockback", special: "royal_decree", kill: "scorch", steal: "seize", horn: "horn", clearWeather: "clear", scorchRow: "scorch_combat", recall: "medic", stealGrave: "seize", cycle: "bank", tutor: "royal_decree", recast: "royal_decree", sacrificeStrike: "scorch", poison: "curse", venom: "curse", cleanse: "medic", drawPer: "spy", sacrifice: "necrophage", armorBonus: "shield", tagAura: "inspire", selfPer: "whorshipped", weatherLord: "frost", shift: "knockback", wander: "knockback", pull: "frost", regicide: "scorch" };
 function pxCardName(key) { const E = (typeof window !== "undefined" ? window : globalThis).GwentEngine; const d = E && E.DEFS[key]; return d ? "„" + d.name + "“" : key; }
 function pxText(e) {
 	const tag = e.tag ? (PX_TAGS[e.tag] || e.tag) : null;
@@ -258,7 +258,7 @@ function pxText(e) {
 			if (e.kPer === "spies") return e.n + " Schaden an eine zufällige gegnerische Einheit – je eigenem Spion oder Gesandten auf der gegnerischen Seite.";
 			const who = { pick: "einer gegnerischen Einheit deiner Wahl", rand: k === 1 ? "einer zufälligen gegnerischen Einheit" : k + "× einer zufälligen gegnerischen Einheit", strongest: "der stärksten gegnerischen Einheit", row: "allen gegnerischen Einheiten in der gegenüberliegenden Reihe", weather: "allen gegnerischen Einheiten in Reihen mit Wetter" }[e.t] || "allen gegnerischen Einheiten";
 			if (e.t === "strongest") return e.n + " Schaden an die stärkste gegnerische Einheit.";
-			return e.n + " Schaden " + (e.t === "rand" && k > 1 ? "an " + k + " zufällige gegnerische Einheiten" : "an " + who.replace(/^einer /, "eine ").replace(/^der /, "die ").replace(/^allen /, "alle ")) + ".";
+			return e.n + " Schaden " + (e.t === "rand" && k > 1 ? "an " + k + " zufällige gegnerische Einheiten" : "an " + who.replace(/^einer zufälligen/, "eine zufällige").replace(/^einer gegnerischen/, "eine gegnerische").replace(/^der /, "die ").replace(/^allen /, "alle ")) + ".";
 		}
 		case "armor": return e.t === "self" ? "Erhält " + e.n + " Rüstung." : (e.t === "pick" ? "Eine eigene Einheit deiner Wahl" : e.t === "row" ? "Alle " + own + " in dieser Reihe erhalten" : "Alle " + own + " erhalten").replace(/deiner Wahl$/, "deiner Wahl erhält") + " " + e.n + " Rüstung.";
 		case "armorToPower": return "Die Rüstung aller eigenen Einheiten wird in Stärke umgewandelt.";
@@ -276,7 +276,11 @@ function pxText(e) {
 		case "reload": return e.t === "pick" ? "Nachladen: Eine eigene Belagerungsmaschine deiner Wahl löst ihren Einsatz erneut aus." : "Nachladen: Alle eigenen Belagerungsmaschinen lösen ihren Einsatz erneut aus.";
 		case "weather": if (e.type === "pick") return "Spiele eine Wetterkarte deiner Wahl aus deinem Deck.";
 			return "Spielt " + ({ frost: "Klirrenden Frost", fog: "Undurchdringlichen Nebel", rain: "Strömenden Regen" }[e.type] || "eine Wetterkarte") + " aus deinem Deck.";
-		case "move": return "Verschiebe bis zu " + (e.n || 1) + " gegnerische Einheit" + ((e.n || 1) > 1 ? "en" : "") + " in eine andere Reihe.";
+		case "shift": return ((e.n || 1) > 1 ? "Verschiebe bis zu " + e.n + " andere eigene Einheiten" : "Verschiebe eine andere eigene Einheit") + " (auch Helden) in eine andere Reihe.";
+		case "wander": return "Diese Karte wandert eine Reihe weiter: Nahkampf → Fernkampf → Belagerung → Fernkampf → Nahkampf …";
+		case "pull": return "Ziehe " + ((e.n || 1) > 1 ? "bis zu " + e.n + " gegnerische Einheiten" : "eine gegnerische Einheit") + " (kein Held) in eine Reihe auf ihrer Seite, auf der Wetter liegt.";
+		case "regicide": return "Königsmörder: Der Gegner verliert seine Anführerfähigkeit. Hat er sie schon benutzt, erhält stattdessen die stärkste gegnerische Einheit Gift " + (e.n || 3) + ".";
+		case "move": return ((e.n || 1) > 1 ? "Verschiebe bis zu " + e.n + " gegnerische Einheiten" : "Verschiebe eine gegnerische Einheit") + " in eine andere Reihe.";
 		case "special": return "Spiele eine Spezialkarte deiner Wahl aus deinem Deck.";
 		case "poison": {
 			const who = { pick: "eine gegnerische Einheit deiner Wahl", rand: (e.k || 1) === 1 ? "eine zufällige gegnerische Einheit" : (e.k) + " zufällige gegnerische Einheiten", strongest: "die stärkste gegnerische Einheit", row: "alle gegnerischen Einheiten in der gegenüberliegenden Reihe" }[e.t] || "alle gegnerischen Einheiten";
@@ -314,7 +318,8 @@ function pxEffects(d) {
 	if (d.armor) out.push({ icon: "shield", name: "Rüstung " + d.armor, desc: "Fängt " + d.armor + " Schaden ab, bevor die Stärke sinkt." });
 	for (const e of d.px || []) {
 		if (e.on === "special") { out.push({ icon: "royal_decree", name: PX_TRIG.special, desc: "Spielst du eine Spezial- oder Wetterkarte, erhält diese Karte auf der Hand oder im Deck dauerhaft +" + e.n + " Grundstärke." }); continue; }
-		out.push({ icon: PX_ICON[e.fx] || "morale", name: PX_TRIG[e.on] || "Effekt", desc: pxText(e) });
+		const pre = e.on === "moved" ? "Wird diese Karte in eine andere Reihe verschoben: " : e.on === "journey" ? "Ist diese Karte von der Nahkampf- in die Belagerungsreihe und zurück in die Nahkampfreihe gelangt: " : "";
+		out.push({ icon: PX_ICON[e.fx] || "morale", name: PX_TRIG[e.on] || "Effekt", desc: pre + pxText(e) });
 	}
 	return out;
 }

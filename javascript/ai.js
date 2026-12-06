@@ -59,6 +59,7 @@
 			for (const e of g.pxOf(c, "roundEnd")) v += est(c, e);
 			if (!g.s.players[p].passed) for (const e of g.pxOf(c, "pass")) v += est(c, e);
 			if (full) for (const e of g.pxOf(c, "turnEnd")) v += est(c, e) * 0.8;
+			for (const e of g.pxOf(c, "journey")) v += (e.n || 0) * (c.trek ? 0.6 : 0.25) * (full ? 1 : 0.5);
 		}
 		for (const c of g.boardCards(1 - p)) if (c.poison) v += Math.min(c.power, c.poison * (full ? 1.5 : 0.5));
 		return v;

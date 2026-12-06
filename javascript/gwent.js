@@ -447,7 +447,7 @@
 			card.locked = false;
 			card.noRemove = false;
 			delete card.poison; delete card.hurt;
-			delete card.mult; delete card.baseOv; delete card.plus; delete card.heroOv; delete card.shieldC; delete card.immUsed; delete card.copy; delete card.hg; delete card.armor;
+			delete card.mult; delete card.baseOv; delete card.plus; delete card.heroOv; delete card.shieldC; delete card.immUsed; delete card.copy; delete card.hg; delete card.armor; delete card.trek; delete card.wdir;
 		}
 		toGrave(card) {
 			const l = this.locate(card.uid);
@@ -1908,6 +1908,52 @@
 					break;
 				}
 				case "move": await this.movePick(p, op, e.n || 1, nm + ": Gegnerische Einheiten verschieben"); break;
+				case "shift": await this.shiftPick(p, e.n || 1, nm + ": Eigene Einheit" + ((e.n || 1) > 1 ? "en" : "") + " verschieben", card); break;
+				case "wander": {
+					const l = this.locate(card.uid);
+					if (!l || l.zone !== "row") break;
+					let dir = card.wdir || (l.r === 2 ? -1 : 1);
+					if (l.r + dir > 2 || l.r + dir < 0) dir = -dir;
+					card.wdir = dir;
+					this.moveUnit(card, l.side, l.r + dir);
+					await this.log(nm + " wandert in die " + ROW_LABEL[l.r + dir] + "-Reihe.");
+					await this.pxMoved(card, l.r);
+					break;
+				}
+				case "pull": {
+					// Gegnerische Einheiten in eine Reihe mit Wetter ziehen
+					for (let i = 0; i < (e.n || 1); i++) {
+						const g = this.weatherGrid();
+						const wr = [0, 1, 2].filter(r => g[op][r].length > 0);
+						if (!wr.length) { if (i === 0) await this.log(nm + ": Kein Wetter auf der gegnerischen Seite."); break; }
+						const pool = this.enemyTargets(p, {}).filter(c => !this.isHero(c) && !wr.includes(this.locate(c.uid).r));
+						if (!pool.length) break;
+						const sug = pool.slice().sort((a, b) => b.power - a.power);
+						const t = (await this.pick(p, pool, { min: 0, max: 1, purpose: "move", title: nm + ": Welche gegnerische Einheit ins Unwetter ziehen?", extra: { suggest: sug.slice(0, 1).map(c => c.uid) } }))[0];
+						if (!t) break;
+						const from = this.locate(t.uid).r;
+						let r = wr[0];
+						if (wr.length > 1) { const id = await this.option(p, this.d(t).name + ": In welche Reihe?", wr.map(x => ({ id: "r" + x, label: ROW_LABEL[x] })), "r" + wr[0], { show: [t.uid] }); r = Number(String(id).slice(1)); if (!wr.includes(r)) r = wr[0]; }
+						this.moveUnit(t, op, r);
+						await this.log(nm + " zieht " + this.d(t).name + " ins Unwetter (" + ROW_LABEL[r] + ").");
+						await this.fx("anim", { uid: t.uid, name: "frost" });
+						await this.pxMoved(t, from);
+					}
+					this.recalc();
+					break;
+				}
+				case "regicide": {
+					const opl = this.s.players[op];
+					if (opl.leaderAvailable) {
+						opl.leaderAvailable = false; opl.leaderUses = 0;
+						await this.log(nm + ": Der gegnerische Anführer verliert seine Fähigkeit!");
+						await this.fx("update");
+					} else {
+						const pool = this.enemyTargets(p, {});
+						if (pool.length) { const mx = Math.max(...pool.map(c => c.power)); const t = pool.find(c => c.power === mx); t.poison = (t.poison || 0) + (e.n || 3); await this.fx("anim", { uid: t.uid, name: "curse" }); await this.log(nm + ": " + this.d(t).name + " wird vergiftet."); }
+					}
+					break;
+				}
 				case "special": {
 					const seen = new Set();
 					const pool = pl.deck.filter(c => this.d(c).type === "special" && !seen.has(c.key) && seen.add(c.key));
@@ -2515,7 +2561,7 @@
 
 		async movePick(p, side, max, title) {
 			// Karten auf einer Seite verschieben (Francesca Reinblut / Hoffnung)
-			const pool = this.boardCards(side).filter(c => this.d(c).type === "unit" && (side === p || this.isHero(c) || !this.isShielded(side, this.locate(c.uid).r)));
+			const pool = this.boardCards(side).filter(c => this.d(c).type === "unit" && (side === p || this.isHero(c) || !this.isShielded(side, this.locate(c.uid).r)) && !(this.px && side !== p && this.isHero(c)));
 			const better = side === p ? (a, b) => a > b : (a, b) => a < b;
 			const gains = pool.map(c => {
 				const l = this.locate(c.uid);
@@ -2534,9 +2580,60 @@
 				const id = await this.option(p, this.d(c).name + ": In welche Reihe?", rows.map(r => ({ id: "r" + r, label: ROW_LABEL[r] })), "r" + (g ? g.best.r : rows[0]), { show: [c.uid] });
 				const r = Number(String(id).slice(1));
 				this.moveUnit(c, side, rows.includes(r) ? r : rows[0]);
+				if (this.px) { await this.log(this.d(c).name + " wird in die " + ROW_LABEL[this.locate(c.uid).r] + "-Reihe verschoben."); await this.pxMoved(c, l.r); }
 			}
 			this.recalc();
 			await this.fx("update");
+		}
+
+		// Classic Plus: eigene Einheiten verschieben (Manöver)
+		async shiftPick(p, max, title, exclude) {
+			const pool = this.boardCards(p).filter(c => this.d(c).type === "unit" && (!exclude || c.uid !== exclude.uid));
+			if (!pool.length) return;
+			const cur = this.total(p);
+			const plan = pool.map(c => {
+				const l = this.locate(c.uid);
+				let r = null, score = 0;
+				if (this.pxOf(c, "journey").length) { r = c.trek ? 0 : 2; if (r === l.r) r = null; else score = c.trek ? 20 : 8; }
+				if (r === null) {
+					let best = null;
+					for (const rr of [0, 1, 2]) if (rr !== l.r) { const v = this.testMove(c, p, rr); if (best === null || v > best.v) best = { r: rr, v }; }
+					r = best.r; score = best.v - cur + (this.pxOf(c, "moved").length && !c.locked ? 3 : 0);
+				}
+				return { c, r, score };
+			}).sort((a, b) => b.score - a.score);
+			const suggest = plan.filter(x => x.score > 0).slice(0, max).map(x => x.c.uid);
+			const picked = await this.pick(p, pool, { min: 0, max, purpose: "move", title, extra: { suggest } });
+			for (const c of picked) {
+				const l = this.locate(c.uid);
+				if (!l || l.zone !== "row") continue;
+				const rows = [0, 1, 2].filter(r => r !== l.r);
+				const g = plan.find(x => x.c.uid === c.uid);
+				const id = await this.option(p, this.d(c).name + ": In welche Reihe?", rows.map(r => ({ id: "r" + r, label: ROW_LABEL[r] })), "r" + (g && rows.includes(g.r) ? g.r : rows[0]), { show: [c.uid] });
+				const r = Number(String(id).slice(1));
+				this.moveUnit(c, p, rows.includes(r) ? r : rows[0]);
+				await this.log(this.d(c).name + " wechselt in die " + ROW_LABEL[this.locate(c.uid).r] + "-Reihe.");
+				await this.pxMoved(c, l.r);
+			}
+			this.recalc();
+			await this.fx("update");
+		}
+		// Nach einer Reihenänderung: Reise-Fortschritt und „Bewegt“-Effekte
+		async pxMoved(c, from) {
+			const l = this.locate(c.uid);
+			if (!l || l.zone !== "row" || l.r === from || this.s.over) return;
+			this.recalc();
+			await this.fx("update");
+			const ctx = { p: this.spyLike(this.d(c)) ? 1 - l.side : l.side, side: l.side, r: l.r };
+			if (this.pxOf(c, "journey").length) {
+				if (l.r === 2) c.trek = 1;
+				else if (l.r === 0 && c.trek) {
+					c.trek = 0;
+					await this.log(this.d(c).name + " hat die Reise Nahkampf → Belagerung → Nahkampf vollendet!");
+					await this.runPx(c, "journey", ctx);
+				}
+			}
+			if (!c.locked && this.pxOf(c, "moved").length) await this.runPx(c, "moved", ctx);
 		}
 
 		async executeLeaderNT(p, a, ab) {
