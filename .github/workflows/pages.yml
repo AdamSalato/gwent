@@ -1,5 +1,6 @@
 # Baut die Seite (WebP-Vorschaubilder) und veröffentlicht sie auf GitHub Pages.
 # Einmalig einstellen: Repository → Settings → Pages → Source: „GitHub Actions“.
+# Schlägt nur „deploy“ fehl, genügt „Re-run failed jobs“ (es wird nichts doppelt hochgeladen).
 name: Deploy GitHub Pages
 
 on:
@@ -14,14 +15,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,10 +30,18 @@ jobs:
           pip install pillow
           python tools/make_thumbs.py
       - name: Unnötiges aus dem Upload entfernen
-        run: rm -rf .git .github tools
+        run: rm -rf .git .github tools images/lg
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
