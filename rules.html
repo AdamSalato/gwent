@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1>
-	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="extended">Gwent Extended</button></div></header>
+	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="extended">Novigrad Tavern Version</button></div></header>
 <nav id="toc"></nav>
 <main>
 	<section id="modus"><h2 id="modus-title"></h2><div id="modus-text"></div></section>
@@ -56,7 +56,7 @@
 	const icons = { scorch_c: "scorch_combat", scorch_r: "scorch_combat", scorch_s: "scorch_combat", shield_c: "shield", shield_r: "shield", shield_s: "shield" };
 	const TEXT = {
 		classic: ["Modus „Klassisch“", "<p>Das Original aus <b>The Witcher 3</b>: alle Karten des Grundspiels sowie der Erweiterungen <b>Herzen aus Stein</b> (u. a. Olgierd, Gaunter O'Dimm, die Kuh) und <b>Blood &amp; Wine</b> (Fraktion Skellige). Gespielt wird mit den fünf Fraktionen Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael und Skellige sowie neutralen Karten.</p>"],
-		extended: ["Modus „Gwent Extended“", "<p>Alle Karten der Fan-Erweiterungen: zusätzlich die Fraktionen <b>Hexer-Universum, Toussaint, Lyria &amp; Rivia, Syndikat und Zerrikanien</b>, viele neue Einheiten und Anführer sowie weitere Fähigkeiten (z. B. Schilde, Sperre, Hexenjagd, Anbeter, Hexerschulen). Die Grundregeln sind dieselben wie im klassischen Modus.</p>"]
+		extended: ["Modus „Novigrad Tavern Version“", "<p>Alle Karten der Fan-Erweiterungen: zusätzlich die Fraktionen <b>Hexer-Universum, Toussaint, Lyria &amp; Rivia, Syndikat und Zerrikanien</b>, viele neue Einheiten und Anführer sowie weitere Fähigkeiten (z. B. Schilde, Sperre, Hexenjagd, Anbeter, Hexerschulen). Die Grundregeln sind dieselben wie im klassischen Modus.</p>"]
 	};
 	function render(ed) {
 		document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === ed));

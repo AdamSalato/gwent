@@ -220,7 +220,7 @@
 						return;
 					}
 					if ((m.edition || "extended") !== (this.opts.edition || "extended")) {
-						const nm = e => (e === "classic" ? "Klassisch" : "Gwent Extended");
+						const nm = e => (e === "classic" ? "Klassisch" : "Novigrad Tavern Version");
 						this.status("Unterschiedlicher Spielmodus: Du spielst „" + nm(this.opts.edition) + "“, dein Gegner „" + nm(m.edition) + "“. Bitte beide denselben Modus wählen.", "error");
 						this.send({ t: "error", text: "Unterschiedlicher Spielmodus – bitte beide „" + nm(this.opts.edition) + "“ oder beide „" + nm(m.edition) + "“ wählen." });
 						return;

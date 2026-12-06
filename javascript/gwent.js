@@ -23,10 +23,10 @@
 
 	// ---------------------------------------------------------------- Kartendefinitionen
 	const DEFS = {};
-	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Extended“ = alle Karten der Erweiterungen
+	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Novigrad Tavern Version“ = alle Karten der Erweiterungen
 	const EDITIONS = {
 		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
-		extended: { name: "Extended", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "witcher_universe", "toussaint", "lyria_rivia", "syndicate", "zerrikania"] }
+		extended: { name: "Novigrad Tavern Version", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "witcher_universe", "toussaint", "lyria_rivia", "syndicate", "zerrikania"] }
 	};
 	let ALIASES = {};
 	function initDefs(dict, classicKeys, aliases) {

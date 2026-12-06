@@ -177,13 +177,14 @@
 		}
 
 		// ----------------------------------------------------------- Deckzustand
+		// ref = bestimmtes Deck öffnen; ohne ref: leeres Deck zum freien Stöbern (oder angefangenes Deck weiterführen)
 		open(ref, keepCurrent) {
 			this.buildEditionParts();
 			const ed = root.Store.edition;
-			if (keepCurrent && this.deck && this.deck.edition === ed) return this.render();
+			if (keepCurrent && this.deck && this.deck.edition === ed && (this.dirty || this.deck.id)) return this.render();
 			const src = ref ? root.Store.getDeck(ref) : null;
 			if (src) this.loadDeck(src);
-			else this.newDeck("realms");
+			else this.newDeck(this.deck && this.deck.edition === ed ? this.deck.faction : "realms");
 			this.render();
 		}
 		loadDeck(src) {
@@ -215,6 +216,8 @@
 		}
 		changeFaction(f) {
 			if (f === this.deck.faction) return;
+			// Noch nichts verändert (leeres Deck oder nur angesehen): einfach zur Fraktion wechseln, ohne Nachfrage
+			if (!this.dirty) { this.newDeck(f); root.Sound.play("card"); return; }
 			const keep = [...this.deck.cards.entries()].filter(([k]) => E.deckAllows(f, E.DEFS[k], this.deck.edition));
 			const lost = [...this.deck.cards.values()].reduce((a, n) => a + n, 0) - keep.reduce((a, [, n]) => a + n, 0);
 			const go = () => {
@@ -535,7 +538,7 @@
 			const warnings = [];
 			const faction = x.faction;
 			if (!root.FACTIONS[faction]) return null;
-			if (!E.EDITIONS[ed].factions.includes(faction)) return { error: "Die Fraktion „" + root.FACTIONS[faction].name + "“ gibt es nur im Modus „Gwent Extended“." };
+			if (!E.EDITIONS[ed].factions.includes(faction)) return { error: "Die Fraktion „" + root.FACTIONS[faction].name + "“ gibt es nur im Modus „Novigrad Tavern Version“." };
 			let leader = typeof x.leader === "object" && x.leader ? (x.leader.index || x.leader.key) : x.leader;
 			const ld = E.DEFS[leader];
 			if (!ld || ld.type !== "leader" || ld.faction !== faction || !E.inEdition(ld, ed)) {
@@ -549,7 +552,7 @@
 				const n = Number(Array.isArray(c) ? c[1] : c.count) || 1;
 				const d = E.DEFS[key];
 				if (!d) { warnings.push("unbekannte Karte " + key); continue; }
-				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in Extended")); continue; }
+				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in der Novigrad Tavern Version")); continue; }
 				cards.set(key, Math.min(d.count, (cards.get(key) || 0) + n));
 			}
 			return { deck: { title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, warnings };

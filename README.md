@@ -7,7 +7,7 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) bzw. der Ve
 
 - **Zwei Spielmodi** (Umschalter im Hauptmenü):
   - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
-  - **Gwent Extended** – alle Fan-Erweiterungen: 10 Fraktionen, 44 Anführer, 26 Starterdecks
+  - **Novigrad Tavern Version** – alle Fan-Erweiterungen: 10 Fraktionen, 44 Anführer, 26 Starterdecks
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
 - **Online gegen Menschen**: Raum erstellen, Code oder Link teilen, spielen – ohne eigenen Server (WebRTC über PeerJS)

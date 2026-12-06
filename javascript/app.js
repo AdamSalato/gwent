@@ -41,7 +41,7 @@
 					if (to === "settings") return this.openSettings();
 					if (to === "rules") return root.open("rules.html#" + S.edition, "_blank");
 					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }
-					if (to === "deck") { this.show("deck"); return this.builder.open(S.lastDeck, true); }
+					if (to === "deck") { this.show("deck"); return this.builder.open(null, true); }
 					this.show(to);
 				}
 			});
@@ -114,7 +114,7 @@
 		renderEdition() {
 			const ed = S.edition;
 			document.querySelectorAll("[data-ed]").forEach(b => b.classList.toggle("on", b.dataset.ed === ed));
-			document.querySelectorAll(".ed-badge").forEach(b => { b.textContent = E.EDITIONS[ed].name === "Extended" ? "Gwent Extended" : "Klassisch"; b.dataset.ed = ed; });
+			document.querySelectorAll(".ed-badge").forEach(b => { b.textContent = E.EDITIONS[ed].name; b.dataset.ed = ed; });
 			document.body.dataset.edition = ed;
 		},
 		setEdition(ed) {
@@ -122,7 +122,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Gwent Extended“: alle Fraktionen und Erweiterungskarten");
+			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Novigrad Tavern Version“: alle Fraktionen und Erweiterungskarten");
 		},
 		renderHome() {
 			this.renderEdition();
@@ -318,7 +318,7 @@
 					<div class="join-row"><input id="join-code" maxlength="8" placeholder="Raumcode" autocomplete="off"><button type="button" class="btn primary" id="btn-join">Beitreten</button></div>
 				</div>
 				<div class="lobby-status" id="lobby-status"></div>
-				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Modus: <b>${S.edition === "classic" ? "Klassisch" : "Gwent Extended"}</b> – beide Spieler müssen denselben Modus gewählt haben. Dein Deck: <b>${esc(myDeck.title)}</b>.</p>`;
+				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Modus: <b>${S.edition === "classic" ? "Klassisch" : "Novigrad Tavern Version"}</b> – beide Spieler müssen denselben Modus gewählt haben. Dein Deck: <b>${esc(myDeck.title)}</b>.</p>`;
 			$("#pname").onchange = e => S.set("name", e.target.value.trim());
 			$("#btn-host").onclick = () => this.onlineStart(true);
 			$("#btn-join").onclick = () => this.onlineStart(false);
