@@ -646,3 +646,27 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .card .armor { position: absolute; right: 4%; top: 4%; min-width: 1.6em; height: 1.6em; padding: 0 .25em; border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%; background: linear-gradient(#9fb2c4, #4d6070); color: #fff; font-weight: 800; font-size: calc(var(--u) * 1.35); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.5); z-index: 3; pointer-events: none; }
 .coins { position: absolute; right: 10px; bottom: 8px; font-weight: 800; color: #f0d27a; font-size: calc(var(--u) * 1.8); text-shadow: 0 1px 2px #000; }
 .card .poison { position: absolute; left: 4%; bottom: 22%; min-width: 1.5em; height: 1.5em; padding: 0 .2em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8bd36b, #2f6b1f); color: #10200a; font-weight: 800; font-size: calc(var(--u) * 1.25); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 6px rgba(120, 220, 90, .6); pointer-events: none; z-index: 3; }
+
+/* Stärke in der Fraktionsraute (Grafiken aus dem Gwent-Card-Exporter) */
+.f-realms { --dia: url("../images/ui/diamond_realms.webp"); }
+.f-nilfgaard { --dia: url("../images/ui/diamond_nilfgaard.webp"); }
+.f-monsters { --dia: url("../images/ui/diamond_monsters.webp"); }
+.f-scoiatael { --dia: url("../images/ui/diamond_scoiatael.webp"); }
+.f-skellige { --dia: url("../images/ui/diamond_skellige.webp"); }
+.f-syndicate { --dia: url("../images/ui/diamond_syndicate.webp"); }
+.f-neutral { --dia: url("../images/ui/diamond_neutral.webp"); }
+.f-redania { --dia: url("../images/ui/diamond_realms.webp"); }
+.f-lyria_rivia { --dia: url("../images/ui/diamond_realms.webp"); }
+.f-toussaint { --dia: url("../images/ui/diamond_nilfgaard.webp"); }
+.f-velen { --dia: url("../images/ui/diamond_monsters.webp"); }
+.f-wild_hunt { --dia: url("../images/ui/diamond_monsters.webp"); }
+.f-novigrad { --dia: url("../images/ui/diamond_syndicate.webp"); }
+.f-witcher_universe { --dia: url("../images/ui/diamond_neutral.webp"); }
+.f-zerrikania { --dia: url("../images/ui/diamond_neutral.webp"); }
+.f-ofir { --dia: url("../images/ui/diamond_neutral.webp"); }
+.card:not(.hero) .pw:not(.icon) { top: calc(var(--u) * -.9); left: calc(var(--u) * -.9); width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border: 0; border-radius: 0; background: var(--dia, url("../images/ui/diamond_neutral.webp")) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); padding: 0 0 8% 14%; box-sizing: border-box; color: #f6ecd2; font-size: calc(var(--u) * 1.95); text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .8); }
+.card.buff:not(.hero) .pw span { color: #8ef07a; }
+.card.debuff:not(.hero) .pw span { color: #ff7b66; }
+.bigcard:not(.hero) .bpw:not(.icon) { top: 1.5cqw; left: 1.5cqw; width: 33cqw; height: 33cqw; border: 0; border-radius: 0; background: var(--dia, url("../images/ui/diamond_neutral.webp")) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .7)); padding: 0 0 8% 14%; box-sizing: border-box; color: #f6ecd2; font-size: 14cqw; text-shadow: 0 1px 3px #000; }
+.card .armor { background: url("../images/ui/armor.webp") center / contain no-repeat; border: 0; border-radius: 0; box-shadow: none; min-width: 0; width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.8); padding: 0 0 4%; color: #3a2a0c; text-shadow: 0 1px 0 rgba(255, 240, 200, .6); filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
+.card .pw.icon.px-special, .bigcard .bpw.icon.px-special { background-size: 78% !important; background-repeat: no-repeat; background-color: transparent; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }

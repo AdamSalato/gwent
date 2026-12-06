@@ -108,6 +108,7 @@
 		else {
 			const b = badgeIcon(d);
 			if (b) html += '<div class="pw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
+			else if (d.type === "special") html += '<div class="pw icon px-special" style="background-image:url(images/ui/special.webp)"></div>';
 		}
 		let ab = d.type === "unit" ? abilityIconName(mainAbility(d)) : null;
 		if (!ab && d.type === "unit" && d.px && root.PX_ICON) ab = root.PX_ICON[d.px[0].fx] || null;
@@ -155,6 +156,7 @@
 		else {
 			const b = badgeIcon(d);
 			if (b) html += '<div class="bpw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
+			else if (d.type === "special") html += '<div class="bpw icon px-special" style="background-image:url(images/ui/special.webp)"></div>';
 		}
 		const chips = [];
 		if (d.type === "unit") chips.push(icon("card_row_" + d.row));
