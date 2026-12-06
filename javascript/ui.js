@@ -159,7 +159,7 @@
 				if (!b) return;
 				const act = b.dataset.act;
 				if (act === "resume") this.toggleMenu(false);
-				if (act === "rules") window.open("rules.html", "_blank");
+				if (act === "rules") window.open("rules.html#" + root.Store.edition, "_blank");
 				if (act === "forfeit") this.confirmForfeit();
 			});
 			this.$(".modal").addEventListener("click", e => {

@@ -5,11 +5,13 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) bzw. der Ve
 
 ## Funktionen
 
-- **Alle Karten & Fraktionen**: 10 Fraktionen, 44 Anführer, alle Fähigkeiten der Vorlage (inkl. DLC und Erweiterungen)
-- **26 Starterdecks** bleiben erhalten und können als Kopie bearbeitet werden
+- **Zwei Spielmodi** (Umschalter im Hauptmenü):
+  - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
+  - **Gwent Extended** – alle Fan-Erweiterungen: 10 Fraktionen, 44 Anführer, 26 Starterdecks
+- Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
 - **Online gegen Menschen**: Raum erstellen, Code oder Link teilen, spielen – ohne eigenen Server (WebRTC über PeerJS)
-- **Deckbuilder** mit Suche, Filtern (Reihe, Held, Spezial, Fähigkeit), Sortierung, kompakter Deckliste, Anführerwahl und **Import/Export als JSON** (Datei oder Zwischenablage; auch das alte Gwent-Classic-Format)
+- **Deckbuilder** mit Suche, Filtern (Reihe, Held, Spezial, Fähigkeit, nur Fraktion / nur Neutral), Sortierung, kompakter Deckliste, Anführerwahl und **Import/Export als JSON** (Datei oder Zwischenablage; auch das alte Gwent-Classic-Format)
 - **Lesbare Effekte**: deutsche Beschreibungen aller Fähigkeiten, Karteninspektor beim Überfahren, Detailansicht per Rechtsklick/langem Drücken, Spielverlauf
 - **Musik und Soundeffekte** getrennt abschaltbar (♫ / 🔊 oben rechts bzw. im Spiel unten rechts), Lautstärke in den Einstellungen
 - Statistik (Siege, Niederlagen, beste Serie), Emotes im Online-Modus, Revanche

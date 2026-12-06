@@ -95,7 +95,7 @@ var ABILITIES = {
 var ROW_NAMES = { close: "Nahkampf", ranged: "Fernkampf", siege: "Belagerung", agile: "Nah-/Fernkampf", weather: "Wetter", leader: "Anführer", "": "Spezial" };
 
 var FACTIONS = {
-	realms: { name: "Nördliche Königreiche", short: "Norden", color: "#3b6fb6", passive: "Ziehe eine Karte, wenn du eine Runde gewinnst." },
+	realms: { name: "Nördliche Königreiche", short: "Nördliche Königreiche", color: "#3b6fb6", passive: "Ziehe eine Karte, wenn du eine Runde gewinnst." },
 	nilfgaard: { name: "Kaiserreich Nilfgaard", short: "Nilfgaard", color: "#c9a227", passive: "Gewinnt jede Runde, die unentschieden endet." },
 	monsters: { name: "Monster", short: "Monster", color: "#b3312c", passive: "Nach jeder Runde bleibt eine zufällige eigene Einheit liegen." },
 	scoiatael: { name: "Scoia'tael", short: "Scoia'tael", color: "#3f8a3a", passive: "Du entscheidest, wer den ersten Zug macht." },

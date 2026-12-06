@@ -180,7 +180,7 @@
 		status(text, kind) { this.opts.onStatus && this.opts.onStatus(text, kind); }
 		send(m) { this.transport.send(m); }
 		hello() {
-			this.send({ t: "hello", proto: PROTO, data: dataVersion(), name: this.opts.name, deck: this.opts.deck });
+			this.send({ t: "hello", proto: PROTO, data: dataVersion(), name: this.opts.name, deck: this.opts.deck, edition: this.opts.edition });
 		}
 		async host() {
 			this.isHost = true;
@@ -219,7 +219,13 @@
 						this.send({ t: "error", text: "Version stimmt nicht überein" });
 						return;
 					}
-					const v = E.validateDeck(m.deck);
+					if ((m.edition || "extended") !== (this.opts.edition || "extended")) {
+						const nm = e => (e === "classic" ? "Klassisch" : "Gwent Extended");
+						this.status("Unterschiedlicher Spielmodus: Du spielst „" + nm(this.opts.edition) + "“, dein Gegner „" + nm(m.edition) + "“. Bitte beide denselben Modus wählen.", "error");
+						this.send({ t: "error", text: "Unterschiedlicher Spielmodus – bitte beide „" + nm(this.opts.edition) + "“ oder beide „" + nm(m.edition) + "“ wählen." });
+						return;
+					}
+					const v = E.validateDeck(m.deck, this.opts.edition);
 					if (!v.ok) {
 						this.send({ t: "error", text: "Dein Deck ist ungültig: " + v.errors[0] });
 						this.status("Deck des Gegners ist ungültig.", "error");
@@ -255,7 +261,7 @@
 					break;
 				case "deck":
 					// Gegner hat für die Revanche das Deck gewechselt
-					if (E.validateDeck(m.deck).ok && this.remote) this.remote.deck = m.deck;
+					if (E.validateDeck(m.deck, this.opts.edition).ok && this.remote) this.remote.deck = m.deck;
 					break;
 			}
 		}

@@ -6,7 +6,7 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.card_dict);
+	E.initDefs(root.card_dict, root.classic_card_keys);
 
 	const $ = s => document.querySelector(s);
 
@@ -39,9 +39,9 @@
 					root.Sound.play("card");
 					const to = nav.dataset.nav;
 					if (to === "settings") return this.openSettings();
-					if (to === "rules") return root.open("rules.html", "_blank");
+					if (to === "rules") return root.open("rules.html#" + S.edition, "_blank");
 					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }
-					if (to === "deck") { this.show("deck"); return this.builder.open(S.settings.lastDeck); }
+					if (to === "deck") { this.show("deck"); return this.builder.open(S.lastDeck, true); }
 					this.show(to);
 				}
 			});
@@ -56,6 +56,10 @@
 				}
 			});
 			$("#dialog").addEventListener("click", e => { if (e.target.id === "dialog") this.closeDialog(); });
+			document.addEventListener("click", e => {
+				const b = e.target.closest("[data-ed]");
+				if (b && b.tagName === "BUTTON") this.setEdition(b.dataset.ed);
+			});
 		},
 		syncQuick() {
 			$("#qt-music").classList.toggle("off", !S.settings.music);
@@ -107,7 +111,21 @@
 		},
 
 		// ------------------------------------------------------------ Start
+		renderEdition() {
+			const ed = S.edition;
+			document.querySelectorAll("[data-ed]").forEach(b => b.classList.toggle("on", b.dataset.ed === ed));
+			document.querySelectorAll(".ed-badge").forEach(b => { b.textContent = E.EDITIONS[ed].name === "Extended" ? "Gwent Extended" : "Klassisch"; b.dataset.ed = ed; });
+			document.body.dataset.edition = ed;
+		},
+		setEdition(ed) {
+			if (ed === S.edition) return;
+			S.setEdition(ed);
+			root.Sound.play("menu_buy");
+			this.renderEdition();
+			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : "Modus „Gwent Extended“: alle Fraktionen und Erweiterungskarten");
+		},
 		renderHome() {
+			this.renderEdition();
 			const st = S.stats;
 			const all = (st.ai || [0, 0, 0]).map((v, i) => v + ((st.online || [0, 0, 0])[i] || 0));
 			$("#home-stats").innerHTML = all[0] + all[1] + all[2] ?
@@ -124,11 +142,12 @@
 			this.renderPlaySide();
 		},
 		renderPlay() {
+			this.renderEdition();
 			if (!this.mode) this.setMode("ai");
 			if (!this.pickFilter) this.pickFilter = "all";
 			const chips = $("#deck-filter");
 			chips.innerHTML = `<button type="button" class="fchip" data-f="all">Alle</button><button type="button" class="fchip" data-f="own">★ Eigene</button>` +
-				root.FACTION_ORDER.map(f => `<button type="button" class="fchip" data-f="${f}" title="${esc(root.FACTIONS[f].name)}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
+				E.EDITIONS[S.edition].factions.map(f => `<button type="button" class="fchip" data-f="${f}" title="${esc(root.FACTIONS[f].name)}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
 			chips.onclick = e => {
 				const b = e.target.closest(".fchip");
 				if (!b) return;
@@ -144,7 +163,7 @@
 			const f = this.pickFilter;
 			document.querySelectorAll("#deck-filter .fchip").forEach(b => b.classList.toggle("on", b.dataset.f === f));
 			const decks = S.allDecks().filter(d => f === "all" || (f === "own" ? !d.starter : d.faction === f));
-			const sel = S.settings.lastDeck;
+			const sel = S.lastDeck;
 			grid.innerHTML = "";
 			for (const d of decks) grid.appendChild(this.deckTile(d, d.ref === sel));
 			const nb = document.createElement("button");
@@ -156,7 +175,7 @@
 			grid.onclick = e => {
 				const t = e.target.closest(".deck-tile[data-ref]");
 				if (!t) return;
-				S.set("lastDeck", t.dataset.ref);
+				S.setLastDeck(t.dataset.ref);
 				grid.querySelectorAll(".deck-tile").forEach(x => x.classList.toggle("on", x === t));
 				root.Sound.play("menu_buy");
 				this.renderDeckDetail();
@@ -166,7 +185,7 @@
 		},
 		deckTile(d, on) {
 			const L = E.DEFS[d.leader];
-			const v = E.validateDeck(d);
+			const v = E.validateDeck(d, S.edition);
 			const t = document.createElement("button");
 			t.type = "button";
 			t.className = "deck-tile" + (on ? " on" : "") + (v.ok ? "" : " invalid");
@@ -181,13 +200,13 @@
 			return t;
 		},
 		renderDeckDetail() {
-			const d = S.getDeck(S.settings.lastDeck);
+			const d = S.getDeck(S.lastDeck);
 			const box = $("#deck-detail");
 			if (!d) { box.innerHTML = ""; return; }
 			const L = E.DEFS[d.leader];
 			const meta = root.ABILITIES[L.abilities[0]] || {};
 			const f = root.FACTIONS[d.faction];
-			const v = E.validateDeck(d);
+			const v = E.validateDeck(d, S.edition);
 			box.style.setProperty("--fc", f.color);
 			box.innerHTML = `
 				<div class="dd-head">
@@ -196,7 +215,7 @@
 				</div>
 				<div class="dd-row"><b>Anführer – ${esc(L.name)}</b><p>${esc(meta.desc || "")}</p></div>
 				<div class="dd-row"><b>Fraktion</b><p>${esc(f.passive)}</p></div>
-				${d.description ? `<div class="dd-row"><b>Spielstil</b><p>${esc(d.description.replace(/^.*Playstyle:\s*/i, ""))}</p></div>` : ""}
+				${d.description && d.description !== "TBD" ? `<div class="dd-row"><b>Spielstil</b><p>${esc(d.description.replace(/^.*Playstyle:\s*/i, ""))}</p></div>` : ""}
 				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span><span><b>${v.stats.heroes}</b>Helden</span><span><b>${v.stats.strength}</b>Stärke</span></div>
 				${v.ok ? "" : `<div class="dd-err">⚠ ${esc(v.errors.join(" · "))}</div>`}
 				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button></div>`;
@@ -219,9 +238,9 @@
 			const side = $("#play-side");
 			const mode = this.mode || "ai";
 			if (mode === "ai" || mode === "spectate") {
-				const decks = S.allDecks().filter(d => E.validateDeck(d).ok);
-				const opSel = S.settings.opDeck;
-				const opts = '<option value="random">🎲 Zufälliges Starterdeck</option>' + root.FACTION_ORDER.map(f => {
+				const decks = S.allDecks().filter(d => E.validateDeck(d, S.edition).ok);
+				const opSel = S.opDeck;
+				const opts = '<option value="random">🎲 Zufälliges Starterdeck</option>' + E.EDITIONS[S.edition].factions.map(f => {
 					const ds = decks.filter(d => d.faction === f);
 					if (!ds.length) return "";
 					return `<optgroup label="${esc(root.FACTIONS[f].name)}">` + ds.map(d => `<option value="${d.ref}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
@@ -236,7 +255,7 @@
 					<input id="pname" maxlength="20" placeholder="Spieler" value="${esc(S.settings.name)}">
 					<button type="button" class="btn big primary" id="btn-start">${mode === "spectate" ? "Zuschauen" : "Spiel starten"}</button>
 					<p class="muted small">Tipp: Doppelklick auf ein Deck startet sofort.</p>`;
-				$("#op-deck").onchange = e => S.set("opDeck", e.target.value);
+				$("#op-deck").onchange = e => S.setOpDeck(e.target.value);
 				$("#ai-level").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("aiLevel", b.dataset.l); $("#ai-level").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
 				$("#pname").onchange = e => S.set("name", e.target.value.trim());
 				$("#btn-start").onclick = () => this.startFromPlay();
@@ -245,17 +264,17 @@
 			}
 		},
 		startFromPlay() {
-			const me = S.getDeck(S.settings.lastDeck);
-			const v = E.validateDeck(me);
+			const me = S.getDeck(S.lastDeck);
+			const v = E.validateDeck(me, S.edition);
 			if (!v.ok) { root.Sound.play("warning"); return this.dialog("Deck nicht spielbereit", "<p>" + v.errors.map(esc).join("<br>") + "</p>", [{ label: "OK" }, { label: "Im Deckbuilder öffnen", primary: true, action: () => { this.show("deck"); this.builder.open(me.ref); } }]); }
 			if (this.mode === "online") return;
 			const pn = $("#pname");
 			if (pn) S.set("name", pn.value.trim());
 			let op;
-			if (S.settings.opDeck === "random" || !S.allDecks().some(d => d.ref === S.settings.opDeck)) {
+			if (S.opDeck === "random" || !S.allDecks().some(d => d.ref === S.opDeck)) {
 				const st = S.allDecks().filter(d => d.starter);
 				op = st[Math.floor(Math.random() * st.length)];
-			} else op = S.getDeck(S.settings.opDeck);
+			} else op = S.getDeck(S.opDeck);
 			this.startAI(me, op, this.mode === "spectate");
 		},
 
@@ -288,7 +307,7 @@
 		// ------------------------------------------------------------ Online
 		renderLobby(side) {
 			const sess = this.session;
-			const myDeck = S.getDeck(S.settings.lastDeck);
+			const myDeck = S.getDeck(S.lastDeck);
 			side.innerHTML = `
 				<h3>Online gegen Freunde</h3>
 				<label class="field-lbl">Dein Name</label>
@@ -299,7 +318,7 @@
 					<div class="join-row"><input id="join-code" maxlength="8" placeholder="Raumcode" autocomplete="off"><button type="button" class="btn primary" id="btn-join">Beitreten</button></div>
 				</div>
 				<div class="lobby-status" id="lobby-status"></div>
-				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Dein gewähltes Deck: <b>${esc(myDeck.title)}</b>.</p>`;
+				<p class="muted small">Verbindung direkt zwischen euren Browsern (WebRTC). Modus: <b>${S.edition === "classic" ? "Klassisch" : "Gwent Extended"}</b> – beide Spieler müssen denselben Modus gewählt haben. Dein Deck: <b>${esc(myDeck.title)}</b>.</p>`;
 			$("#pname").onchange = e => S.set("name", e.target.value.trim());
 			$("#btn-host").onclick = () => this.onlineStart(true);
 			$("#btn-join").onclick = () => this.onlineStart(false);
@@ -326,15 +345,15 @@
 			if (this.session) { this.session.close(); this.session = null; }
 		},
 		async onlineStart(host) {
-			const me = S.getDeck(S.settings.lastDeck);
-			const v = E.validateDeck(me);
+			const me = S.getDeck(S.lastDeck);
+			const v = E.validateDeck(me, S.edition);
 			if (!v.ok) return this.startFromPlay();
 			const name = ($("#pname").value.trim() || S.settings.name || "Spieler").slice(0, 20);
 			S.set("name", name);
 			this.closeSession();
 			const deck = { faction: me.faction, leader: me.leader, cards: me.cards, title: me.fullTitle || me.title };
 			const sess = this.session = new root.GwentNet.OnlineSession({
-				name, deck,
+				name, deck, edition: S.edition,
 				onStatus: (t, k) => this.lobbyStatus(t, k),
 				onPeer: r => this.lobbyStatus("Gegner: " + r.name + " (" + root.FACTIONS[r.deck.faction].name + ")", "ok"),
 				onStart: info => this.startOnline(sess, info),

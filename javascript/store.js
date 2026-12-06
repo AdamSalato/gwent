@@ -11,8 +11,9 @@
 		speed: "normal",
 		aiLevel: "normal",
 		confirmPass: true,
-		lastDeck: "starter:0",
-		opDeck: "random"
+		edition: "classic",
+		lastDeckBy: { classic: "starter:classic:0", extended: "starter:extended:0" },
+		opDeckBy: { classic: "random", extended: "random" }
 	};
 	function load(k, fallback) {
 		try {
@@ -45,23 +46,53 @@
 			this.saveDecks();
 		},
 
-		// Alle wählbaren Decks: Starter + eigene
-		allDecks() {
-			const starters = (root.premade_deck || []).map((d, i) => ({
-				ref: "starter:" + i,
-				starter: true,
+		// Aktueller Spielmodus
+		get edition() { return this.settings.edition === "extended" ? "extended" : "classic"; },
+		setEdition(e) { this.set("edition", e === "extended" ? "extended" : "classic"); },
+		get lastDeck() { return (this.settings.lastDeckBy || {})[this.edition] || "starter:" + this.edition + ":0"; },
+		setLastDeck(ref) { this.settings.lastDeckBy = Object.assign({}, this.settings.lastDeckBy, { [this.edition]: ref }); this.saveSettings(); },
+		get opDeck() { return (this.settings.opDeckBy || {})[this.edition] || "random"; },
+		setOpDeck(ref) { this.settings.opDeckBy = Object.assign({}, this.settings.opDeckBy, { [this.edition]: ref }); this.saveSettings(); },
+
+		starterList(ed) {
+			const F = root.FACTIONS || {};
+			if (ed === "classic") {
+				const seen = {};
+				return (root.default_decks || []).map((d, i) => {
+					seen[d.faction] = (seen[d.faction] || 0) + 1;
+					const L = (root.card_dict[d.leader] || {}).name || "";
+					return {
+						ref: "starter:classic:" + i, starter: true, edition: "classic",
+						title: ((F[d.faction] || {}).short || d.faction) + " " + ["I", "II", "III"][seen[d.faction] - 1],
+						fullTitle: (F[d.faction] || {}).name + " – Starterdeck " + seen[d.faction],
+						description: "Klassisches Starterdeck mit " + L.replace(/^[^-–]+[-–]\s*/, "") + ".",
+						faction: d.faction, leader: d.leader, cards: d.cards.map(c => [c[0], Number(c[1])])
+					};
+				});
+			}
+			return (root.premade_deck || []).map((d, i) => ({
+				ref: "starter:extended:" + i, starter: true, edition: "extended",
 				title: d.title.replace(/^[^-]+ - /, ""),
 				fullTitle: d.title,
 				description: d.description || "",
-				faction: d.faction,
-				leader: d.leader,
-				cards: d.cards.map(c => [c[0], Number(c[1])])
+				faction: d.faction, leader: d.leader, cards: d.cards.map(c => [c[0], Number(c[1])])
 			}));
-			const own = this.decks.map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d));
-			return starters.concat(own);
+		},
+		// Alle wählbaren Decks des aktuellen (oder angegebenen) Modus: Starter + eigene
+		allDecks(ed) {
+			ed = ed || this.edition;
+			const own = this.decks.filter(d => (d.edition || "extended") === ed).map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d, { edition: ed }));
+			return this.starterList(ed).concat(own);
 		},
 		getDeck(ref) {
-			return this.allDecks().find(d => d.ref === ref) || this.allDecks()[0];
+			if (ref && /^starter:\d+$/.test(ref)) ref = "starter:extended:" + ref.split(":")[1];
+			let d = null;
+			if (ref && ref.startsWith("starter:")) d = this.starterList(ref.split(":")[1]).find(x => x.ref === ref);
+			else if (ref && ref.startsWith("own:")) {
+				const o = this.decks.find(x => "own:" + x.id === ref);
+				if (o) d = Object.assign({ ref, starter: false, fullTitle: o.title, edition: o.edition || "extended" }, o);
+			}
+			return d || this.allDecks()[0];
 		},
 
 		stats: load("stats", { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }),

@@ -9,9 +9,11 @@
 	<link rel="stylesheet" href="css/rules.css">
 </head>
 <body>
-<header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1></header>
+<header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1>
+	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="extended">Gwent Extended</button></div></header>
 <nav id="toc"></nav>
 <main>
+	<section id="modus"><h2 id="modus-title"></h2><div id="modus-text"></div></section>
 	<section id="ziel"><h2>Ziel des Spiels</h2>
 		<p>Gwent ist ein Duell über <b>bis zu drei Runden</b>. Wer am Ende einer Runde die höhere Gesamtstärke auf seiner Seite hat, gewinnt sie. Jeder Spieler hat zwei Leben (die roten Edelsteine) – wer zwei Runden gewinnt, gewinnt das Spiel. Bei Gleichstand verlieren beide ein Leben.</p>
 		<p>Wichtig: <b>Zwischen den Runden werden keine Karten nachgezogen</b> (außer durch Fähigkeiten). Die 10 Startkarten müssen also für alle Runden reichen – oft lohnt es sich, eine Runde bewusst abzugeben.</p></section>
@@ -33,7 +35,8 @@
 			<li>Ein Anführer der eigenen Fraktion. Neutrale Karten dürfen in jedes Deck.</li>
 		</ul></section>
 	<section id="fraktionen"><h2>Fraktionen</h2><div id="factions" class="grid"></div></section>
-	<section id="faehigkeiten"><h2>Fähigkeiten</h2><div id="abilities" class="grid"></div></section>
+	<section id="anfuehrer"><h2>Anführer</h2><div id="leaders"></div></section>
+	<section id="faehigkeiten"><h2>Fähigkeiten der Karten</h2><div id="abilities" class="grid"></div></section>
 	<section id="bedienung"><h2>Bedienung</h2>
 		<ul>
 			<li><b>Karte spielen:</b> Handkarte anklicken – gültige Ziele leuchten auf – Ziel anklicken. Hat eine Karte nur ein Ziel, genügt ein zweiter Klick auf die Karte.</li>
@@ -48,10 +51,35 @@
 <script src="javascript/abilities.js"></script>
 <script>
 	const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-	document.getElementById("factions").innerHTML = FACTION_ORDER.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</b><p>${esc(FACTIONS[f].passive)}</p></div></div>`).join("");
+	const CLASSIC = ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"];
+	const classicKeys = new Set(classic_card_keys);
 	const icons = { scorch_c: "scorch_combat", scorch_r: "scorch_combat", scorch_s: "scorch_combat", shield_c: "shield", shield_r: "shield", shield_s: "shield" };
-	document.getElementById("abilities").innerHTML = Object.entries(ABILITIES).filter(([k, v]) => !v.leader && !["frost", "fog", "rain", "storm", "clear"].includes(k)).map(([k, v]) => `<div class="item">${v.icon || icons[k] ? `<img src="images/icons/card_ability_${icons[k] || v.icon}.png" alt="">` : '<span class="dot">★</span>'}<div><b>${esc(v.name)}</b><p>${esc(v.desc)}</p></div></div>`).join("");
-	document.getElementById("toc").innerHTML = [...document.querySelectorAll("main h2")].map(h => `<a href="#${h.parentElement.id}">${h.textContent}</a>`).join("");
+	const TEXT = {
+		classic: ["Modus „Klassisch“", "<p>Das Original aus <b>The Witcher 3</b>: alle Karten des Grundspiels sowie der Erweiterungen <b>Herzen aus Stein</b> (u. a. Olgierd, Gaunter O'Dimm, die Kuh) und <b>Blood &amp; Wine</b> (Fraktion Skellige). Gespielt wird mit den fünf Fraktionen Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael und Skellige sowie neutralen Karten.</p>"],
+		extended: ["Modus „Gwent Extended“", "<p>Alle Karten der Fan-Erweiterungen: zusätzlich die Fraktionen <b>Hexer-Universum, Toussaint, Lyria &amp; Rivia, Syndikat und Zerrikanien</b>, viele neue Einheiten und Anführer sowie weitere Fähigkeiten (z. B. Schilde, Sperre, Hexenjagd, Anbeter, Hexerschulen). Die Grundregeln sind dieselben wie im klassischen Modus.</p>"]
+	};
+	function render(ed) {
+		document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === ed));
+		document.getElementById("modus-title").textContent = TEXT[ed][0];
+		document.getElementById("modus-text").innerHTML = TEXT[ed][1];
+		const facs = ed === "classic" ? CLASSIC : FACTION_ORDER;
+		const inEd = k => ed !== "classic" || classicKeys.has(k);
+		document.getElementById("factions").innerHTML = facs.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</b><p>${esc(FACTIONS[f].passive)}</p></div></div>`).join("");
+		document.getElementById("leaders").innerHTML = facs.map(f => {
+			const ls = Object.keys(card_dict).filter(k => card_dict[k].row === "leader" && card_dict[k].deck === f && inEd(k));
+			return `<h3 style="color:${FACTIONS[f].color}">${esc(FACTIONS[f].name)}</h3><div class="grid">` + ls.map(k => { const a = ABILITIES[card_dict[k].ability] || {}; return `<div class="item"><div><b>${esc(card_dict[k].name)}</b><p>${esc(a.desc || "")}</p></div></div>`; }).join("") + "</div>";
+		}).join("");
+		const used = new Set();
+		for (const k of Object.keys(card_dict)) if (inEd(k) && Number(card_dict[k].count) > 0 && card_dict[k].row !== "leader") card_dict[k].ability.split(" ").forEach(a => a && used.add(a));
+		if (Object.keys(card_dict).some(k => inEd(k) && card_dict[k].row === "agile")) used.add("agile");
+		document.getElementById("abilities").innerHTML = Object.entries(ABILITIES).filter(([k, v]) => !v.leader && used.has(k) && !["frost", "fog", "rain", "clear"].includes(k)).map(([k, v]) => `<div class="item">${v.icon || icons[k] ? `<img src="images/icons/card_ability_${icons[k] || v.icon}.png" alt="">` : '<span class="dot">★</span>'}<div><b>${esc(v.name)}</b><p>${esc(v.desc)}</p></div></div>`).join("");
+		try { localStorage.setItem("gwent.v4.rulesTab", ed); } catch (e) {}
+	}
+	document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#" + b.dataset.tab); render(b.dataset.tab); });
+	let start = location.hash.replace("#", "");
+	if (!TEXT[start]) { try { start = (JSON.parse(localStorage.getItem("gwent.v4.settings") || "{}").edition) || "classic"; } catch (e) { start = "classic"; } }
+	render(TEXT[start] ? start : "classic");
+	document.getElementById("toc").innerHTML = [...document.querySelectorAll("main h2")].filter(h => h.id !== "modus-title").map(h => `<a href="#${h.parentElement.id}">${h.textContent}</a>`).join("");
 </script>
 </body>
 </html>

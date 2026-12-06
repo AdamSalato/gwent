@@ -281,7 +281,7 @@ var default_cards = {
         "strength": "6",
         "ability": "",
         "filename": "ballista",
-        "count": "1",
+        "count": "2",
         "quote": "'Usually we give 'em female names.' 'Like Jenny?' 'More like Bertha.'"
     },
     "nr_blue_stripes_1": {
@@ -1586,7 +1586,7 @@ var default_cards = {
         "deck": "monsters",
         "row": "ranged",
         "strength": "7",
-        "ability": "scorch_c",
+        "ability": "scorch_r",
         "filename": "toad",
         "count": "1",
         "quote": "Big. Bad. Ugly. Squats in the sewers."
@@ -2405,16 +2405,19 @@ var default_cards = {
         "quote": "No one can replace Bran. Though they're sure to try."
     },
     "sc_schirru": {
-        "name": "Schirru",
+        "name": "Schirrú",
         "deck": "scoiatael",
         "row": "siege",
         "strength": "8",
-        "ability": "scorch_c",
+        "ability": "scorch_s",
         "filename": "schirru",
         "count": "1",
         "quote": "Time to look death in the face."
     }
 };
+
+// Originalkarten aus The Witcher 3 (Grundspiel, Herzen aus Stein, Blood & Wine) = Modus „Klassisch“
+var classic_card_keys = Object.keys(default_cards);
 
 var ext_nr_cards = {
     "nr_foltest_pride": {

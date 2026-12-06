@@ -1,4 +1,4 @@
-let default_decks = [
+var default_decks = [
 	{
 		"title": "Default Northern Realms Deck 1",
 		"description": "TBD",

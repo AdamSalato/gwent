@@ -41,6 +41,7 @@
 					<div class="db-namebox">
 						<input class="db-name" maxlength="40" placeholder="Deckname" aria-label="Deckname">
 						<span class="db-badge"></span>
+						<span class="ed-badge" title="Spielmodus – im Hauptmenü umschaltbar"></span>
 					</div>
 					<div class="db-actions">
 						<button class="btn" data-act="new" type="button" title="Neues leeres Deck">Neu</button>
@@ -57,6 +58,7 @@
 					<section class="db-collection">
 						<div class="db-filters">
 							<div class="search"><input type="search" class="db-search" placeholder="Suchen: Name oder Fähigkeit …" title="z. B. Spion, Sanitäter, Horn, Held" aria-label="Karten suchen"></div>
+							<div class="seg db-origin" title="Neutrale Karten ein-/ausblenden"><button type="button" data-o="all" class="on">Alle</button><button type="button" data-o="faction">Nur Fraktion</button><button type="button" data-o="neutral">Nur Neutral</button></div>
 							<div class="seg db-types"></div>
 							<select class="db-ability" aria-label="Nach Fähigkeit filtern"></select>
 							<select class="db-sort" aria-label="Sortierung">
@@ -78,7 +80,7 @@
 				<input type="file" class="db-file" accept=".json,application/json" hidden>`;
 			host.appendChild(this.el);
 			this.$ = s => this.el.querySelector(s);
-			this.filter = { type: "all", q: "", ability: "", sort: "type", avail: false };
+			this.filter = { type: "all", origin: "all", q: "", ability: "", sort: "type", avail: false };
 			this.buildStatic();
 			this.bind();
 		}
@@ -86,13 +88,19 @@
 		buildStatic() {
 			const types = this.$(".db-types");
 			types.innerHTML = TYPE_FILTERS.map(([k, n]) => `<button type="button" data-t="${k}" class="${k === "all" ? "on" : ""}">${n}</button>`).join("");
+			this.buildEditionParts();
+		}
+		buildEditionParts() {
+			const ed = root.Store.edition;
+			if (this.builtFor === ed) return;
+			this.builtFor = ed;
 			const abSel = this.$(".db-ability");
 			const used = new Set();
-			for (const d of Object.values(E.DEFS)) for (const a of d.abilities) used.add(a);
+			for (const d of Object.values(E.DEFS)) if (E.inEdition(d, ed) && d.count > 0) for (const a of d.abilities) used.add(a);
 			const opts = [...used].filter(a => root.ABILITIES[a] && !root.ABILITIES[a].leader && !["frost", "fog", "rain", "clear"].includes(a))
 				.map(a => [a, root.ABILITIES[a].name]).sort((a, b) => a[1].localeCompare(b[1]));
 			abSel.innerHTML = '<option value="">Alle Fähigkeiten</option>' + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
-			this.$(".db-factions").innerHTML = root.FACTION_ORDER.map(f =>
+			this.$(".db-factions").innerHTML = E.EDITIONS[ed].factions.map(f =>
 				`<button type="button" data-f="${f}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
 		}
 
@@ -101,6 +109,13 @@
 			this.$(".db-factions").addEventListener("click", e => {
 				const b = e.target.closest("button");
 				if (b) this.changeFaction(b.dataset.f);
+			});
+			this.$(".db-origin").addEventListener("click", e => {
+				const b = e.target.closest("button");
+				if (!b) return;
+				this.filter.origin = b.dataset.o;
+				this.$(".db-origin").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+				this.renderGrid();
 			});
 			this.$(".db-types").addEventListener("click", e => {
 				const b = e.target.closest("button");
@@ -162,14 +177,18 @@
 		}
 
 		// ----------------------------------------------------------- Deckzustand
-		open(ref) {
+		open(ref, keepCurrent) {
+			this.buildEditionParts();
+			const ed = root.Store.edition;
+			if (keepCurrent && this.deck && this.deck.edition === ed) return this.render();
 			const src = ref ? root.Store.getDeck(ref) : null;
 			if (src) this.loadDeck(src);
-			else if (!this.deck) this.newDeck("realms");
+			else this.newDeck("realms");
 			this.render();
 		}
 		loadDeck(src) {
 			this.deck = {
+				edition: src.edition || root.Store.edition,
 				id: src.starter ? null : src.id,
 				title: src.starter ? src.title + " (Kopie)" : src.title,
 				faction: src.faction,
@@ -181,20 +200,22 @@
 			this.render();
 		}
 		newDeck(faction) {
+			const ed = root.Store.edition;
+			if (!E.EDITIONS[ed].factions.includes(faction)) faction = "realms";
 			const leaders = this.leaders(faction);
-			this.deck = { id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map() };
+			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map() };
 			this.fromStarter = false;
 			this.dirty = false;
 			this.render();
 		}
-		leaders(f) { return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f); }
+		leaders(f) { const ed = (this.deck && this.deck.edition) || root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed)); }
 		toPlain() {
 			const d = this.deck;
-			return { id: d.id || undefined, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
+			return { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
 		}
 		changeFaction(f) {
 			if (f === this.deck.faction) return;
-			const keep = [...this.deck.cards.entries()].filter(([k]) => E.deckAllows(f, E.DEFS[k]));
+			const keep = [...this.deck.cards.entries()].filter(([k]) => E.deckAllows(f, E.DEFS[k], this.deck.edition));
 			const lost = [...this.deck.cards.values()].reduce((a, n) => a + n, 0) - keep.reduce((a, [, n]) => a + n, 0);
 			const go = () => {
 				this.deck.faction = f;
@@ -239,6 +260,8 @@
 		// ----------------------------------------------------------- Rendering
 		render() {
 			if (!this.deck) return;
+			this.buildEditionParts();
+			this.app.renderEdition();
 			this.$(".db-name").value = this.deck.title;
 			this.$(".db-factions").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.f === this.deck.faction));
 			this.el.style.setProperty("--fc", root.FACTIONS[this.deck.faction].color);
@@ -286,7 +309,9 @@
 		}
 		matches(d) {
 			const f = this.filter;
-			if (!E.deckAllows(this.deck.faction, d)) return false;
+			if (!E.deckAllows(this.deck.faction, d, this.deck.edition)) return false;
+			if (f.origin === "neutral" && !d.neutral) return false;
+			if (f.origin === "faction" && d.neutral) return false;
 			if (f.avail && (this.deck.cards.get(d.key) || 0) >= d.count) return false;
 			switch (f.type) {
 				case "close": case "ranged": case "siege": case "agile": if (d.type !== "unit" || d.row !== f.type) return false; break;
@@ -423,14 +448,14 @@
 		}
 		save(asCopy) {
 			const plain = this.toPlain();
-			const v = E.validateDeck(plain);
+			const v = E.validateDeck(plain, plain.edition);
 			if (asCopy || !this.deck.id) { plain.id = undefined; if (asCopy && this.deck.id) plain.title += " (Kopie)"; }
 			const saved = root.Store.upsertDeck(plain);
 			this.deck.id = saved.id;
 			this.deck.title = saved.title;
 			this.fromStarter = false;
 			this.dirty = false;
-			root.Store.set("lastDeck", "own:" + saved.id);
+			root.Store.setLastDeck("own:" + saved.id);
 			this.render();
 			this.app.toast(v.ok ? "Deck gespeichert." : "Gespeichert – aber noch nicht spielbereit: " + v.errors[0]);
 			root.Sound.play("game_buy");
@@ -439,7 +464,7 @@
 			if (!this.deck.id) return this.app.toast("Dieses Deck ist noch nicht gespeichert.");
 			this.app.confirm("Deck löschen?", "„" + this.deck.title + "“ wird endgültig gelöscht.", "Löschen", () => {
 				root.Store.deleteDeck(this.deck.id);
-				if (root.Store.settings.lastDeck === "own:" + this.deck.id) root.Store.set("lastDeck", "starter:0");
+				if (root.Store.lastDeck === "own:" + this.deck.id) root.Store.setLastDeck("starter:" + root.Store.edition + ":0");
 				this.newDeck(this.deck.faction);
 				this.app.toast("Deck gelöscht.");
 			});
@@ -486,33 +511,36 @@
 			let data;
 			try { data = JSON.parse(text); } catch (e) { return this.app.toast("Kein gültiges JSON."); }
 			const list = Array.isArray(data) ? data : [data];
-			const results = list.map(x => DeckBuilder.normalizeImport(x, fallbackTitle)).filter(Boolean);
-			if (!results.length) return this.app.toast("Keine Decks im JSON gefunden.");
+			const ed = root.Store.edition;
+			const all = list.map(x => DeckBuilder.normalizeImport(x, fallbackTitle, ed));
+			const results = all.filter(r => r && !r.error);
+			if (!results.length) return this.app.toast((all.find(r => r && r.error) || {}).error || "Keine Decks im JSON gefunden.");
 			if (results.length > 1) {
 				let n = 0;
-				for (const r of results) { root.Store.upsertDeck(r.deck); n++; }
+				for (const r of results) { root.Store.upsertDeck(Object.assign({ edition: ed }, r.deck)); n++; }
 				this.app.closeDialog();
 				this.app.toast(n + " Decks importiert und gespeichert.");
 				return this.openLoad();
 			}
 			const r = results[0];
 			this.app.closeDialog();
-			this.deck = { id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards) };
+			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards) };
 			this.fromStarter = false;
 			this.dirty = true;
 			this.render();
 			this.app.toast(r.warnings.length ? "Importiert mit Hinweisen: " + r.warnings.slice(0, 2).join(" · ") : "Deck importiert – vergiss nicht zu speichern.");
 		}
-		static normalizeImport(x, fallbackTitle) {
+		static normalizeImport(x, fallbackTitle, ed) {
 			if (!x || typeof x !== "object" || !x.faction) return null;
 			const warnings = [];
 			const faction = x.faction;
 			if (!root.FACTIONS[faction]) return null;
+			if (!E.EDITIONS[ed].factions.includes(faction)) return { error: "Die Fraktion „" + root.FACTIONS[faction].name + "“ gibt es nur im Modus „Gwent Extended“." };
 			let leader = typeof x.leader === "object" && x.leader ? (x.leader.index || x.leader.key) : x.leader;
 			const ld = E.DEFS[leader];
-			if (!ld || ld.type !== "leader" || ld.faction !== faction) {
+			if (!ld || ld.type !== "leader" || ld.faction !== faction || !E.inEdition(ld, ed)) {
 				warnings.push("Anführer ersetzt");
-				leader = Object.values(E.DEFS).find(d => d.type === "leader" && d.faction === faction).key;
+				leader = Object.values(E.DEFS).find(d => d.type === "leader" && d.faction === faction && E.inEdition(d, ed)).key;
 			}
 			const cards = new Map();
 			for (const c of (x.cards || [])) {
@@ -520,7 +548,7 @@
 				const n = Number(Array.isArray(c) ? c[1] : c.count) || 1;
 				const d = E.DEFS[key];
 				if (!d) { warnings.push("unbekannte Karte " + key); continue; }
-				if (!E.deckAllows(faction, d)) { warnings.push(d.name + " nicht erlaubt"); continue; }
+				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in Extended")); continue; }
 				cards.set(key, Math.min(d.count, (cards.get(key) || 0) + n));
 			}
 			return { deck: { title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, warnings };

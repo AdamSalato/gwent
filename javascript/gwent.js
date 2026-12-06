@@ -23,10 +23,21 @@
 
 	// ---------------------------------------------------------------- Kartendefinitionen
 	const DEFS = {};
-	function initDefs(dict) {
-		for (const key of Object.keys(dict)) DEFS[key] = normalize(key, dict[key]);
+	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Extended“ = alle Karten der Erweiterungen
+	const EDITIONS = {
+		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
+		extended: { name: "Extended", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "witcher_universe", "toussaint", "lyria_rivia", "syndicate", "zerrikania"] }
+	};
+	function initDefs(dict, classicKeys) {
+		const cls = new Set(classicKeys || []);
+		for (const key of Object.keys(dict)) {
+			DEFS[key] = normalize(key, dict[key]);
+			DEFS[key].classic = cls.has(key);
+		}
 		return DEFS;
 	}
+	function edition(e) { return EDITIONS[e] ? e : "extended"; }
+	function inEdition(d, e) { return edition(e) !== "classic" || d.classic; }
 	function normalize(key, raw) {
 		const parts = raw.deck.split(" ");
 		let type;
@@ -84,23 +95,28 @@
 	}
 
 	// ---------------------------------------------------------------- Deck-Validierung
-	function deckAllows(faction, d) {
+	function deckAllows(faction, d, ed) {
 		if (d.type === "leader" || d.count <= 0) return false;
+		if (!inEdition(d, ed)) return false;
 		if (d.type === "unit") return d.faction === faction || d.faction === "neutral";
 		return d.factions.length === 0 || d.factions.includes(faction);
 	}
-	function validateDeck(deck) {
+	function validateDeck(deck, ed) {
 		const errors = [];
 		if (!deck || typeof deck !== "object") return { ok: false, errors: ["Ungültiges Deck"] };
+		ed = edition(ed);
+		if (!EDITIONS[ed].factions.includes(deck.faction)) errors.push("Fraktion ist im Modus „" + EDITIONS[ed].name + "“ nicht verfügbar");
 		const ld = DEFS[deck.leader];
 		if (!ld || ld.type !== "leader") errors.push("Ungültiger Anführer");
 		else if (ld.faction !== deck.faction) errors.push("Anführer passt nicht zur Fraktion");
+		else if (!inEdition(ld, ed)) errors.push("Anführer ist im Modus „" + EDITIONS[ed].name + "“ nicht verfügbar");
 		let units = 0, specials = 0, total = 0, strength = 0, heroes = 0;
 		for (const entry of (deck.cards || [])) {
 			const [key, n] = entry;
 			const d = DEFS[key];
 			if (!d) { errors.push("Unbekannte Karte: " + key); continue; }
-			if (!deckAllows(deck.faction, d)) { errors.push(d.name + " ist in dieser Fraktion nicht erlaubt"); continue; }
+			if (!inEdition(d, ed)) { errors.push(d.name + " gibt es im Modus „" + EDITIONS[ed].name + "“ nicht"); continue; }
+			if (!deckAllows(deck.faction, d, ed)) { errors.push(d.name + " ist in dieser Fraktion nicht erlaubt"); continue; }
 			if (n > d.count) errors.push(d.name + ": maximal " + d.count + "×");
 			total += n;
 			if (d.type === "unit") { units += n; strength += d.base * n; if (d.hero) heroes += n; }
@@ -1268,7 +1284,7 @@
 		return g;
 	}
 
-	const Engine = { Game, createGame, initDefs, def, DEFS, validateDeck, deckAllows, ROWS, RI, PASSIVE, ABORT };
+	const Engine = { Game, createGame, initDefs, def, DEFS, validateDeck, deckAllows, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
 	root.GwentEngine = Engine;
 	if (typeof module !== "undefined") module.exports = Engine;
 })(typeof window !== "undefined" ? window : globalThis);
