@@ -18,14 +18,14 @@
 	// Gwent Beta: Kartentext + Kategorien + Schlüsselwort-Erklärungen
 	function betaEffects(d) {
 		const out = [];
-		out.push({ icon: null, name: L("Fähigkeit", "Ability"), desc: d.text || L("Keine Fähigkeit.", "No ability.") });
+		const html = esc(d.textRaw || d.text || "").replace(/\[\[([\w]+)\|(.*?)\]\]/g, '<em class="kwh">$2</em>');
+		out.push({ icon: null, name: L("Fähigkeit", "Ability"), desc: d.text || L("Keine Fähigkeit.", "No ability."), html: d.text ? html : null });
 		const K = root.BETA_KEYWORDS || {};
-		const en = (d.textEn || "").toLowerCase();
 		const seen = new Set();
-		for (const k of Object.keys(K)) {
+		for (const k of d.kws || []) {
 			const word = k.replace(/_/g, " ");
-			if (["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable", "deploy"].includes(k)) continue;
-			if (seen.size >= 6 || !word || !new RegExp("\\b" + word + "\\b").test(en)) continue;
+			if (!K[k] || ["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable"].includes(k)) continue;
+			if (seen.size >= 6) continue;
 			const txt = K[k][L(0, 1)] || K[k][1];
 			if (!txt || seen.has(txt)) continue;
 			seen.add(txt);
@@ -113,7 +113,7 @@
 		let html = list.map(e =>
 			'<div class="fx-line' + (e.hero ? " hero" : "") + (e.tag ? " kw" : "") + '">' +
 			(e.icon ? '<img class="fx-icon" src="' + icon("card_ability_" + e.icon) + '" alt="">' : '<span class="fx-icon fx-dot">' + (e.hero ? "★" : "◆") + "</span>") +
-			'<div><b>' + esc(e.name) + "</b><span>" + esc(e.desc) + "</span></div></div>"
+			'<div><b>' + esc(e.name) + "</b><span>" + (e.html || esc(e.desc)) + "</span></div></div>"
 		).join("");
 		if (!list.length && d.type === "unit" && !d.beta) html = '<div class="fx-line muted"><span class="fx-icon fx-dot">·</span><div><span>Keine besondere Fähigkeit.</span></div></div>';
 		if (opts.quote !== false && d.quote) html += '<p class="quote">„' + esc(d.quote) + "“</p>";

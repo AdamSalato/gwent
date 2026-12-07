@@ -103,8 +103,7 @@
 			if (ed === "beta") {
 				const K = root.BETA_KEYWORDS || {}, kw = new Map(), cats = new Map();
 				for (const d of Object.values(E.DEFS)) if (d.count > 0) {
-					const en = (d.textEn || "").toLowerCase();
-					for (const k of Object.keys(K)) if (!["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable"].includes(k) && new RegExp("\\b" + k.replace(/_/g, " ") + "\\b").test(en)) { const t = (K[k][0] || K[k][1] || k).split(":")[0]; kw.set("kw:" + k, t); }
+					for (const k of d.kws || []) if (K[k] && !["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable"].includes(k)) { const t = (K[k][0] || K[k][1] || k).split(":")[0]; kw.set("kw:" + k, t); }
 					d.cats.forEach((c, i) => cats.set("cat:" + c, (d.catsDe || [])[i] || c));
 				}
 				const so = m => [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
@@ -365,7 +364,7 @@
 				if (f.type === "spy" && !d.spy) return false;
 				if (f.ability) {
 					const [kind, v] = f.ability.split(":");
-					if (kind === "kw" && !new RegExp("\\b" + v.replace(/_/g, " ") + "\\b").test((d.textEn || "").toLowerCase())) return false;
+					if (kind === "kw" && !(d.kws || []).includes(v)) return false;
 					if (kind === "cat" && !d.cats.includes(v)) return false;
 				}
 				if (f.q) { const hay = (d.name + " " + d.nameEn + " " + d.text + " " + d.textEn + " " + d.cats.join(" ") + " " + (d.catsDe || []).join(" ") + " " + d.color).toLowerCase(); if (!f.q.split(/\s+/).every(w => hay.includes(w))) return false; }

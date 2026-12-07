@@ -31,6 +31,10 @@
 	};
 
 	// ---------------------------------------------------------------- Kartendefinitionen
+	// Kartentexte enthalten Schlüsselwörter als [[schluessel|Wort]]
+	const KW_RE = /\[\[([\w]+)\|(.*?)\]\]/g;
+	const plain = t => String(t || "").replace(KW_RE, "$2");
+	const kwKeys = t => { const out = []; String(t || "").replace(KW_RE, (m, k) => { if (!out.includes(k)) out.push(k); return m; }); return out; };
 	function buildDefs(lang) {
 		LANG = lang === "en" ? "en" : "de";
 		const C = root.BETA_CARDS || {}, FX = root.BETA_FX || {};
@@ -40,11 +44,12 @@
 			const c = C[id];
 			const fx = FX[id] || {};
 			const type = c.ty;
-			const en = c.t[1] || "";
+			const en = plain(c.t[1]);
+			const raw = c.t[li] || c.t[1] || "";
 			out["b" + id] = {
 				key: "b" + id, id, beta: true,
 				name: c.n[li] || c.n[1], nameEn: c.n[1], nameDe: c.n[0],
-				text: c.t[li] || c.t[1], textEn: en,
+				text: plain(raw), textEn: en, textRaw: raw, kws: kwKeys(raw).concat(kwKeys(c.t[1]).filter(k => !kwKeys(raw).includes(k))),
 				quote: (c.fl && (c.fl[li] || c.fl[1])) || "",
 				type, color: c.c, faction: c.f,
 				factions: type === "special" && c.f !== "neutral" ? [c.f] : [],

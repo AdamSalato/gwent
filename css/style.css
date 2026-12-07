@@ -520,7 +520,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .game-root.spectate .hand .card { cursor: default; }
 
 /* Spielmodus Klassisch / Extended */
-.edition-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
+.edition-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
 .edition-switch button { border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: left; color: var(--muted); transition: .15s; }
 .edition-switch button b { display: block; font-family: var(--title); font-size: 1.05em; letter-spacing: .04em; color: var(--text); }
 .edition-switch button small { font-size: .78em; }
@@ -737,3 +737,10 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 /* Reihensymbole: Kreis heller (verschwindet fast im Holz), Symbol selbst dunkler */
 .rowicon { filter: grayscale(1) contrast(2.6) brightness(1.15); mix-blend-mode: multiply; opacity: .28; }
 .rowicon.side { opacity: .5; }
+/* Hervorgehobene Schlüsselwörter im Fähigkeitstext */
+.fx-line em.kwh { font-style: normal; font-weight: 700; color: #fff3d6; }
+/* Spielmodus-Auswahl: Farbe je Modus */
+.edition-switch button[data-ed="plus"].on { background: linear-gradient(120deg, rgba(255, 160, 80, .3), rgba(255, 160, 80, .08)); border-color: #e08a3c; }
+.edition-switch button[data-ed="plus"].on b { color: #ffc48a; }
+.edition-switch button[data-ed="beta"].on { background: linear-gradient(120deg, rgba(110, 210, 160, .28), rgba(110, 210, 160, .07)); border-color: #5fc49a; }
+.edition-switch button[data-ed="beta"].on b { color: #b9f0c8; }
