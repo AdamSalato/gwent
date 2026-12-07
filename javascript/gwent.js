@@ -29,7 +29,8 @@
 	// ---------------------------------------------------------------- Kartendefinitionen
 	// DEFS enthält immer die Karten des aktiven Spielmodus (useEdition schaltet um)
 	const DEFS = {};
-	const DB = { classic: {}, extended: {}, plus: {} };
+	const DB = { classic: {}, extended: {}, plus: {}, beta: {} };
+	const CLASSES = {}, VALIDATORS = {};
 	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Novigrad Tavern Version“ = Gwent Classic v5.0 (15 Fraktionen)
 	const EDITIONS = {
 		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
@@ -157,6 +158,14 @@
 	}
 
 	// ---------------------------------------------------------------- Deck-Validierung
+	// Zusätzlicher Regelsatz (z. B. Gwent Beta) mit eigener Spielklasse und Deckprüfung
+	function registerEdition(key, meta, defs, cls, validator) {
+		EDITIONS[key] = meta;
+		DB[key] = defs;
+		if (cls) CLASSES[key] = cls;
+		if (validator) VALIDATORS[key] = validator;
+		if (ACTIVE === key) { ACTIVE = null; useEdition(key); }
+	}
 	function deckAllows(faction, d, ed) {
 		if (d.type === "leader" || d.count <= 0) return false;
 		if (!inEdition(d, ed)) return false;
@@ -167,6 +176,7 @@
 		const errors = [];
 		if (!deck || typeof deck !== "object") return { ok: false, errors: ["Ungültiges Deck"] };
 		ed = edition(ed);
+		if (VALIDATORS[ed]) { if (!EDITIONS[ed].factions.includes(deck.faction)) return { ok: false, errors: ["Fraktion ist im Modus „" + EDITIONS[ed].name + "“ nicht verfügbar"], stats: {} }; return VALIDATORS[ed](deck); }
 		if (!EDITIONS[ed].factions.includes(deck.faction)) errors.push("Fraktion ist im Modus „" + EDITIONS[ed].name + "“ nicht verfügbar");
 		const D = DB[ed];
 		const ld = D[deck.leader];
@@ -2952,13 +2962,15 @@
 	const PASSIVE = ["emhyr_whiteflame", "emhyr_invader", "eredin_treacherous", "francesca_daisy", "king_bran", "vilgefortz_magician_kovir", "meve_white_queen", "zerrikanterment"];
 
 	// Komfort-Fabrik: Game mit Decks
+	function gameClass(ed) { return CLASSES[edition(ed)] || Game; }
+	function makeGame(opts) { const C = gameClass(opts.state ? opts.state.edition : opts.edition); return new C(opts); }
 	function createGame(opts) {
-		const g = new Game(opts);
+		const g = makeGame(opts);
 		g.deckInput = opts.decks.map(d => ({ faction: d.faction, leader: d.leader, cards: canonicalCards(d.cards), title: d.title }));
 		return g;
 	}
 
-	const Engine = { Game, createGame, initDefs, useEdition, activeEdition, defsOf, DB, def, DEFS, validateDeck, deckAllows, canonicalCards, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
+	const Engine = { Game, createGame, makeGame, gameClass, registerEdition, initDefs, useEdition, activeEdition, defsOf, DB, def, DEFS, validateDeck, deckAllows, canonicalCards, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
 	root.GwentEngine = Engine;
 	if (typeof module !== "undefined") module.exports = Engine;
 })(typeof window !== "undefined" ? window : globalThis);

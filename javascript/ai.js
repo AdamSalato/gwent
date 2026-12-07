@@ -70,9 +70,11 @@
 			this.level = LEVELS[level] ? level : "normal";
 			this.cfg = LEVELS[this.level];
 			this.thinkMs = 700;
+			this.isAI = true;
 		}
 
 		handValue(g, p) {
+			if (g.bt) return g.handValue(p);
 			return g.s.players[p].hand.reduce((a, c) => a + cardValue(g.d(c)), 0);
 		}
 
@@ -80,10 +82,11 @@
 			const st = typeof structuredClone === "function" ? structuredClone(game.s) : JSON.parse(JSON.stringify(game.s));
 			const self = this;
 			const ctrl = { choose: (g, pp, req) => self.chooseHeuristic(g, pp, req), chooseAction: () => ({ type: "pass" }) };
-			const g = new E.Game({ state: st, sim: true, controllers: [ctrl, ctrl] });
+			const g = E.makeGame({ state: st, sim: true, controllers: [ctrl, ctrl] });
 			await g.execute(p, action);
 			// Zugende-Effekte (Classic Plus) mitbewerten
 			if (g.px && action.type !== "pass" && !g.s.over) await g.turnEndPx(p);
+			if (g.bt && action.type !== "pass" && !g.s.over) await g.turnEnd(p);
 			g.recalc();
 			return g;
 		}
@@ -93,12 +96,14 @@
 			const before = { diff: game.total(p) - game.total(op), hv: this.handValue(game, p), ohv: this.handValue(game, op), oh: game.s.players[op].hand.length, h: game.s.players[p].hand.length };
 			const g = await this.simulate(game, p, action);
 			const after = { diff: g.total(p) - g.total(op) + (g.px ? Math.round(pxPending(g, p, false) - pxPending(g, op, false)) : 0), hv: this.handValue(g, p), ohv: this.handValue(g, op), h: g.s.players[p].hand.length };
+			if (g.bt) after.diff += Math.round(g.pendingValue(p) - g.pendingValue(op)) - Math.round(game.pendingValue(p) - game.pendingValue(op));
 			let playedValue = 0;
 			let playedCard = null;
 			if (action.type === "play") {
 				playedCard = game.findCard(action.uid);
-				playedValue = cardValue(game.d(playedCard));
+				playedValue = game.bt ? game.cardValue(game.d(playedCard)) : cardValue(game.d(playedCard));
 			}
+			if (action.type === "leader" && game.bt) playedValue = 0;
 			const swing = after.diff - before.diff;
 			let value = swing + (after.hv - before.hv + playedValue) - (after.ohv - before.ohv);
 			if (game.px) value += (pxPending(g, p, true) - pxPending(game, p, true)) - (pxPending(g, op, true) - pxPending(game, op, true));
@@ -132,7 +137,7 @@
 			const me = s.players[p], opp = s.players[op];
 			const diff = game.total(p) - game.total(op) + (game.px ? Math.round(pxPending(game, p, false) - pxPending(game, op, false)) : 0);
 			const pass = { type: "pass" };
-			const opts = legal.filter(a => a.type !== "pass");
+			const opts = (game.bt ? game.aiActions(legal) : legal).filter(a => a.type !== "pass");
 			if (!opts.length) return pass;
 			const evals = [];
 			for (const a of opts) evals.push(await this.evaluate(game, p, a));
@@ -170,7 +175,15 @@
 				if (Math.random() < 0.35) return evals[Math.floor(Math.random() * evals.length)].action;
 				return best.action;
 			}
-			const avg = 9;
+			const avg = game.bt ? 12 : 9;
+			// Gwent Beta: Kartenvorteil zählt mehr als Punkte – Runde 1 nicht ausbluten
+			if (game.bt && me.health === 2 && opp.health === 2) {
+				if (diff > 0 && handN < opHandN) return pass;
+				if (diff > avg * 0.8 && handN <= opHandN && Math.random() < this.cfg.passSlack) return pass;
+				if (diff < -avg * 2 && handN <= opHandN + 1) return pass;
+				if (handN <= 4 && diff > 0) return pass;
+			}
+			if (game.bt && me.health === 2 && opp.health === 1 && diff < -avg && handN <= opHandN) return pass;
 			if (best.value < -4 && diff > 0) return pass;
 			if (best.value < -8 && me.health === 2) return pass;
 			if (me.health === 2 && opp.health === 2) {

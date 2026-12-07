@@ -124,7 +124,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
+			this.toast(ed === "beta" ? "Modus „Gwent Beta“: das eigenständige Gwent v0.9.24 mit 480 Karten, Gold/Silber/Bronze" : ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
 		},
 		renderHome() {
 			this.renderEdition();
@@ -428,6 +428,7 @@
 				<div class="set-row"><label>Musik</label><label class="switch"><input type="checkbox" id="set-music" ${st.music ? "checked" : ""}><span></span></label><input type="range" id="set-mvol" min="0" max="100" value="${st.musicVol}"></div>
 				<div class="set-row"><label>Soundeffekte</label><label class="switch"><input type="checkbox" id="set-sfx" ${st.sfx ? "checked" : ""}><span></span></label><input type="range" id="set-svol" min="0" max="100" value="${st.sfxVol}"></div>
 				<div class="set-row"><label>Animationen</label><div class="seg" id="set-speed">${[["normal", "Normal"], ["fast", "Schnell"], ["instant", "Sehr schnell"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${st.speed === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
+				<div class="set-row"><label>Kartensprache</label><div class="seg" id="set-lang">${[["de", "Deutsch"], ["en", "English"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${S.lang === k ? "on" : ""}">${l}</button>`).join("")}</div><span class="muted small">Gwent Beta</span></div>
 				<div class="set-row"><label>Passen bestätigen</label><label class="switch"><input type="checkbox" id="set-cpass" ${st.confirmPass ? "checked" : ""}><span></span></label><span class="muted small">Doppelklick nötig, solange der Gegner noch spielt</span></div>
 				<p class="muted small">Musik wird über YouTube gestreamt (erst nach dem ersten Klick). Soundeffekte liegen lokal vor.</p>
 				<div class="set-row"><label>Statistik</label><button type="button" class="btn small" id="set-reset">Zurücksetzen</button></div>`;
@@ -439,6 +440,7 @@
 			q("#set-sfx").onchange = e => { S.set("sfx", e.target.checked); this.syncQuick(); };
 			q("#set-svol").onchange = e => { S.set("sfxVol", Number(e.target.value)); root.Sound.play("card"); };
 			q("#set-cpass").onchange = e => S.set("confirmPass", e.target.checked);
+			q("#set-lang").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("lang", b.dataset.v); if (root.GwentBeta) root.GwentBeta.setLang(b.dataset.v); E.useEdition(S.edition); q("#set-lang").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
 			q("#set-speed").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("speed", b.dataset.v); q("#set-speed").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
 			q("#set-reset").onclick = () => { S.stats = { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }; localStorage.removeItem("gwent.v4.stats"); this.toast("Statistik zurückgesetzt."); this.renderHome(); };
 		}

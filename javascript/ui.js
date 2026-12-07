@@ -208,7 +208,7 @@
 				// Karte auf dem Feld angeklickt: ggf. Reihe als Ziel
 			}
 			const rowEl = e.target.closest(".row");
-			if (rowEl && rowEl.classList.contains("target")) return this.pickTarget({ row: this.rowRef(rowEl) });
+			if (rowEl && rowEl.classList.contains("target")) return this.pickTarget({ row: this.rowRef(rowEl), x: e.clientX, rowEl });
 			const spEl = e.target.closest(".rspecial");
 			if (spEl && spEl.closest(".row").classList.contains("target")) return this.pickTarget({ row: this.rowRef(spEl.closest(".row")) });
 			const wz = e.target.closest(".weather-zone");
@@ -286,7 +286,7 @@
 				for (let r = 0; r < 3; r++) {
 					const rowEl = this.$(".rows-" + side + ` .row[data-r="${r}"]`);
 					const row = s.rows[p][r];
-					const sorted = row.cards.slice().sort((a, b) => sortKey(g, a) - sortKey(g, b));
+					const sorted = g.bt ? row.cards.slice() : row.cards.slice().sort((a, b) => sortKey(g, a) - sortKey(g, b));
 					place(rowEl.querySelector(".rcards"), sorted);
 					place(rowEl.querySelector(".rspecial"), row.special);
 					rowEl.querySelector(".rscore span").textContent = g.rowTotal(p, r);
@@ -307,6 +307,14 @@
 					const t = grid[p][Number(rowEl.dataset.r)];
 					rowEl.dataset.weather = t.length ? (map[t[0]] || t[0]) : "";
 				});
+			} else if (g.bt) {
+				const map = { frost: "frost", heatwave: "frost", bloodmoon: "frost", fog: "fog", ragh: "fog", dream: "fog", rain: "rain", storm: "rain", pit: "rain" };
+				for (const [side, p] of [["me", L], ["op", O]]) this.el.querySelectorAll(".rows-" + side + " .row").forEach(rowEl => {
+					const sp = s.rows[p][Number(rowEl.dataset.r)].special[0];
+					rowEl.dataset.weather = sp ? (map[sp.rfx] || "") : "";
+					rowEl.dataset.boon = sp && (sp.rfx === "froth" || sp.rfx === "fullmoon") ? sp.rfx : "";
+				});
+				for (const [uid, el] of this.els) { const c = g.findCard(uid); if (c && el.isConnected) el.classList.toggle("facedown", !!c.amb && c.holder !== L && !this.spectate); }
 			} else this.el.querySelectorAll(".row").forEach(rowEl => {
 				const r = Number(rowEl.dataset.r);
 				const w = wr[r] ? wtype(r) : "";
@@ -319,13 +327,17 @@
 			// Gegnerhand (Rückseiten)
 			const opN = s.players[O].hand.length;
 			const oh = this.$(".ophand");
-			if (oh.childElementCount !== opN) {
+			const revKey = g.bt ? s.players[O].hand.map(c => c.rev ? c.uid : 0).join(",") : "";
+			if (oh.childElementCount !== opN || oh.dataset.rev !== revKey) {
 				oh.innerHTML = "";
+				oh.dataset.rev = revKey;
 				const back = CV.back(s.players[O].faction);
 				for (let i = 0; i < opN; i++) {
+					const oc = s.players[O].hand[i];
 					const b = document.createElement("div");
 					b.className = "cback";
-					b.style.backgroundImage = "url('" + back + "')";
+					if (g.bt && oc && oc.rev) { b.classList.add("revealed"); b.title = g.d(oc).name + " (" + oc.power + ")"; b.style.backgroundImage = "url('" + CV.thumb(g.d(oc)) + "')"; b.dataset.uid = oc.uid; }
+					else b.style.backgroundImage = "url('" + back + "')";
 					oh.appendChild(b);
 				}
 			}
@@ -598,6 +610,15 @@
 		}
 		pickTarget(t) {
 			if (!this.selOpts) return;
+			if (t.row && t.rowEl && this.game && this.game.bt) {
+				// Gwent Beta: Position in der Reihe aus der Klickposition bestimmen
+				const els = [...t.rowEl.querySelectorAll(".rcards .card")];
+				let pos = els.filter(el => { const b = el.getBoundingClientRect(); return b.left + b.width / 2 < t.x; }).length;
+				const opts = this.selOpts.filter(o => o.row && o.row.side === t.row.side && o.row.r === t.row.r);
+				const a = opts.find(o => o.pos === pos) || opts.sort((x, y) => Math.abs(x.pos - pos) - Math.abs(y.pos - pos))[0];
+				if (a) this.finishAction(a);
+				return;
+			}
 			const a = this.selOpts.find(o =>
 				(t.row ? o.row && o.row.side === t.row.side && o.row.r === t.row.r && !o.target : true) &&
 				(t.target ? o.target === t.target : true) &&
@@ -660,7 +681,8 @@
 			const done = ans => { modal.classList.add("hidden"); resolve(ans); };
 			for (const c of cards) {
 				const d = g.d(c);
-				const el = CV.large(d);
+				const lc = g.bt ? g.locate(c.uid) : null;
+				const el = CV.large(d, lc && lc.zone === "row" ? { power: c.power, side: c.holder === this.local ? "me" : "op" } : lc && lc.zone !== "row" && d.beta && c.power !== d.base && d.type !== "special" ? { power: c.power } : {});
 				el.dataset.uid = c.uid;
 				if (req.redraw && this.lastRedrawIn === c.uid) el.classList.add("fresh");
 				el.addEventListener("mouseenter", () => this.choiceDetail(d));

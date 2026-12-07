@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1>
-	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="plus">Classic Plus</button><button type="button" data-tab="extended">Novigrad Tavern Version</button></div></header>
+	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="plus">Classic Plus</button><button type="button" data-tab="extended">Novigrad Tavern Version</button><button type="button" data-tab="beta">Gwent Beta</button></div></header>
 <nav id="toc"></nav>
 <main>
 	<section id="modus"><h2 id="modus-title"></h2><div id="modus-text"></div></section>
@@ -50,12 +50,24 @@
 <script src="javascript/cards.js"></script>
 <script src="javascript/cards_nt.js"></script>
 <script src="javascript/cards_plus.js"></script>
+<script src="javascript/cards_beta.js"></script>
 <script src="javascript/abilities.js"></script>
 <script>
 	const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 	const CLASSIC = ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"];
 	const icons = { scorch_c: "scorch_combat", scorch_r: "scorch_combat", scorch_s: "scorch_combat", shield_c: "shield", shield_r: "shield", shield_s: "shield" };
 	const TEXT = {
+		beta: ["Modus „Gwent Beta“", "<p>Das eigenständige <b>GWENT: The Witcher Card Game</b> in der letzten Open-Beta-Version <b>v0.9.24</b> (vor Homecoming) mit allen 480 Karten, 21 Anführern und den Originaltexten.</p>" +
+			"<ul><li><b>Deckbau:</b> 25–40 Karten, nur Anführer-Fraktion + Neutral. Höchstens <b>4 Gold</b>- und <b>6 Silber</b>-Karten (je 1×), <b>Bronze</b> bis zu 3×. Keine Rekrutierungskosten.</li>" +
+			"<li><b>Spielfeld:</b> drei Reihen (Nahkampf, Fernkampf, Belagerung). Jede Einheit darf in jede Reihe – du wählst auch die <b>Position</b> (Klick links oder rechts neben eine Karte), denn viele Fähigkeiten betreffen <b>benachbarte</b> Einheiten. Höchstens <b>9 Einheiten</b> pro Reihe.</li>" +
+			"<li><b>Ablauf:</b> Best of 3. Zu Beginn 10 Karten, vor Runde 2 zwei und vor Runde 3 eine weitere. Tauschen: 3 Karten vor Runde 1, danach je 1. Pro Zug genau eine Karte – oder passen.</li>" +
+			"<li><b>Anführer</b> sind starke Einheiten, die du einmal pro Partie wie eine Karte ausspielst.</li>" +
+			"<li><b>Gleichstand:</b> Beide Spieler gewinnen die Runde. Stehen beide bei 2 Siegen, endet die Partie unentschieden.</li>" +
+			"<li><b>Gold-Karten sind nicht immun</b> – nur Karten mit dem Schlüsselwort <i>Immun</i> können nicht anvisiert werden (Flächeneffekte treffen sie trotzdem).</li>" +
+			"<li><b>Reiheneffekte:</b> Gefahren (Beißender Frost, Dichter Nebel, Sintflutartiger Regen, Skellige-Sturm, Korathi-Hitzewelle, Ragh Nar Roog, Drachentraum, Fallgrube, Blutmond) wirken zu Beginn jedes Zuges des betroffenen Spielers; Segen (Goldener Schaum, Vollmond) auf eigenen Reihen. Ein neuer Reiheneffekt ersetzt den alten, am Rundenende verschwinden alle.</li>" +
+			"<li><b>Stärke:</b> Verbessern/Schaden ändern die aktuelle Stärke, Kräftigen/Schwächen die Grundstärke. Rüstung fängt Schaden zuerst ab. Einheiten mit 0 Stärke werden zerstört; <i>Verdammte</i> Karten werden verbannt statt in den Friedhof gelegt.</li>" +
+			"<li><b>Spionage:</b> Spione werden auf die gegnerische Seite gespielt; ihre Stärke zählt für den Gegner. <b>Überfall</b>-Einheiten liegen verdeckt (zählen noch nicht) und werden umgedreht, wenn ihre Bedingung eintritt.</li>" +
+			"<li>Kartensprache Deutsch oder Englisch: in den <b>Einstellungen</b> unter „Kartensprache“.</li></ul>"],
 		classic: ["Modus „Klassisch“", "<p>Das Original aus <b>The Witcher 3</b>: alle Karten des Grundspiels sowie der Erweiterungen <b>Herzen aus Stein</b> (u. a. Olgierd, Gaunter O'Dimm, die Kuh) und <b>Blood &amp; Wine</b> (Fraktion Skellige). Gespielt wird mit den fünf Fraktionen Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael und Skellige sowie neutralen Karten.</p>"],
 		extended: ["Modus „Novigrad Tavern Version“", "<p>Die große Fan-Version auf Basis von <b>Gwent Classic v5.0</b>: <b>15 Fraktionen</b> – zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria &amp; Rivia, Syndikat, Zerrikanien, Ofir und die Freie Stadt Novigrad – mit über 700 Karten, neuen Anführern und vielen neuen Fähigkeiten. Die Werte der Karten entsprechen v5.0 (teils anders als im Klassik-Modus).</p>" +
 			"<ul><li><b>Bewegliche Einheiten</b> gibt es in vier Varianten: Nah/Fern, Nah/Belagerung, Fern/Belagerung oder alle drei Reihen.</li>" +
@@ -100,10 +112,20 @@
 		if (ed === "plus") { for (const [k, v] of Object.entries(ABILITIES_NT)) if (!v.leader) A[k] = v; Object.assign(A, ABILITIES_PLUS); }
 		return { A, F };
 	}
+	function renderBeta() {
+		const C = window.BETA_CARDS || {}, K = window.BETA_KEYWORDS || {};
+		const facs = { realms: "Nördliche Königreiche", nilfgaard: "Nilfgaard", monsters: "Monster", scoiatael: "Scoia'tael", skellige: "Skellige" };
+		document.getElementById("factions").innerHTML = Object.entries(facs).map(([f, n]) => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${(FACTIONS[f] || {}).color}">${esc(n)}</b><p>Keine Fraktionsfähigkeit – die Stärke liegt in den Karten.</p></div></div>`).join("");
+		document.getElementById("leaders").innerHTML = Object.entries(facs).map(([f, n]) => `<h3 style="color:${(FACTIONS[f] || {}).color}">${esc(n)}</h3><div class="grid">` + Object.values(C).filter(c => c.ty === "leader" && c.f === f && c.col).map(c => `<div class="item"><div><b>${esc(c.n[0])} (${c.p})</b><p>${esc(c.t[0])}</p></div></div>`).join("") + "</div>").join("");
+		const skip = ["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable"];
+		document.getElementById("abilities").innerHTML = Object.entries(K).filter(([k, v]) => !skip.includes(k) && v[0]).sort((a, b) => a[1][0].localeCompare(b[1][0])).map(([k, v]) => { const i = v[0].indexOf(":"); return `<div class="item"><span class="dot">★</span><div><b>${esc(i > 0 ? v[0].slice(0, i) : k)}</b><p>${esc(i > 0 ? v[0].slice(i + 1).trim() : v[0])}</p></div></div>`; }).join("");
+		try { localStorage.setItem("gwent.v4.rulesTab", "beta"); } catch (e) {}
+	}
 	function render(ed) {
 		document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === ed));
 		document.getElementById("modus-title").textContent = TEXT[ed][0];
 		document.getElementById("modus-text").innerHTML = TEXT[ed][1];
+		if (ed === "beta") return renderBeta();
 		const { A, F } = texts(ed === "plus" ? "plus" : ed);
 		const dict = DICT[ed];
 		const facs = ed === "classic" ? CLASSIC : ed === "plus" ? CLASSIC.concat(["syndicate"]) : FACTION_ORDER_NT;

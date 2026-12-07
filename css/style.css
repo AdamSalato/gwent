@@ -520,8 +520,8 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .game-root.spectate .hand .card { cursor: default; }
 
 /* Spielmodus Klassisch / Extended */
-.edition-switch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
-.edition-switch button { border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; color: var(--muted); transition: .15s; }
+.edition-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 14px; background: rgba(0, 0, 0, .45); border: 1px solid var(--line); margin-bottom: 4px; }
+.edition-switch button { border: 1px solid transparent; background: transparent; border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: left; color: var(--muted); transition: .15s; }
 .edition-switch button b { display: block; font-family: var(--title); font-size: 1.05em; letter-spacing: .04em; color: var(--text); }
 .edition-switch button small { font-size: .78em; }
 .edition-switch button:hover { background: rgba(255, 255, 255, .04); }
@@ -530,17 +530,18 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .ed-badge { font-family: var(--title); font-size: .85em; letter-spacing: .06em; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line2); color: var(--gold2); background: rgba(216, 178, 90, .1); white-space: nowrap; }
 .ed-badge[data-ed="extended"] { color: #9fd0ff; border-color: rgba(106, 168, 255, .5); background: rgba(106, 168, 255, .1); }
 .ed-badge[data-ed="plus"] { color: #ffc48a; border-color: rgba(255, 160, 80, .5); background: rgba(255, 160, 80, .1); }
+.ed-badge[data-ed="beta"] { color: #b9f0c8; border-color: rgba(110, 210, 140, .5); background: rgba(110, 210, 140, .1); }
 
 /* ==========================================================================
    Nilfgaard: Einheiten (keine Helden) mit schwarz-gold kariertem Rand
    ========================================================================== */
-.card.f-nilfgaard:not(.hero):not(.leader), .bigcard.f-nilfgaard:not(.hero):not(.t-leader) {
+.card.f-nilfgaard:not(.hero):not(.leader):not(.beta), .bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) {
 	border: 0;
 	background: repeating-conic-gradient(#111 0 25%, #d4a82a 0 50%) 0 0 / 6px 6px;
 }
-.card.f-nilfgaard:not(.hero):not(.leader) .art { inset: 2px; border-radius: calc(var(--u) * .5); }
-.bigcard.f-nilfgaard:not(.hero):not(.t-leader) { padding: 0; }
-.bigcard.f-nilfgaard:not(.hero):not(.t-leader) .art, .bigcard.f-nilfgaard:not(.hero):not(.t-leader) .shade { inset: 2px; border-radius: 7px; }
+.card.f-nilfgaard:not(.hero):not(.leader):not(.beta) .art { inset: 2px; border-radius: calc(var(--u) * .5); }
+.bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) { padding: 0; }
+.bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) .art, .bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) .shade { inset: 2px; border-radius: 7px; }
 .bigcard.hero { border-color: #e8c25a; }
 
 /* ==========================================================================
@@ -646,3 +647,31 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .card .armor { position: absolute; right: 4%; top: 4%; min-width: 1.6em; height: 1.6em; padding: 0 .25em; border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%; background: linear-gradient(#9fb2c4, #4d6070); color: #fff; font-weight: 800; font-size: calc(var(--u) * 1.35); display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.5); z-index: 3; pointer-events: none; }
 .coins { position: absolute; right: 10px; bottom: 8px; font-weight: 800; color: #f0d27a; font-size: calc(var(--u) * 1.8); text-shadow: 0 1px 2px #000; }
 .card .poison { position: absolute; left: 4%; bottom: 22%; min-width: 1.5em; height: 1.5em; padding: 0 .2em; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #8bd36b, #2f6b1f); color: #10200a; font-weight: 800; font-size: calc(var(--u) * 1.25); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 6px rgba(120, 220, 90, .6); pointer-events: none; z-index: 3; }
+
+/* ---------------------------------------------------------------- Gwent Beta */
+.card.beta.c-gold { border: 1px solid #e3b84f; box-shadow: 0 0 0 1px #5a4314, 0 2px 6px rgba(0, 0, 0, .55); }
+.card.beta.c-silver { border: 1px solid #c9d0d6; box-shadow: 0 0 0 1px #4a5056, 0 2px 6px rgba(0, 0, 0, .55); }
+.card.beta.c-bronze { border: 1px solid #a86d3c; }
+.card.beta.c-leader { border: 1px solid #f0cf7a; box-shadow: 0 0 0 2px #6b4c12, 0 2px 8px rgba(0, 0, 0, .6); }
+.card.beta.c-gold .pw { border-color: #e3b84f; }
+.card.beta.c-silver .pw { border-color: #aeb6bd; }
+.card.beta.c-bronze .pw { border-color: #9a6233; }
+.card.beta.c-leader .pw { background: radial-gradient(circle at 35% 30%, #4a4237, #151210); color: #f3d58a; border-color: #e0b85c; }
+.card.beta.strong .pw span { text-decoration: underline; text-underline-offset: 2px; }
+.card.beta.amb .art { filter: grayscale(.7) brightness(.55); }
+.card.beta.amb::before { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 calc(var(--u) * 4) serif; color: rgba(243, 213, 138, .85); z-index: 3; text-shadow: 0 2px 6px #000; }
+.card.beta.facedown .art { background-image: url("../images/icons/deck_back_random.jpg") !important; filter: none; }
+.card.beta.facedown .pw, .card.beta.facedown .armor { display: none; }
+.card.beta.spying { box-shadow: 0 0 0 2px rgba(160, 60, 200, .8), 0 2px 6px rgba(0, 0, 0, .55); }
+.card.beta.spying::after { content: "👁"; position: absolute; right: calc(var(--u) * .2); top: calc(var(--u) * .2); font-size: calc(var(--u) * 1.4); z-index: 3; }
+.card.beta.res .art { box-shadow: inset 0 0 0 calc(var(--u) * .35) rgba(110, 200, 255, .55); }
+.row[data-boon="froth"] .rwx { opacity: .35; background: radial-gradient(ellipse at center, rgba(255, 214, 90, .45), transparent 70%); }
+.row[data-boon="fullmoon"] .rwx { opacity: .35; background: radial-gradient(ellipse at center, rgba(200, 220, 255, .5), transparent 70%); }
+.cback.revealed { outline: 2px solid #f3d58a; transform: translateY(0); }
+.bigcard.beta.c-gold { border-color: #e3b84f; }
+.bigcard.beta.c-silver { border-color: #c9d0d6; }
+.bigcard.beta.c-bronze { border-color: #a86d3c; }
+.bigcard.beta.c-leader { border-color: #f0cf7a; }
+.bigcard .bside { position: absolute; top: 3cqw; right: 3cqw; padding: .5cqw 3cqw; border-radius: 3cqw; font-size: 6cqw; font-weight: 700; background: rgba(0, 0, 0, .7); color: #f3d58a; }
+.bigcard .bside.op { color: #ff9b85; }
+body[data-edition="beta"] .weather-zone { visibility: hidden; }

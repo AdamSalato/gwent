@@ -14,7 +14,10 @@
 		["special", "Spezial & Wetter"], ["close", "Nahkampf"], ["agile", "Beweglich"], ["ranged", "Fernkampf"], ["siege", "Belagerung"]
 	];
 
+	const BETA_TYPE_FILTERS = [["all", "Alle"], ["gold", "Gold"], ["silver", "Silber"], ["bronze", "Bronze"], ["bunit", "Einheiten"], ["special", "Spezial"], ["spy", "Spionage"]];
+	const BETA_GROUPS = [["gold", "Gold"], ["silver", "Silber"], ["bronze", "Bronze"]];
 	function groupOf(d) {
+		if (d.beta) return d.color;
 		if (d.type !== "unit") return "special";
 		return d.agile ? "agile" : d.row;
 	}
@@ -95,6 +98,21 @@
 			if (this.builtFor === ed) return;
 			this.builtFor = ed;
 			const abSel = this.$(".db-ability");
+			this.$(".db-types").innerHTML = (ed === "beta" ? BETA_TYPE_FILTERS : TYPE_FILTERS).map(([k, n]) => `<button type="button" data-t="${k}" class="${k === "all" ? "on" : ""}">${n}</button>`).join("");
+			this.filter.type = "all";
+			if (ed === "beta") {
+				const K = root.BETA_KEYWORDS || {}, kw = new Map(), cats = new Map();
+				for (const d of Object.values(E.DEFS)) if (d.count > 0) {
+					const en = (d.textEn || "").toLowerCase();
+					for (const k of Object.keys(K)) if (!["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable"].includes(k) && new RegExp("\\b" + k.replace(/_/g, " ") + "\\b").test(en)) { const t = (K[k][0] || K[k][1] || k).split(":")[0]; kw.set("kw:" + k, t); }
+					d.cats.forEach((c, i) => cats.set("cat:" + c, (d.catsDe || [])[i] || c));
+				}
+				const so = m => [...m.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+				abSel.innerHTML = '<option value="">Alle Fähigkeiten</option><optgroup label="Schlüsselwörter">' + so(kw).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("") + '</optgroup><optgroup label="Kategorien">' + so(cats).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("") + "</optgroup>";
+				this.$(".db-factions").innerHTML = E.EDITIONS[ed].factions.map(f =>
+					`<button type="button" data-f="${f}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
+				return;
+			}
 			const used = new Set();
 			for (const d of Object.values(E.DEFS)) if (E.inEdition(d, ed) && d.count > 0) for (const a of d.abilities) used.add(a);
 			const opts = [...used].filter(a => root.ABILITIES[a] && !root.ABILITIES[a].leader && !["frost", "fog", "rain", "clear"].includes(a))
@@ -218,7 +236,7 @@
 			this.render();
 		}
 		// Der Deckbuilder arbeitet immer im aktuell gewählten Modus (nach einem Moduswechsel darf kein altes Deck den Modus bestimmen)
-		leaders(f) { const ed = root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed)); }
+		leaders(f) { const ed = root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed) && (!d.beta || d.collectible)); }
 		toPlain() {
 			const d = this.deck;
 			return { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
@@ -260,6 +278,10 @@
 			this.renderAfterChange(key);
 		}
 		stats() {
+			if (this.deck.edition === "beta") {
+				const v = E.validateDeck({ faction: this.deck.faction, leader: this.deck.leader, cards: [...this.deck.cards.entries()] }, "beta");
+				return v.stats;
+			}
 			let units = 0, specials = 0, strength = 0, heroes = 0, total = 0;
 			for (const [k, n] of this.deck.cards) {
 				const d = E.DEFS[k];
@@ -305,12 +327,21 @@
 					<div class="ltag">Anführer</div>
 					<div class="lname">${esc(d.name)}</div>
 					<div class="ldesc">${meta.passive ? "<i>Passiv:</i> " : ""}${esc((meta.desc || "").replace(/^Passiv: /, ""))}</div>
-					<div class="lfac"><img src="${icon("deck_shield_" + this.deck.faction)}" alt=""><span><b>${esc(f.name)}:</b> ${esc(f.passive)}</span></div>
+					${this.deck.edition === "beta" ? "" : `<div class="lfac"><img src="${icon("deck_shield_" + this.deck.faction)}" alt=""><span><b>${esc(f.name)}:</b> ${esc(f.passive)}</span></div>`}
 					<button type="button" class="btn small">Anführer wechseln (${this.leaders(this.deck.faction).length})</button>
 				</div>`;
 		}
 		renderStats() {
 			const s = this.stats();
+			if (this.deck.edition === "beta") {
+				this.$(".db-stats").innerHTML = `
+				<div class="st ${s.total >= 25 && s.total <= 40 ? "ok" : "bad"}"><b>${s.total}<small>/25–40</small></b><span>Karten</span></div>
+				<div class="st ${s.gold <= 4 ? "" : "bad"}"><b>${s.gold}<small>/4</small></b><span>Gold</span></div>
+				<div class="st ${s.silver <= 6 ? "" : "bad"}"><b>${s.silver}<small>/6</small></b><span>Silber</span></div>
+				<div class="st"><b>${s.bronze}</b><span>Bronze</span></div>
+				<div class="st"><b>${s.strength}</b><span>Stärke</span></div>`;
+				return;
+			}
 			const okU = s.units >= 22, okS = s.specials <= 10;
 			const R = E.EDITIONS[this.deck.edition] || {};
 			const okT = !R.maxCards || s.total <= R.maxCards, okH = !R.maxHeroes || s.heroes <= R.maxHeroes;
@@ -327,6 +358,19 @@
 			if (f.origin === "neutral" && !d.neutral) return false;
 			if (f.origin === "faction" && d.neutral) return false;
 			if (f.avail && (this.deck.cards.get(d.key) || 0) >= d.count) return false;
+			if (d.beta) {
+				if (["gold", "silver", "bronze"].includes(f.type) && d.color !== f.type) return false;
+				if (f.type === "bunit" && d.type === "special") return false;
+				if (f.type === "special" && d.type !== "special") return false;
+				if (f.type === "spy" && !d.spy) return false;
+				if (f.ability) {
+					const [kind, v] = f.ability.split(":");
+					if (kind === "kw" && !new RegExp("\\b" + v.replace(/_/g, " ") + "\\b").test((d.textEn || "").toLowerCase())) return false;
+					if (kind === "cat" && !d.cats.includes(v)) return false;
+				}
+				if (f.q) { const hay = (d.name + " " + d.nameEn + " " + d.text + " " + d.textEn + " " + d.cats.join(" ") + " " + (d.catsDe || []).join(" ") + " " + d.color).toLowerCase(); if (!f.q.split(/\s+/).every(w => hay.includes(w))) return false; }
+				return true;
+			}
 			switch (f.type) {
 				case "close": case "ranged": case "siege": if (d.type !== "unit" || d.row !== f.type) return false; break;
 				case "agile": if (d.type !== "unit" || !d.agile) return false; break;
@@ -379,7 +423,7 @@
 				return;
 			}
 			let html = "";
-			for (const [g, label] of GROUPS) {
+			for (const [g, label] of (this.deck.edition === "beta" ? BETA_GROUPS : GROUPS)) {
 				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
 				if (!items.length) continue;
 				const cnt = items.reduce((a, [, n]) => a + n, 0);

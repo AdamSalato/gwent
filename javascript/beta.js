@@ -1,0 +1,808 @@
+"use strict";
+/*
+ * Gwent Beta (v0.9.24) – eigener Regelsatz
+ * -----------------------------------------
+ * Eigene Spielklasse auf Basis der Engine (gleiche Controller-, KI- und Online-Schnittstelle).
+ * Regeln: 3 frei wählbare Reihen mit Positionen (max. 9 Einheiten), Hazards/Boons pro Reihe,
+ * Rüstung, Sperre, Spionage, Resilienz, Zugbeginn/-ende, Timer, Anführer als einmal spielbare Einheit,
+ * Ziehen 10/2/1, Mulligan 3/1/1, Gleichstand = beide gewinnen die Runde.
+ * Kartendaten: cards_beta.js (BETA_CARDS), Karteneffekte: beta_fx.js (BETA_FX).
+ */
+(function (root) {
+	const E = root.GwentEngine || (typeof require !== "undefined" ? require("./gwent.js") : null);
+	const LIMIT = 9;
+	let LANG = "de";
+	const T = (de, en) => (LANG === "en" ? en : de);
+	const ROWN = () => [T("Nahkampf", "Melee"), T("Fernkampf", "Ranged"), T("Belagerung", "Siege")];
+
+	// ---------------------------------------------------------------- Reiheneffekte (Client-Werte)
+	const ROWFX = {
+		frost: { id: "113302", hazard: true, dmg: 2, icon: "frost" },
+		fog: { id: "113305", hazard: true, dmg: 2, icon: "fog" },
+		rain: { id: "113312", hazard: true, dmg: 1, icon: "rain" },
+		storm: { id: "113203", hazard: true, dmg: 2, icon: "storm" },
+		heatwave: { id: "200018", hazard: true, dmg: 2, icon: "frost" },
+		ragh: { id: "113101", hazard: true, dmg: 2, icon: "fog" },
+		dream: { id: "201637", hazard: true, dmg: 4, icon: "storm" },
+		pit: { id: "200228", hazard: true, dmg: 3, icon: "rain" },
+		bloodmoon: { id: "201747", hazard: true, dmg: 2, icon: "frost" },
+		froth: { id: "201749", boon: true, n: 1, icon: "clear" },
+		fullmoon: { id: "201746", boon: true, n: 2, icon: "clear" }
+	};
+
+	// ---------------------------------------------------------------- Kartendefinitionen
+	function buildDefs(lang) {
+		LANG = lang === "en" ? "en" : "de";
+		const C = root.BETA_CARDS || {}, FX = root.BETA_FX || {};
+		const li = LANG === "en" ? 1 : 0;
+		const out = {};
+		for (const id of Object.keys(C)) {
+			const c = C[id];
+			const fx = FX[id] || {};
+			const type = c.ty;
+			const en = c.t[1] || "";
+			out["b" + id] = {
+				key: "b" + id, id, beta: true,
+				name: c.n[li] || c.n[1], nameEn: c.n[1], nameDe: c.n[0],
+				text: c.t[li] || c.t[1], textEn: en,
+				quote: (c.fl && (c.fl[li] || c.fl[1])) || "",
+				type, color: c.c, faction: c.f,
+				factions: type === "special" && c.f !== "neutral" ? [c.f] : [],
+				neutral: c.f === "neutral",
+				base: c.p, armor: c.a || 0, timer: c.tm || 0,
+				cats: c.cat, catsDe: c.catDe,
+				spy: c.loy === "D" && type !== "special", loy: c.loy,
+				img: "beta/" + id, noArt: c.i === 0,
+				count: !c.col ? 0 : c.c === "bronze" ? 3 : c.c === "leader" ? 0 : 1,
+				collectible: !!c.col,
+				hero: false, abilities: [], last: "", rows: [0, 1, 2], row: "agile_crs", agile: true,
+				isUnit: type !== "special", isCombat: type !== "special",
+				tags: [], target: "", fx,
+				doomed: c.cat.includes("Doomed"),
+				crew: /(^|\s)Crew\.(\s|$)/.test(en),
+				crewed: /Crewed:/.test(en),
+				resilient: /^Resilience\./.test(en),
+				immune: /^Immune\./.test(en),
+				rel: c.rel || [],
+				px: null, uses: 0
+			};
+		}
+		return out;
+	}
+
+	// ---------------------------------------------------------------- Deckbau
+	function validateBeta(deck) {
+		const errors = [];
+		const D = E.defsOf("beta");
+		const ld = D[deck.leader];
+		if (!ld || ld.type !== "leader") errors.push(T("Ungültiger Anführer", "Invalid leader"));
+		else if (ld.faction !== deck.faction) errors.push(T("Anführer passt nicht zur Fraktion", "Leader does not match the faction"));
+		let total = 0, gold = 0, silver = 0, bronze = 0, units = 0, specials = 0, strength = 0;
+		for (const [key, n] of E.canonicalCards(deck.cards)) {
+			const d = D[key];
+			if (!d || !d.collectible || d.type === "leader") { errors.push(T("Unbekannte Karte: ", "Unknown card: ") + key); continue; }
+			if (!(d.faction === deck.faction || d.faction === "neutral")) { errors.push(d.name + T(" ist in dieser Fraktion nicht erlaubt", " is not allowed in this faction")); continue; }
+			if (n > d.count) errors.push(d.name + ": max. " + d.count + "×");
+			total += n;
+			if (d.color === "gold") gold += n; else if (d.color === "silver") silver += n; else bronze += n;
+			if (d.type === "special") specials += n; else { units += n; strength += d.base * n; }
+		}
+		if (total < 25) errors.push(T("Mindestens 25 Karten nötig (", "At least 25 cards needed (") + total + ")");
+		if (total > 40) errors.push(T("Höchstens 40 Karten erlaubt (", "At most 40 cards allowed (") + total + ")");
+		if (gold > 4) errors.push(T("Höchstens 4 Gold-Karten (", "At most 4 Gold cards (") + gold + ")");
+		if (silver > 6) errors.push(T("Höchstens 6 Silber-Karten (", "At most 6 Silver cards (") + silver + ")");
+		return { ok: errors.length === 0, errors, stats: { total, gold, silver, bronze, units, specials, strength, heroes: 0 } };
+	}
+
+	// ---------------------------------------------------------------- Spiel
+	class BetaGame extends E.Game {
+		get bt() { return true; }
+		get nt() { return false; }
+		get px() { return false; }
+		get ext() { return false; }
+		static actionKey(a) { return E.Game.actionKey(a) + "|" + (a && a.pos !== undefined ? a.pos : ""); }
+
+		newCard(key, holder, token = false) {
+			const d = E.def(key);
+			return { uid: ++this.s.uid, key, holder, owner: holder, locked: false, token, power: d.base, base: d.base, armor: d.armor };
+		}
+		resetCard(card) {
+			const d = this.d(card);
+			card.locked = false;
+			delete card.amb; delete card.spy; delete card.res; delete card.rev; delete card.tmr; delete card.cd; delete card.st;
+			card.power = card.base; card.armor = d.armor;
+		}
+		recalc() { }
+		total(side) { return this.units(side, true).reduce((a, c) => a + c.power, 0); }
+		rowTotal(side, r) { return this.row(side, r).cards.filter(c => !c.amb).reduce((a, c) => a + c.power, 0); }
+		weatherRows() { return [false, false, false]; }
+		weatherGrid() { return [[[], [], []], [[], [], []]]; }
+		isShielded() { return false; }
+		active() { return false; }
+		has() { return false; }
+		fxOf(c) { return this.d(c).fx || {}; }
+		L(de, en) { return T(de, en); }
+		rowName(r) { return ROWN()[r]; }
+
+		// ---------- Auswahlhilfen
+		units(side, visible) { const out = []; for (const row of this.s.rows[side]) for (const c of row.cards) if (!visible || !c.amb) out.push(c); return out; }
+		all() { return this.units(0, true).concat(this.units(1, true)); }
+		ally(p, ex) { return this.units(p, true).filter(c => c !== ex); }
+		enemy(p) { return this.units(1 - p, true); }
+		pos(c) { const l = this.locate(c.uid); return l && l.zone === "row" ? l : null; }
+		onBoard(c) { return !!this.pos(c); }
+		cats(c) { return this.d(c).cats; }
+		is(c, cat) { return this.d(c).cats.includes(cat); }
+		color(c) { return this.d(c).color; }
+		bs(c) { const k = this.d(c).color; return k === "bronze" || k === "silver"; }
+		highest(pool) { pool = pool.filter(Boolean); if (!pool.length) return []; const m = Math.max(...pool.map(c => c.power)); return pool.filter(c => c.power === m); }
+		lowest(pool) { pool = pool.filter(Boolean); if (!pool.length) return []; const m = Math.min(...pool.map(c => c.power)); return pool.filter(c => c.power === m); }
+		randOf(pool, n = 1) { pool = pool.slice(); const out = []; while (pool.length && out.length < n) out.push(pool.splice(this.rand(0, pool.length), 1)[0]); return out; }
+		rowCards(side, r) { return this.row(side, r).cards.filter(c => !c.amb); }
+		neighbors(c, k = 1) {
+			const l = this.pos(c); if (!l) return [];
+			const cards = this.row(l.side, l.r).cards;
+			const out = [];
+			for (let d = 1; d <= k; d++) { if (cards[l.i - d] && !cards[l.i - d].amb) out.push(cards[l.i - d]); if (cards[l.i + d] && !cards[l.i + d].amb) out.push(cards[l.i + d]); }
+			return out;
+		}
+		leftOf(c) { const l = this.pos(c); return l ? this.row(l.side, l.r).cards[l.i - 1] || null : null; }
+		rightOf(c) { const l = this.pos(c); return l ? this.row(l.side, l.r).cards[l.i + 1] || null : null; }
+		full(side, r) { return this.row(side, r).cards.length >= LIMIT; }
+		hazard(side, r) { const sp = this.row(side, r).special[0]; return sp && ROWFX[sp.rfx] && ROWFX[sp.rfx].hazard ? sp : null; }
+		rowFx(side, r) { const sp = this.row(side, r).special[0]; return sp ? sp.rfx : null; }
+		underHazard(c, kind) { const l = this.pos(c); if (!l) return false; const h = this.hazard(l.side, l.r); return !!h && (!kind || h.rfx === kind); }
+		targetable(pool) { return pool.filter(c => !this.d(c).immune || c.locked); }
+		truce() { return !this.s.players[0].passed && !this.s.players[1].passed; }
+		crewed(c) { return this.neighbors(c, 1).some(x => this.d(x).crew && !x.locked); }
+		startingDeck(p) { return this.s.players[p].start || []; }
+		ownerOf(c) { return c.owner !== undefined ? c.owner : c.holder; }
+
+		// Spieler wählt Einheiten; score(c) bewertet für die KI (höher = besser)
+		async target(p, pool, o = {}) {
+			pool = (o.any ? pool : this.targetable(pool)).filter(Boolean);
+			if (!pool.length) return [];
+			const n = o.n || 1;
+			const sc = o.score || (() => 0);
+			const ranked = pool.map(c => ({ c, v: sc(c) })).sort((a, b) => b.v - a.v);
+			const suggest = ranked.filter(x => x.v > -1e8).slice(0, n).map(x => x.c.uid);
+			return this.pick(p, pool, { min: o.min !== undefined ? o.min : Math.min(n, pool.length), max: n, source: o.source || "board", purpose: o.purpose || "pick", title: o.title || T("Ziel wählen", "Choose a target"), extra: { suggest } });
+		}
+		async target1(p, pool, o = {}) { return (await this.target(p, pool, o))[0] || null; }
+		dmgScore(n, p) { return c => { const eff = Math.min(c.power + c.armor, n); const kill = c.power + c.armor <= n; return (c.holder === p ? -1 : 1) * (eff + (kill ? 3 + c.power * 0.2 : 0)); }; }
+		boostScore(p) { return c => (c.holder === p ? 10 - (c.amb ? 5 : 0) + (this.d(c).fx.thrive ? 1 : 0) : -10); }
+		// Reihe wählen (für Einheiten aus Deck/Friedhof/erzeugt)
+		async chooseRow(p, side, title, card) {
+			const rows = [0, 1, 2].filter(r => !this.full(side, r));
+			if (!rows.length) return -1;
+			if (rows.length === 1) return rows[0];
+			const best = rows.slice().sort((a, b) => ((this.hazard(side, a) ? 1 : 0) - (this.hazard(side, b) ? 1 : 0)) || (this.row(side, a).cards.length - this.row(side, b).cards.length))[0];
+			const id = await this.option(p, (card ? this.d(card).name + ": " : "") + (title || T("In welche Reihe?", "Which row?")), rows.map(r => ({ id: "r" + r, label: this.rowName(r) })), "r" + best, card ? { show: [card.uid] } : undefined);
+			const r = Number(String(id).slice(1));
+			return rows.includes(r) ? r : best;
+		}
+		randomRow(side) { const rows = [0, 1, 2].filter(r => !this.full(side, r)); return rows.length ? rows[this.rand(0, rows.length)] : -1; }
+
+		// ---------- Ereignisse
+		async emit(ev, data = {}) {
+			if (this.s.over) return;
+			const order = this.s.cur !== null && this.s.cur !== undefined ? [this.s.cur, 1 - this.s.cur] : [0, 1];
+			const list = [];
+			for (const side of order) {
+				for (const c of this.units(side)) { const f = this.fxOf(c); if (f.on && f.on[ev] && !c.locked && (!c.amb || (f.amb && f.amb === ev))) list.push(c); }
+			}
+			for (const side of order) {
+				const pl = this.s.players[side];
+				for (const z of ["hand", "deck"]) for (const c of pl[z]) { const f = this.fxOf(c); if (f.anywhere && f.on && f.on[ev]) list.push(c); }
+				for (const c of pl.grave) { const f = this.fxOf(c); if (f.grave && f.on && f.on[ev]) list.push(c); }
+			}
+			for (const c of list) {
+				if (this.s.over) return;
+				const f = this.fxOf(c);
+				const l = this.locate(c.uid);
+				if (!l) continue;
+				if (l.zone === "row" && c.locked) continue;
+				if (l.zone === "row" && c.amb && f.amb !== ev) continue;
+				await f.on[ev](this, c, data);
+			}
+		}
+
+		// ---------- Stärke
+		async damage(t, n, src, o = {}) {
+			if (!t || n <= 0 || !this.onBoard(t) || t.amb) return 0;
+			let rest = n;
+			if (t.armor > 0 && !o.pierce) {
+				const a = Math.min(t.armor, rest);
+				t.armor -= a; rest -= a;
+				if (t.armor === 0) await this.emit("armorBroken", { card: t });
+			}
+			const before = t.power;
+			t.power -= rest;
+			if (rest > 0) t.hurt = true;
+			await this.fx("anims", { uids: [t.uid], name: "seize" });
+			if (rest > 0 || n > 0) await this.emit("damaged", { card: t, n: rest, raw: n, src, before });
+			if (t.power !== before) await this.emit("powerChanged", { card: t, delta: t.power - before });
+			if (t.power <= 0 && this.onBoard(t)) await this.destroy(t, { src });
+			return Math.min(rest, before);
+		}
+		async boost(t, n, src) {
+			if (!t || n <= 0) return;
+			if (this.onBoard(t)) { const b = t.power; t.power += n; await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
+			else t.power += n;
+		}
+		async strengthen(t, n) {
+			if (!t || n <= 0) return;
+			t.base += n; t.power += n;
+			if (this.onBoard(t)) { await this.fx("anims", { uids: [t.uid], name: "horn" }); await this.emit("powerChanged", { card: t, delta: n }); }
+		}
+		async weaken(t, n) {
+			if (!t || n <= 0) return;
+			t.base -= n; t.power -= n;
+			if (this.onBoard(t)) {
+				await this.emit("weakened", { card: t, n });
+				if (t.base <= 0) return this.banish(t);
+				if (t.power <= 0) return this.destroy(t);
+				await this.emit("powerChanged", { card: t, delta: -n });
+			} else if (t.base <= 0) this.banish(t);
+		}
+		async heal(t) { if (!t || t.power >= t.base) { if (t) delete t.hurt; return 0; } const a = t.base - t.power; t.power = t.base; delete t.hurt; await this.fx("anims", { uids: [t.uid], name: "medic" }); await this.emit("powerChanged", { card: t, delta: a, heal: true }); return a; }
+		async reset(t) { if (!t) return; t.power = t.base; delete t.hurt; await this.fx("update"); }
+		async setPower(t, v) { if (!t) return; const b = t.power; t.power = Math.max(0, v); if (t.power <= 0) return this.destroy(t); if (b !== t.power) await this.emit("powerChanged", { card: t, delta: t.power - b }); }
+		async setBase(t, v) { if (!t) return; t.base = v; t.power = v; await this.fx("update"); }
+		async armor(t, n) { if (!t || n <= 0) return; t.armor = (t.armor || 0) + n; await this.fx("anims", { uids: [t.uid], name: "shield" }); }
+		async lock(t, on) { if (!t) return; t.locked = on === undefined ? !t.locked : on; await this.fx("anims", { uids: [t.uid], name: "lock" }); }
+		async drain(src, t, n) { if (!t) return 0; const before = t.power; const amt = Math.min(n, before); await this.damage(t, amt, src, { pierce: true }); if (src && this.onBoard(src)) await this.boost(src, amt, src); return amt; }
+		async duel(a, b) {
+			let guard = 0;
+			while (this.onBoard(a) && this.onBoard(b) && guard++ < 40) {
+				await this.damage(b, a.power, a);
+				if (!this.onBoard(b) || !this.onBoard(a)) break;
+				await this.damage(a, b.power, b);
+			}
+		}
+
+		// ---------- Bewegung
+		async place(card, side, r, pos, o = {}) {
+			if (r < 0 || this.full(side, r)) { if (o.from === "spawn" || card.token) this.banish(card); else if (!this.locate(card.uid)) this.s.players[this.ownerOf(card)].grave.push(card); return false; }
+			if (this.locate(card.uid)) this.detach(card);
+			const row = this.row(side, r);
+			const i = pos === undefined || pos === null || pos > row.cards.length ? row.cards.length : Math.max(0, pos);
+			row.cards.splice(i, 0, card);
+			card.holder = side;
+			if (card.owner === undefined) card.owner = side;
+			if (o.spy) card.spy = true;
+			await this.fx("update");
+			await this.contact(card, side, r);
+			return true;
+		}
+		async contact(card, side, r) {
+			const sp = this.row(side, r).special[0];
+			if (!sp) return;
+			if (sp.rfx === "pit" || sp.rfx === "bloodmoon") await this.damage(card, ROWFX[sp.rfx].dmg, null);
+			if (sp.rfx === "fullmoon" && this.onBoard(card)) await this.emit("fullmoon", { card });
+		}
+		async move(c, side, r, pos) {
+			const l = this.pos(c);
+			if (!l || r < 0) return false;
+			if (l.side === side && l.r === r) return false;
+			if (this.full(side, r)) return false;
+			this.row(l.side, l.r).cards.splice(l.i, 1);
+			const row = this.row(side, r);
+			row.cards.splice(pos === undefined ? row.cards.length : Math.min(pos, row.cards.length), 0, c);
+			c.holder = side;
+			await this.fx("anims", { uids: [c.uid], name: "knockback" });
+			await this.contact(c, side, r);
+			if (this.onBoard(c)) await this.emit("moved", { card: c, from: l });
+			return true;
+		}
+		async charm(c) { const l = this.pos(c); if (!l) return false; const ok = await this.move(c, 1 - l.side, l.r); if (ok) await this.fx("anims", { uids: [c.uid], name: "seize" }); return ok; }
+		async toggleSpy(c) { const l = this.pos(c); if (!l) return; c.spy = !c.spy; await this.move(c, 1 - l.side, l.r); await this.fx("anims", { uids: [c.uid], name: "spy" }); }
+
+		// ---------- Zerstören / Verbannen
+		async destroy(c, o = {}) {
+			const l = this.pos(c);
+			if (!l) return;
+			const d = this.d(c);
+			this.row(l.side, l.r).cards.splice(l.i, 1);
+			await this.fx("scorch", { uids: [c.uid] });
+			const locked = c.locked;
+			const owner = this.ownerOf(c);
+			if (d.doomed || c.token || c.doom) this.toBanish(c);
+			else { this.resetCard(c); c.power = c.base; this.s.players[owner].grave.push(c); c.holder = owner; }
+			await this.fx("update");
+			const f = d.fx;
+			if (f.deathwish && !locked && !o.noDw) await f.deathwish(this, c, { side: l.side, r: l.r, i: l.i, p: l.side });
+			await this.emit("destroyed", { card: c, side: l.side, r: l.r, i: l.i, src: o.src });
+		}
+		toBanish(c) { if (this.locate(c.uid)) this.detach(c); (this.s.banished = this.s.banished || []).push({ uid: c.uid, key: c.key }); }
+		banish(c) { const l = this.locate(c.uid); this.toBanish(c); return this.fx("update").then(() => l); }
+
+		// ---------- Karten erzeugen / spielen
+		async spawn(key, side, r, pos, p, o = {}) {
+			if (r === undefined || r === null) r = await this.chooseRow(p === undefined ? side : p, side, T("Generieren: Reihe", "Spawn: row"), null);
+			if (r < 0 || this.full(side, r)) return null;
+			const c = this.newCard(key, side, true);
+			c.owner = side;
+			if (o.doomed) c.doom = true;
+			const d = this.d(c);
+			if (d.type === "special") { await this.playSpecial(p === undefined ? side : p, c, { from: "spawn" }); return c; }
+			if (!(await this.place(c, side, r, pos, { from: "spawn" }))) return null;
+			await this.fx("anims", { uids: [c.uid], name: "muster" });
+			await this.afterPlace(p === undefined ? side : p, c, { from: "spawn", deploy: o.deploy !== false });
+			return c;
+		}
+		async spawnSpecialOrUnit(p, key) {
+			const d = E.def(key);
+			if (d.type === "special") { const c = this.newCard(key, p, true); await this.playSpecial(p, c, { from: "spawn" }); return c; }
+			return this.spawn(key, d.spy ? 1 - p : p, null, null, p);
+		}
+		// Karte (aus Deck, Friedhof, erschaffen …) ausspielen – mit Einsatz
+		async playCard(p, card, o = {}) {
+			const d = this.d(card);
+			if (d.type === "special") return this.playSpecial(p, card, o);
+			const side = d.spy && !o.ownSide ? 1 - p : p;
+			const r = o.r !== undefined ? o.r : o.random ? this.randomRow(side) : await this.chooseRow(p, side, null, card);
+			if (r < 0) return false;
+			if (this.locate(card.uid)) this.detach(card);
+			card.holder = side;
+			if (!(await this.place(card, side, r, o.pos, { from: o.from, spy: d.spy && side !== p }))) return false;
+			if (o.boost) card.power += o.boost;
+			await this.afterPlace(p, card, Object.assign({ deploy: true }, o));
+			return true;
+		}
+		async afterPlace(p, card, o = {}) {
+			const d = this.d(card);
+			const side = card.holder;
+			if (d.resilient) card.res = true;
+			await this.emit("appear", { card, side, p, from: o.from });
+			if (!this.onBoard(card)) return;
+			if (o.deploy !== false && d.fx.deploy && !card.locked) {
+				if (d.fx.single && card.used) { /* Single-Use bereits verbraucht */ }
+				else { if (d.fx.single) card.used = true; await d.fx.deploy(this, card, { p, side, from: o.from || "hand", crewed: d.crewed && this.crewed(card), o }); }
+			}
+			// Merker für spätere Effekte (Beschwörungskreis, Xavier Moran, Olaf)
+			if (this.bs(card) && !d.spy) this.s.lastUnit = card.key;
+			if (d.cats.includes("Dwarf")) { this.s.lastDwarf = this.s.lastDwarf || [0, 0]; this.s.lastDwarf[p] = d.base; }
+			if (d.cats.includes("Beast") && o.from !== "spawn") this.s.players[p].beasts = (this.s.players[p].beasts || 0) + 1;
+			if (o.from === "hand" || o.from === "deck" || o.from === "leader") await this.emit("played", { card, p, side, from: o.from });
+		}
+		async playSpecial(p, card, o = {}) {
+			const d = this.d(card);
+			if (this.locate(card.uid)) this.detach(card);
+			card.holder = p;
+			const cancel = { on: false };
+			if (this.bs(card) && o.from !== "spawn") await this.emit("specialPre", { card, p, cancel });
+			if (!cancel.on && d.fx.play) await d.fx.play(this, card, { p, from: o.from || "hand", o });
+			else if (!cancel.on && d.fx.deploy) await d.fx.deploy(this, card, { p, from: o.from || "hand", o });
+			if (!this.locate(card.uid)) {
+				if (card.token || d.doomed || o.from === "spawn" || o.banish) this.toBanish(card);
+				else { this.resetCard(card); this.s.players[this.ownerOf(card)].grave.push(card); }
+			}
+			this.s.lastSpecial = this.s.lastSpecial || [null, null];
+			if (this.bs(card)) this.s.lastSpecial[p] = card.key;
+			if (this.bs(card) && d.cats.includes("Spell")) { this.s.lastSpell = this.s.lastSpell || [null, null]; this.s.lastSpell[p] = card.key; }
+			await this.fx("update");
+			await this.emit("special", { card, p });
+		}
+		// Einheit aus dem Deck rufen (ohne Einsatz)
+		async summon(card, side, r, pos) {
+			if (r === undefined || r === null) r = this.randomRow(side);
+			if (r < 0 || this.full(side, r)) return false;
+			if (this.locate(card.uid)) this.detach(card);
+			if (!(await this.place(card, side, r, pos, { from: "summon" }))) return false;
+			await this.fx("anims", { uids: [card.uid], name: "muster" });
+			await this.afterPlace(side, card, { from: "summon", deploy: false });
+			return true;
+		}
+		async resurrect(p, card, o = {}) {
+			if (!card) return false;
+			const d = this.d(card);
+			if (d.type === "special") { await this.playSpecial(p, card, { from: "grave", banish: o.banish }); return true; }
+			const side = d.spy ? 1 - p : p;
+			const r = o.r !== undefined ? o.r : o.random ? this.randomRow(side) : await this.chooseRow(p, side, T("Wiederbeleben: Reihe", "Resurrect: row"), card);
+			if (r < 0) return false;
+			this.detach(card);
+			card.holder = side;
+			this.resetCard(card);
+			if (o.power !== undefined) card.power = o.power;
+			if (!(await this.place(card, side, r, o.pos, { from: "grave", spy: d.spy && side !== p }))) return false;
+			await this.fx("anims", { uids: [card.uid], name: "medic" });
+			await this.emit("resurrected", { card, p });
+			await this.afterPlace(p, card, { from: "grave", deploy: o.deploy !== false, resurrected: true });
+			return true;
+		}
+		async consume(src, t) {
+			if (!t) return 0;
+			const l = this.locate(t.uid);
+			if (!l) return 0;
+			const f = this.fxOf(t);
+			let v;
+			if (l.zone === "row") { v = t.power; await this.destroy(t); }
+			else { v = l.zone === "grave" ? t.base : t.power; this.toBanish(t); await this.fx("update"); }
+			if (f.consumed) v += f.consumed;
+			if (src && this.onBoard(src)) await this.boost(src, v, src);
+			await this.fx("anims", { uids: src ? [src.uid] : [], name: "bond" });
+			await this.emit("consumed", { card: t, by: src, p: src ? src.holder : null });
+			return v;
+		}
+		// Erschaffen: 3 zufällige Karten aus dem Pool zeigen, eine wählen und ausspielen
+		async create(p, keys, o = {}) {
+			keys = [...new Set(keys)].filter(k => E.DEFS[k]);
+			if (!keys.length) return null;
+			const opts = this.randOf(keys, o.n || 3).map(k => { const c = this.newCard(k, p, true); this.s.limbo.push(c); return c; });
+			const pick = (await this.target(p, opts, { any: true, source: "create", purpose: "create", title: o.title || T("Erschaffen: Karte wählen", "Create: choose a card"), score: c => this.cardValue(this.d(c)) }))[0] || opts[0];
+			for (const c of opts) { const i = this.s.limbo.indexOf(c); if (i >= 0) this.s.limbo.splice(i, 1); }
+			pick.token = true;
+			if (o.boost) pick.power += o.boost;
+			if (o.strengthen) { pick.base += o.strengthen; pick.power += o.strengthen; }
+			if (o.toHand) { this.s.players[p].hand.push(pick); pick.holder = p; await this.fx("update"); return pick; }
+			await this.playCard(p, pick, { from: "create" });
+			return pick;
+		}
+		pool(f) { return Object.values(E.DEFS).filter(d => d.collectible && d.type !== "leader" && f(d)).map(d => d.key); }
+
+		// ---------- Hand / Deck
+		async draw(p, n = 1, o = {}) {
+			const pl = this.s.players[p];
+			let k = 0;
+			for (let i = 0; i < n; i++) {
+				if (!pl.deck.length) break;
+				const c = pl.deck.pop();
+				c.holder = p;
+				pl.hand.push(c);
+				k++;
+				if (this.s.phase === "play") await this.emit("drawn", { card: c, p });
+			}
+			if (k) await this.fx("draw", { p, n: k });
+			return k;
+		}
+		async discard(p, card) {
+			if (!card) return;
+			const l = this.locate(card.uid);
+			if (!l || l.zone === "row") return;
+			this.detach(card);
+			this.resetCard(card);
+			card.holder = p;
+			this.s.players[p].grave.push(card);
+			await this.fx("update");
+			await this.log(this.name(p) + T(" wirft ab: ", " discards: ") + this.d(card).name + ".");
+			const f = this.fxOf(card);
+			if (f.discarded) await f.discarded(this, card, { p });
+			await this.emit("discarded", { card, p });
+		}
+		async swap(p, card) {
+			const pl = this.s.players[p];
+			if (!card || !pl.deck.length) return null;
+			this.detach(card);
+			this.insertRandom(p, card);
+			let i = pl.deck.length - 1;
+			while (i > 0 && pl.deck[i] === card) i--;
+			const nc = pl.deck.splice(i, 1)[0];
+			nc.holder = p;
+			pl.hand.push(nc);
+			await this.fx("update");
+			const f = this.fxOf(card);
+			if (f.swapped) await f.swapped(this, card, { p });
+			await this.emit("returned", { card, p });
+			return nc;
+		}
+		async toDeck(p, card, where = "random") {
+			if (this.locate(card.uid)) this.detach(card);
+			this.resetCard(card);
+			card.holder = p;
+			const deck = this.s.players[p].deck;
+			if (where === "top") deck.push(card); else if (where === "bottom") deck.unshift(card); else this.insertRandom(p, card);
+			await this.fx("update");
+			await this.emit("returned", { card, p });
+		}
+		async returnToHand(p, card) { if (this.locate(card.uid)) this.detach(card); this.resetCard(card); card.holder = p; this.s.players[p].hand.push(card); await this.fx("update"); }
+		async reveal(p, card) { if (!card || card.rev) return; card.rev = true; await this.fx("update"); await this.emit("revealed", { card, p, owner: card.holder }); }
+		deckCards(p, f) { return this.s.players[p].deck.filter(c => !f || f(this.d(c), c)); }
+		topCard(p, f) { const d = this.s.players[p].deck; for (let i = d.length - 1; i >= 0; i--) if (!f || f(this.d(d[i]), d[i])) return d[i]; return null; }
+		async transform(c, key) {
+			const l = this.locate(c.uid);
+			if (!l) return;
+			const d = E.def(key);
+			c.key = key; c.base = d.base; c.power = d.base; c.armor = d.armor; c.locked = false;
+			await this.fx("update");
+		}
+
+		// ---------- Reiheneffekte
+		async applyRow(side, r, kind, p) {
+			const row = this.row(side, r);
+			for (const o of row.special.splice(0)) this.toBanish(o);
+			const fx = ROWFX[kind];
+			const c = this.newCard("b" + fx.id, p === undefined ? 1 - side : p, true);
+			c.rfx = kind;
+			row.special.push(c);
+			await this.fx("weather", { name: fx.icon });
+			await this.log(T("Reiheneffekt ", "Row effect ") + this.d(c).name + " → " + this.name(side) + " (" + this.rowName(r) + ")");
+			if (kind === "pit" || kind === "bloodmoon") for (const u of this.rowCards(side, r)) await this.damage(u, fx.dmg, null);
+			if (kind === "fullmoon") for (const u of this.rowCards(side, r)) await this.emit("fullmoon", { card: u });
+			await this.emit("rowApplied", { side, r, kind });
+		}
+		async clearRow(side, r, what = "hazard") {
+			const row = this.row(side, r);
+			for (const o of row.special.slice()) if (what === "all" || (what === "hazard" ? ROWFX[o.rfx].hazard : ROWFX[o.rfx].boon)) { row.special.splice(row.special.indexOf(o), 1); this.toBanish(o); }
+			await this.fx("weather", { name: "clear" });
+		}
+		async hazardTick(side) {
+			for (let r = 0; r < 3; r++) {
+				const sp = this.row(side, r).special[0];
+				if (!sp) continue;
+				const k = sp.rfx, fx = ROWFX[k];
+				const units = this.rowCards(side, r);
+				if (!units.length) continue;
+				const extra = k === "frost" ? this.rowCards(1 - side, r).filter(c => this.fxOf(c).riderFrost && !c.locked).length : 0;
+				if (k === "frost" || k === "heatwave") await this.damage(this.randOf(this.lowest(units))[0], fx.dmg + extra, null);
+				else if (k === "fog" || k === "ragh") await this.damage(this.randOf(this.highest(units))[0], fx.dmg, null);
+				else if (k === "rain") for (const u of this.randOf(units, 2)) await this.damage(u, 1, null);
+				else if (k === "storm") { const L3 = this.rowCards(side, r).slice(0, 3); const dm = [2, 1, 1]; for (let i = 0; i < L3.length; i++) await this.damage(L3[i], dm[i], null); }
+				else if (k === "froth") for (const u of this.randOf(units, 2)) await this.boost(u, 1);
+				else if (k === "fullmoon") { const bv = units.filter(c => this.is(c, "Beast") || this.is(c, "Vampire")); if (bv.length) await this.boost(this.randOf(bv)[0], 2); }
+			}
+		}
+
+		// ---------- Aktionen
+		posOptions(side, r, ai, d) {
+			const n = this.row(side, r).cards.length;
+			if (!ai) return Array.from({ length: n + 1 }, (_, i) => i);
+			return d && d.fx.pos && n > 0 ? [0, n] : [n];
+		}
+		cardActions(p, card) {
+			const d = this.d(card);
+			if (d.type === "special") return [{ type: "play", uid: card.uid }];
+			const side = d.spy ? 1 - p : p;
+			const out = [];
+			const ai = this.controllers[p] && this.controllers[p].isAI;
+			for (let r = 0; r < 3; r++) if (!this.full(side, r)) for (const pos of this.posOptions(side, r, ai, d)) out.push({ type: "play", uid: card.uid, row: { side, r }, pos });
+			return out;
+		}
+		leaderActions(p) {
+			const pl = this.s.players[p];
+			if (!pl.leaderAvailable || !pl.leader) return [];
+			const d = this.d(pl.leader);
+			const side = d.spy ? 1 - p : p;
+			const ai = this.controllers[p] && this.controllers[p].isAI;
+			const out = [];
+			for (let r = 0; r < 3; r++) if (!this.full(side, r)) for (const pos of this.posOptions(side, r, ai, d)) out.push({ type: "leader", row: { side, r }, pos });
+			return out;
+		}
+		factionActions() { return []; }
+		legalActions(p) {
+			const out = [{ type: "pass" }];
+			for (const c of this.s.players[p].hand) out.push(...this.cardActions(p, c));
+			out.push(...this.leaderActions(p));
+			return out;
+		}
+		canPlay(p) { const pl = this.s.players[p]; return pl.hand.length > 0 || pl.leaderAvailable; }
+		async execute(p, a) {
+			const pl = this.s.players[p];
+			this.s.turn++;
+			if (a.type === "pass") {
+				pl.passed = true;
+				await this.log(this.name(p) + T(" passt.", " passes."), { p, kind: "pass" });
+				await this.fx("pass", { p });
+				await this.emit("pass", { p });
+				return;
+			}
+			if (a.type === "play") {
+				const card = pl.hand.find(c => c.uid === a.uid);
+				if (!card) return;
+				pl.hand.splice(pl.hand.indexOf(card), 1);
+				card.holder = p;
+				delete card.rev;
+				const d = this.d(card);
+				await this.fx("play", { p, uid: card.uid, key: card.key });
+				await this.log(this.name(p) + T(" spielt ", " plays ") + d.name + (d.type !== "special" ? " [" + card.power + "]" + (a.row ? " (" + (a.row.side !== p ? T("gegnerische ", "enemy ") : "") + this.rowName(a.row.r) + ")" : "") : "") + ".", { p, key: card.key, kind: "play" });
+				if (d.type === "special") return this.playSpecial(p, card, { from: "hand" });
+				if (d.fx.ambush) {
+					await this.place(card, a.row.side, a.row.r, a.pos, { from: "hand" });
+					card.amb = true;
+					if (d.fx.ambushInit) await d.fx.ambushInit(this, card, { p });
+					await this.fx("update");
+					return;
+				}
+				await this.place(card, a.row.side, a.row.r, a.pos, { from: "hand", spy: d.spy });
+				await this.afterPlace(p, card, { from: "hand" });
+				return;
+			}
+			if (a.type === "leader") {
+				const card = pl.leader;
+				pl.leaderAvailable = false;
+				const d = this.d(card);
+				await this.fx("play", { p, uid: card.uid, key: card.key });
+				await this.log(this.name(p) + T(" spielt den Anführer ", " plays the leader ") + d.name + ".", { p, key: card.key, kind: "play" });
+				pl.leader = this.newCard(card.key, p, true);
+				pl.leader.shadow = true;
+				await this.place(card, a.row.side, a.row.r, a.pos, { from: "leader", spy: d.spy });
+				await this.afterPlace(p, card, { from: "leader" });
+			}
+		}
+		async flip(c) {
+			if (!c || !c.amb) return;
+			c.amb = false;
+			await this.fx("anims", { uids: [c.uid], name: "spy" });
+			await this.log(T("Überfall! ", "Ambush! ") + this.d(c).name + T(" wird aufgedeckt.", " flips over."));
+		}
+
+		// ---------- Ablauf
+		async setup() {
+			const s = this.s;
+			s.limbo = s.limbo || [];
+			s.banished = [];
+			s.lastSpecial = [null, null];
+			s.lastUnit = null;
+			for (let p = 0; p < 2; p++) {
+				const pl = s.players[p];
+				const deck = this.deckInput[p];
+				pl.leader = this.newCard(deck.leader, p);
+				pl.leaderAvailable = true;
+				pl.start = [];
+				for (const [key, n] of deck.cards) for (let i = 0; i < n; i++) { const c = this.newCard(key, p); pl.deck.push(c); pl.start.push(key); }
+				this.shuffleDeck(p);
+				pl.beasts = 0;
+			}
+			await this.fx("setup");
+			// Spieleffekte zu Spielbeginn (z. B. Vernon Roche)
+			for (let p = 0; p < 2; p++) for (const c of s.players[p].deck.slice()) { const f = this.fxOf(c); if (f.gameStart) await f.gameStart(this, c, { p }); }
+			for (let p = 0; p < 2; p++) await this.draw(p, 10);
+			s.first = this.rand(0, 2);
+			await this.fx("coin", { first: s.first });
+			await this.fx("notify", { text: this.name(s.first) + T(" beginnt (Münzwurf)", " goes first (coin toss)"), icon: "coin", first: s.first });
+			s.phase = "redraw";
+			await Promise.all([0, 1].map(p => this.mulligan(p, 3)));
+			s.phase = "play";
+		}
+		async mulligan(p, n) {
+			const pl = this.s.players[p];
+			const black = [];
+			for (let i = 0; i < n; i++) {
+				if (!pl.deck.length || !pl.hand.length) break;
+				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, title: T("Karten tauschen (", "Mulligan (") + (n - i) + T(" übrig)", " left)"), hint: T("Wähle eine Karte zum Tauschen – oder beende das Tauschen.", "Pick a card to mulligan – or finish."), options: pl.hand.map(c => c.uid), min: 0, max: 1 });
+				if (!ans.length) break;
+				const card = pl.hand.find(c => c.uid === ans[0]);
+				if (!card) break;
+				black.push(card.key);
+				pl.hand.splice(pl.hand.indexOf(card), 1);
+				this.insertRandom(p, card);
+				let j = pl.deck.length - 1;
+				while (j > 0 && black.includes(pl.deck[j].key)) j--;
+				const drawn = pl.deck.splice(j, 1)[0];
+				pl.hand.push(drawn);
+				await this.fx("redrawn", { p, out: card.uid, in: drawn.uid });
+			}
+			await this.fx("redrawDone", { p });
+		}
+		async playRound() {
+			const s = this.s;
+			s.round++;
+			for (const pl of s.players) pl.passed = false;
+			await this.fx("roundStart", { round: s.round });
+			if (s.round > 1) {
+				for (let p = 0; p < 2; p++) await this.draw(p, s.round === 2 ? 2 : 1);
+				s.phase = "redraw";
+				await Promise.all([0, 1].map(p => this.mulligan(p, 1)));
+				s.phase = "play";
+			}
+			const prev = s.history[s.round - 2];
+			let cur = s.round === 1 ? s.first : prev && prev.winner !== null ? prev.winner : 1 - s.first;
+			for (let p = 0; p < 2; p++) if (!this.canPlay(p)) s.players[p].passed = true;
+			let firstTurn = true;
+			while (!(s.players[0].passed && s.players[1].passed)) {
+				if (s.players[cur].passed) cur = 1 - cur;
+				s.cur = cur;
+				await this.turnStart(cur);
+				if (s.over) return;
+				await this.fx("turn", { p: cur, first: firstTurn, opPassed: s.players[1 - cur].passed });
+				firstTurn = false;
+				const legal = this.legalActions(cur);
+				const ctrl = this.controllers[cur];
+				let a = await this.race(Promise.resolve(ctrl.chooseAction(this, cur, legal)));
+				const key = BetaGame.actionKey(a);
+				const match = legal.find(x => BetaGame.actionKey(x) === key);
+				if (!match) {
+					if (ctrl && ctrl.remote) throw new Error("Ungültige Aktion vom Gegner (Desync): " + key);
+					a = { type: "pass" };
+				} else a = match;
+				s.turnSpies = 0;
+				await this.execute(cur, a);
+				if (s.over) return;
+				await this.turnEnd(cur);
+				if (s.over) return;
+				const pl = s.players[cur];
+				if (!pl.passed && !this.canPlay(cur)) {
+					pl.passed = true;
+					await this.log(this.name(cur) + T(" hat keine Karten mehr und passt.", " has no cards left and passes."), { p: cur, kind: "pass" });
+					await this.fx("pass", { p: cur, auto: true });
+					await this.emit("pass", { p: cur });
+				}
+				await this.fx("turnEnd", { p: cur });
+				cur = 1 - cur;
+			}
+			s.cur = null;
+			await this.endRound();
+		}
+		async turnStart(p) {
+			await this.hazardTick(p);
+			for (const c of this.units(p).slice()) {
+				if (!this.onBoard(c) || c.locked) continue;
+				const f = this.fxOf(c);
+				if (c.tmr > 0) { c.tmr--; if (c.tmr === 0 && f.timer) { await f.timer(this, c, { p }); continue; } }
+				if (f.turnStart && !c.amb) await f.turnStart(this, c, { p });
+			}
+			for (const c of this.s.players[p].grave.slice()) { const f = this.fxOf(c); if (f.graveTurnStart) await f.graveTurnStart(this, c, { p }); }
+			for (const c of this.s.players[p].deck.slice()) { const f = this.fxOf(c); if (f.deckTurnStart) await f.deckTurnStart(this, c, { p }); }
+			await this.emit("turnStart", { p });
+		}
+		async turnEnd(p) {
+			for (const c of this.units(p).slice()) {
+				if (!this.onBoard(c) || c.locked || c.amb) continue;
+				const f = this.fxOf(c);
+				if (f.turnEnd) await f.turnEnd(this, c, { p });
+			}
+			for (const c of this.s.players[p].grave.slice()) { const f = this.fxOf(c); if (f.graveTurnEnd) await f.graveTurnEnd(this, c, { p }); }
+			await this.emit("turnEnd", { p });
+		}
+		async endRound() {
+			const s = this.s;
+			const t = [this.total(0), this.total(1)];
+			const winner = t[0] > t[1] ? 0 : t[1] > t[0] ? 1 : null;
+			s.history.push({ winner, scores: t });
+			for (let p = 0; p < 2; p++) if (winner !== p) s.players[p].health = Math.max(0, s.players[p].health - 1);
+			if (s.players[0].health === 0 || s.players[1].health === 0) {
+				s.over = true;
+				const h0 = s.players[0].health, h1 = s.players[1].health;
+				s.winner = h0 === 0 && h1 === 0 ? null : h0 === 0 ? 1 : 0;
+			}
+			await this.fx("roundEnd", { winner, scores: t, round: s.round });
+			await this.log(T("Runde ", "Round ") + s.round + ": " + t[0] + " : " + t[1] + " – " + (winner === null ? T("Unentschieden – beide gewinnen die Runde", "Draw – both win the round") : this.name(winner) + T(" gewinnt", " wins")) + ".", { kind: "round" });
+			// „Wann immer du eine Runde verlierst“
+			for (let p = 0; p < 2; p++) if (winner === 1 - p) for (const c of this.units(p).slice()) { const f = this.fxOf(c); if (f.lostRound && !c.locked) await f.lostRound(this, c, { p }); }
+			for (let side = 0; side < 2; side++) for (let r = 0; r < 3; r++) {
+				const row = this.row(side, r);
+				for (const o of row.special.splice(0)) this.toBanish(o);
+				for (const c of row.cards.slice()) {
+					if (c.res && !c.amb) continue;
+					row.cards.splice(row.cards.indexOf(c), 1);
+					const d = this.d(c);
+					if (d.doomed || c.token || c.doom) this.toBanish(c);
+					else { const o = this.ownerOf(c); this.resetCard(c); c.holder = o; s.players[o].grave.push(c); }
+				}
+			}
+			await this.fx("update");
+		}
+
+		// ---------- KI-Hilfen
+		cardValue(d) {
+			if (!d) return 0;
+			if (d.type === "leader") return 14;
+			const base = d.color === "gold" ? 15 : d.color === "silver" ? 11 : 7;
+			return base + (d.type === "special" ? 0 : Math.min(d.base, 14) * 0.25) + (d.spy ? 4 : 0);
+		}
+		pendingValue(p) {
+			// laufende Effekte grob bewerten: Hazards auf eigenen Reihen, Boons, Zugende-Einheiten
+			let v = 0;
+			for (let r = 0; r < 3; r++) {
+				const sp = this.row(p, r).special[0];
+				if (sp && this.rowCards(p, r).length) { const fx = ROWFX[sp.rfx]; if (fx.hazard && sp.rfx !== "pit" && sp.rfx !== "bloodmoon") v -= fx.dmg * 2; if (fx.boon) v += 2; }
+			}
+			for (const c of this.units(p)) { const f = this.fxOf(c); if (c.locked) continue; if (f.value) v += f.value(this, c); else if (f.turnEnd || f.turnStart) v += 2; if (c.amb) v += c.power * 0.7; }
+			return v;
+		}
+		aiActions(legal) { return legal; }
+		handValue(p) { return this.s.players[p].hand.reduce((a, c) => a + this.cardValue(this.d(c)), 0); }
+	}
+	BetaGame.ROWFX = ROWFX;
+
+	// ---------------------------------------------------------------- Registrierung
+	function install(lang) {
+		E.registerEdition("beta", { name: "Gwent Beta", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"], beta: true }, buildDefs(lang), BetaGame, validateBeta);
+	}
+	function setLang(lang) { install(lang); }
+	const savedLang = () => { try { return JSON.parse(localStorage.getItem("gwent.v4.settings") || "{}").lang; } catch (e) { return null; } };
+	if (E) install((root.Store && root.Store.lang) || (typeof localStorage !== "undefined" && savedLang()) || "de");
+	const API = { BetaGame, validateBeta, buildDefs, setLang, ROWFX, lang: () => LANG };
+	root.GwentBeta = API;
+	if (typeof module !== "undefined" && module.exports) module.exports = API;
+})(typeof globalThis !== "undefined" ? globalThis : this);

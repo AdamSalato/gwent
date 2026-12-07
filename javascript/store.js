@@ -47,8 +47,10 @@
 		},
 
 		// Aktueller Spielmodus
-		get edition() { return ["extended", "plus"].includes(this.settings.edition) ? this.settings.edition : "classic"; },
-		setEdition(e) { this.set("edition", ["extended", "plus"].includes(e) ? e : "classic"); },
+		get edition() { return ["extended", "plus", "beta"].includes(this.settings.edition) ? this.settings.edition : "classic"; },
+		setEdition(e) { this.set("edition", ["extended", "plus", "beta"].includes(e) ? e : "classic"); },
+		// Sprache der Gwent-Beta-Karten (de/en)
+		get lang() { return this.settings.lang === "en" ? "en" : "de"; },
 		get lastDeck() { return (this.settings.lastDeckBy || {})[this.edition] || "starter:" + this.edition + ":0"; },
 		setLastDeck(ref) { this.settings.lastDeckBy = Object.assign({}, this.settings.lastDeckBy, { [this.edition]: ref }); this.saveSettings(); },
 		get opDeck() { return (this.settings.opDeckBy || {})[this.edition] || "random"; },
@@ -56,7 +58,17 @@
 
 		starterList(ed) {
 			const E = root.GwentEngine;
-			ed = ["extended", "plus"].includes(ed) ? ed : "classic";
+			ed = ["extended", "plus", "beta"].includes(ed) ? ed : "classic";
+			if (ed === "beta") {
+				const D = E.defsOf("beta");
+				const en = this.lang === "en";
+				return (root.beta_premade_decks || []).map((d, i) => ({
+					ref: "starter:beta:" + i, starter: true, edition: "beta",
+					title: en ? d.titleEn || d.title : d.title, fullTitle: (en ? d.titleEn || d.title : d.title) + " (" + ((root.FACTIONS || {})[d.faction] || {}).short + ")",
+					description: (en ? d.descriptionEn || d.description : d.description) + (en ? " Leader: " : " Anführer: ") + ((D[d.leader] || {}).name || "") + ".",
+					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
+				}));
+			}
 			if (ed === "plus") {
 				const D = E.defsOf("plus");
 				return (root.plus_premade_decks || []).map((d, i) => ({

@@ -10,8 +10,32 @@
 	}
 	function icon(name) { return "images/icons/" + name + ".png"; }
 	const THUMBS = () => !!root.GWENT_THUMBS;
-	function thumb(d) { return THUMBS() ? "images/cards/" + d.img + ".webp" : "images/sm/" + d.img + ".jpg"; }
-	function full(d) { return "images/sm/" + d.img + ".jpg"; }
+	function thumb(d) { if (d.beta) return d.noArt ? "images/icons/deck_back_" + (d.faction === "neutral" ? "random" : d.faction) + ".jpg" : "images/beta/" + d.id + ".jpg"; return THUMBS() ? "images/cards/" + d.img + ".webp" : "images/sm/" + d.img + ".jpg"; }
+	function full(d) { if (d.beta) return thumb(d); return "images/sm/" + d.img + ".jpg"; }
+	const isUnitLike = d => d.type === "unit" || (d.beta && d.type === "leader");
+	const L = (de, en) => (root.GwentBeta && root.GwentBeta.lang() === "en" ? en : de);
+	const COLOR_DE = { gold: ["Gold", "Gold"], silver: ["Silber", "Silver"], bronze: ["Bronze", "Bronze"], leader: ["Anführer", "Leader"] };
+	// Gwent Beta: Kartentext + Kategorien + Schlüsselwort-Erklärungen
+	function betaEffects(d) {
+		const out = [];
+		out.push({ icon: null, name: L("Fähigkeit", "Ability"), desc: d.text || L("Keine Fähigkeit.", "No ability.") });
+		const K = root.BETA_KEYWORDS || {};
+		const en = (d.textEn || "").toLowerCase();
+		const seen = new Set();
+		for (const k of Object.keys(K)) {
+			const word = k.replace(/_/g, " ");
+			if (["gold", "enemy", "friendly", "counter", "token", "aura", "leadership", "non_decoyable", "deploy"].includes(k)) continue;
+			if (seen.size >= 6 || !word || !new RegExp("\\b" + word + "\\b").test(en)) continue;
+			const txt = K[k][L(0, 1)] || K[k][1];
+			if (!txt || seen.has(txt)) continue;
+			seen.add(txt);
+			const i = txt.indexOf(":");
+			out.push({ icon: null, name: i > 0 ? txt.slice(0, i) : word, desc: i > 0 ? txt.slice(i + 1).trim() : txt, tag: true });
+		}
+		const cats = (L(d.catsDe, d.cats) || d.cats || []).filter(Boolean);
+		if (cats.length) out.push({ icon: null, name: L("Kategorien", "Categories"), desc: cats.join(", "), tag: true });
+		return out;
+	}
 	function back(faction) { return THUMBS() ? "images/cards/back_" + faction + ".webp" : "images/icons/deck_back_" + faction + ".jpg"; }
 	function artBg(d, big) {
 		// Ein einziges Bild pro Karte (kein Doppel-Download): Vorschau für kleine Karten, Original für große Ansichten
@@ -42,6 +66,10 @@
 		return null;
 	}
 	function typeLine(d) {
+		if (d.beta) {
+			const f = root.FACTIONS[d.faction];
+			return [COLOR_DE[d.color] ? L(COLOR_DE[d.color][0], COLOR_DE[d.color][1]) : "", d.type === "special" ? L("Spezialkarte", "Special") : L("Einheit", "Unit"), d.spy ? L("Spionage", "Spying") : "", f ? f.short : L("Neutral", "Neutral")].filter(Boolean).join(" · ");
+		}
 		if (d.type === "leader") return "Anführer · " + (root.FACTIONS[d.faction] ? root.FACTIONS[d.faction].short : "");
 		if (d.type === "weather") return "Wetterkarte";
 		if (d.type === "special") return "Spezialkarte";
@@ -52,6 +80,7 @@
 
 	// Liste der Effekte als Objekte {icon, name, desc}
 	function effects(d) {
+		if (d.beta) return betaEffects(d);
 		const out = [];
 		const A = root.ABILITIES;
 		if (d.type === "leader") {
@@ -86,7 +115,7 @@
 			(e.icon ? '<img class="fx-icon" src="' + icon("card_ability_" + e.icon) + '" alt="">' : '<span class="fx-icon fx-dot">' + (e.hero ? "★" : "◆") + "</span>") +
 			'<div><b>' + esc(e.name) + "</b><span>" + esc(e.desc) + "</span></div></div>"
 		).join("");
-		if (!list.length && d.type === "unit") html = '<div class="fx-line muted"><span class="fx-icon fx-dot">·</span><div><span>Keine besondere Fähigkeit.</span></div></div>';
+		if (!list.length && d.type === "unit" && !d.beta) html = '<div class="fx-line muted"><span class="fx-icon fx-dot">·</span><div><span>Keine besondere Fähigkeit.</span></div></div>';
 		if (opts.quote !== false && d.quote) html += '<p class="quote">„' + esc(d.quote) + "“</p>";
 		return html;
 	}
@@ -103,13 +132,14 @@
 		if (d.type === "special") el.classList.add("special");
 		if (d.type === "weather") el.classList.add("weather");
 		if (d.type === "leader") el.classList.add("leader");
+		if (d.beta) el.classList.add("beta", "c-" + d.color);
 		let html = '<div class="art" style="background-image:' + artBg(d) + '"></div>';
-		if (d.type === "unit") html += '<div class="pw"><span>' + d.base + "</span></div>";
+		if (isUnitLike(d)) html += '<div class="pw"><span>' + (card.power !== undefined && d.beta ? card.power : d.base) + "</span></div>";
 		else {
 			const b = badgeIcon(d);
 			if (b) html += '<div class="pw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
 		}
-		let ab = d.type === "unit" ? abilityIconName(mainAbility(d)) : null;
+		let ab = d.type === "unit" && !d.beta ? abilityIconName(mainAbility(d)) : null;
 		if (!ab && d.type === "unit" && d.px && root.PX_ICON) ab = root.PX_ICON[d.px[0].fx] || null;
 		if (!ab && d.type === "unit" && d.armor) ab = "shield";
 		if (ab) html += '<div class="ab" style="background-image:url(' + icon("card_ability_" + ab) + ')"></div>';
@@ -117,19 +147,21 @@
 			const ab2 = abilityIconName(d.abilities[d.abilities.length - 2]);
 			if (ab2) html += '<div class="ab ab2" style="background-image:url(' + icon("card_ability_" + ab2) + ')"></div>';
 		}
-		if (opts.name) html += '<div class="nm">' + esc(d.name) + "</div>";
+		if (opts.name || d.noArt) html += '<div class="nm">' + esc(d.name) + "</div>";
 		html += '<div class="fxlayer"></div>';
 		el.innerHTML = html;
 		return el;
 	}
 	function setPower(el, card) {
 		const d = E.DEFS[card.key];
-		if (d.type !== "unit") return;
+		if (!d || !isUnitLike(d)) return;
 		const pw = el.querySelector(".pw span");
 		if (!pw) return;
 		if (pw.textContent !== String(card.power)) pw.textContent = card.power;
-		el.classList.toggle("buff", card.power > d.base);
-		el.classList.toggle("debuff", card.power < d.base);
+		const base = d.beta && card.base !== undefined ? card.base : d.base;
+		el.classList.toggle("buff", card.power > base);
+		el.classList.toggle("debuff", card.power < base);
+		if (d.beta) { el.classList.toggle("amb", !!card.amb); el.classList.toggle("spying", !!card.spy); el.classList.toggle("res", !!card.res); el.classList.toggle("strong", card.base > d.base); }
 		el.classList.toggle("locked", !!card.locked);
 		let ar = el.querySelector(".armor");
 		if ((card.armor || 0) > 0) {
@@ -148,21 +180,22 @@
 	function large(d, opts = {}) {
 		const f = root.FACTIONS[d.faction];
 		const el = document.createElement("div");
-		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type + " f-" + d.faction;
+		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type + " f-" + d.faction + (d.beta ? " beta c-" + d.color : "");
 		el.style.setProperty("--fc", f ? f.color : "#8a7a55");
 		let html = '<div class="art" style="background-image:' + artBg(d, true) + '"></div><div class="shade"></div>';
-		if (d.type === "unit") html += '<div class="bpw">' + (opts.power !== undefined ? opts.power : d.base) + "</div>";
+		if (isUnitLike(d)) html += '<div class="bpw">' + (opts.power !== undefined ? opts.power : d.base) + "</div>";
 		else {
 			const b = badgeIcon(d);
 			if (b) html += '<div class="bpw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
 		}
 		const chips = [];
-		if (d.type === "unit") chips.push(icon("card_row_" + d.row));
+		if (d.type === "unit" && !d.beta) chips.push(icon("card_row_" + d.row));
 		for (const ab of d.abilities.slice().reverse()) {
 			const n = abilityIconName(ab);
 			if (n && d.type === "unit") chips.push(icon("card_ability_" + n));
 		}
 		if (chips.length) html += '<div class="chips">' + chips.map(s => '<img src="' + s + '" alt="">').join("") + "</div>";
+		if (d.beta && opts.side) html += '<div class="bside ' + opts.side + '">' + (opts.side === "op" ? L("Gegner", "Enemy") : L("Eigene", "Ally")) + "</div>";
 		if (d.type === "leader" && f) html += '<img class="lshield" src="' + icon("deck_shield_" + d.faction) + '" alt="">';
 		html += '<div class="plate"><div class="nm">' + esc(d.name) + '</div><div class="tl">' + esc(typeLine(d)) + "</div></div>";
 		if (opts.count !== undefined) html += '<div class="cnt">' + opts.count + "</div>";
@@ -179,8 +212,8 @@
 		info.className = "card-info";
 		const f = root.FACTIONS[d.faction];
 		info.innerHTML = '<h3>' + esc(d.name) + '</h3><div class="sub">' + esc(typeLine(d)) +
-			(d.type === "unit" ? ' · Stärke ' + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") : "") +
-			(f ? ' · <span style="color:' + f.color + '">' + esc(f.short) + "</span>" : d.neutral ? " · Neutral" : "") + "</div>" +
+			(isUnitLike(d) && d.beta ? '' : d.type === "unit" ? ' · Stärke ' + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") : "") +
+			(d.beta ? (isUnitLike(d) ? " · " + L("Stärke ", "Power ") + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") + (d.armor ? " · " + L("Rüstung ", "Armor ") + d.armor : "") : "") : (f ? ' · <span style="color:' + f.color + '">' + esc(f.short) + "</span>" : d.neutral ? " · Neutral" : "")) + "</div>" +
 			(opts.locked ? '<div class="fx-line warn"><img class="fx-icon" src="' + icon("card_ability_lock") + '"><div><b>Gesperrt</b><span>Die Fähigkeiten dieser Karte wirken nicht.</span></div></div>' : "") +
 			effectsHTML(d);
 		wrap.appendChild(info);
@@ -188,6 +221,7 @@
 	}
 
 	function leaderMeta(d) {
+		if (d && d.beta) return { passive: false, desc: d.text };
 		if (d && d.px && root.pxText) return { passive: false, desc: d.px.map(e => root.pxText(e)).join(" ") };
 		return (d && root.ABILITIES[d.abilities[0]]) || {};
 	}
