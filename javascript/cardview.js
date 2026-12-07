@@ -111,7 +111,7 @@
 	function effectsHTML(d, opts = {}) {
 		const list = effects(d);
 		let html = list.map(e =>
-			'<div class="fx-line' + (e.hero ? " hero" : "") + '">' +
+			'<div class="fx-line' + (e.hero ? " hero" : "") + (e.tag ? " kw" : "") + '">' +
 			(e.icon ? '<img class="fx-icon" src="' + icon("card_ability_" + e.icon) + '" alt="">' : '<span class="fx-icon fx-dot">' + (e.hero ? "★" : "◆") + "</span>") +
 			'<div><b>' + esc(e.name) + "</b><span>" + esc(e.desc) + "</span></div></div>"
 		).join("");
@@ -161,7 +161,13 @@
 		const base = d.beta && card.base !== undefined ? card.base : d.base;
 		el.classList.toggle("buff", card.power > base);
 		el.classList.toggle("debuff", card.power < base);
-		if (d.beta) { el.classList.toggle("amb", !!card.amb); el.classList.toggle("spying", !!card.spy); el.classList.toggle("res", !!card.res); el.classList.toggle("strong", card.base > d.base); }
+		if (d.beta) {
+			el.classList.toggle("amb", !!card.amb); el.classList.toggle("res", !!card.res); el.classList.toggle("strong", card.base > d.base);
+			el.classList.toggle("spying", !!card.spy);
+			let eye = el.querySelector(".spyeye");
+			if (card.spy && !eye) { eye = document.createElement("div"); eye.className = "spyeye"; eye.title = L("Spionage", "Spying"); el.appendChild(eye); }
+			else if (!card.spy && eye) eye.remove();
+		}
 		el.classList.toggle("locked", !!card.locked);
 		let ar = el.querySelector(".armor");
 		if ((card.armor || 0) > 0) {

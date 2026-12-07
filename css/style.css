@@ -663,7 +663,9 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .card.beta.facedown .art { background-image: url("../images/icons/deck_back_random.jpg") !important; filter: none; }
 .card.beta.facedown .pw, .card.beta.facedown .armor { display: none; }
 .card.beta.spying { box-shadow: 0 0 0 2px rgba(160, 60, 200, .8), 0 2px 6px rgba(0, 0, 0, .55); }
-.card.beta.spying::after { content: "👁"; position: absolute; right: calc(var(--u) * .2); top: calc(var(--u) * .2); font-size: calc(var(--u) * 1.4); z-index: 3; }
+.card .spyeye { position: absolute; right: 3%; top: 3%; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6b3b85, #2a1236); border: 1px solid #c79be0; box-shadow: 0 1px 4px rgba(0, 0, 0, .7); z-index: 4; pointer-events: none; display: grid; place-items: center; font-size: calc(var(--u) * 1.3); line-height: 1; }
+.card .spyeye::before { content: "👁"; filter: drop-shadow(0 0 2px #000); }
+.card.spying .armor { right: calc(3% + var(--u) * 2.6); }
 .card.beta.res .art { box-shadow: inset 0 0 0 calc(var(--u) * .35) rgba(110, 200, 255, .55); }
 .row[data-boon="froth"] .rwx { opacity: .35; background: radial-gradient(ellipse at center, rgba(255, 214, 90, .45), transparent 70%); }
 .row[data-boon="fullmoon"] .rwx { opacity: .35; background: radial-gradient(ellipse at center, rgba(200, 220, 255, .5), transparent 70%); }
@@ -675,3 +677,17 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .bigcard .bside { position: absolute; top: 3cqw; right: 3cqw; padding: .5cqw 3cqw; border-radius: 3cqw; font-size: 6cqw; font-weight: 700; background: rgba(0, 0, 0, .7); color: #f3d58a; }
 .bigcard .bside.op { color: #ff9b85; }
 body[data-edition="beta"] .weather-zone { visibility: hidden; }
+
+/* Schlüsselwort-Erklärungen optisch abgesetzt */
+.fx-line.kw { background: rgba(140, 140, 140, .12); border-color: rgba(200, 200, 200, .08); border-left: 3px solid rgba(190, 190, 190, .35); padding-top: 5px; padding-bottom: 5px; }
+.fx-line.kw b { color: #c9c4b8; font-size: .86em; }
+.fx-line.kw span { color: #b4ada0; font-size: .84em; }
+.fx-line.kw .fx-dot { opacity: .5; }
+
+/* Drag & Drop und Positionsvorschau */
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: .92; box-shadow: 0 12px 30px rgba(0, 0, 0, .7), 0 0 0 2px var(--gold2) !important; transition: none !important; }
+.card.drag-src { opacity: .3; }
+.slot-ph { flex: none; width: calc(var(--u) * 7.9); height: calc(var(--u) * 11.3); border-radius: calc(var(--u) * .7); border: 2px dashed var(--gold2); background: rgba(243, 213, 138, .12); box-shadow: 0 0 calc(var(--u) * 1) rgba(243, 213, 138, .35); animation: pulse2 1.2s infinite; }
+.row.drop-over { box-shadow: inset 0 0 0 2px var(--gold2), inset 0 0 calc(var(--u) * 3) rgba(243, 213, 138, .25); }
+.hand .card.playable { touch-action: none; }
+.card, .row, .hand, .rscore, .ppanel { -webkit-user-select: none; user-select: none; }

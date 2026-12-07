@@ -323,6 +323,7 @@
 			if (r < 0 || this.full(side, r)) return null;
 			const c = this.newCard(key, side, true);
 			c.owner = side;
+			if (E.def(key).spy && p !== undefined && p !== side) c.spy = true;
 			if (o.doomed) c.doom = true;
 			const d = this.d(c);
 			if (d.type === "special") { await this.playSpecial(p === undefined ? side : p, c, { from: "spawn" }); return c; }

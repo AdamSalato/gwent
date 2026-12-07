@@ -125,7 +125,10 @@
 		// --------------------------------------------------------------- Events
 		bind() {
 			const el = this.el;
-			el.addEventListener("click", e => this.onClick(e));
+			el.addEventListener("click", e => { if (this.dragJustEnded) { this.dragJustEnded = false; return; } this.onClick(e); });
+			el.addEventListener("pointerdown", e => this.dragStart(e));
+			el.addEventListener("pointermove", e => this.hoverSlot(e));
+			el.addEventListener("pointerup", () => { if (this.drag && !this.drag.active) this.drag = null; });
 			el.addEventListener("contextmenu", e => {
 				const c = e.target.closest(".card");
 				e.preventDefault();
@@ -216,6 +219,84 @@
 			if (this.sel && this.selGlobal && e.target.closest(".field")) return this.playSelectedGlobal();
 			if (rowEl && !this.sel) return; // nichts gewählt
 			if (this.sel && !e.target.closest(".hand")) this.deselect();
+		}
+		// --------------------------------------------------------------- Drag & Drop / Positionswahl
+		slotPos(rowEl, x) {
+			const els = [...rowEl.querySelectorAll(".rcards .card:not(.drag-src)")];
+			return els.filter(el => { const b = el.getBoundingClientRect(); return b.left + b.width / 2 < x; }).length;
+		}
+		showSlot(rowEl, x) {
+			const rc = rowEl ? rowEl.querySelector(".rcards") : null;
+			let ph = this.el.querySelector(".slot-ph");
+			if (!rc) { if (ph) ph.remove(); return; }
+			if (!ph) { ph = document.createElement("div"); ph.className = "slot-ph"; }
+			const cards = [...rc.querySelectorAll(".card:not(.drag-src)")];
+			const pos = this.slotPos(rowEl, x);
+			const ref = cards[pos] || null;
+			if (ph.parentElement !== rc || ph.nextElementSibling !== ref) rc.insertBefore(ph, ref);
+		}
+		hideSlot() { const ph = this.el.querySelector(".slot-ph"); if (ph) ph.remove(); }
+		hoverSlot(e) {
+			if (this.drag) return this.dragMove(e);
+			if (!this.game || !this.game.bt || !this.selOpts || typeof this.sel !== "number" && this.sel !== "leader") return;
+			const rowEl = e.target.closest(".row");
+			if (rowEl && rowEl.classList.contains("target") && !e.target.closest(".rspecial")) this.showSlot(rowEl, e.clientX);
+			else this.hideSlot();
+		}
+		dragStart(e) {
+			if (!this.pending || e.button > 0) return;
+			const cardEl = e.target.closest(".hand .card") || (e.target.closest(".ppanel.me .leader-slot .card"));
+			if (!cardEl) return;
+			const isLeader = !!cardEl.closest(".leader-slot");
+			const uid = Number(cardEl.dataset.uid);
+			const opts = this.optionsFor(isLeader ? "leader" : uid);
+			if (!opts.length || !opts.some(o => o.row || o.target)) return;
+			this.drag = { uid, isLeader, el: cardEl, x0: e.clientX, y0: e.clientY, active: false, pid: e.pointerId };
+		}
+		dragMove(e) {
+			const d = this.drag;
+			if (!d.active) {
+				if (e.buttons === 0 || !this.pending) { this.drag = null; return; }
+				if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
+				d.active = true;
+				if (d.isLeader) { if (this.sel !== "leader") this.selectLeader(); } else if (this.sel !== d.uid) this.selectCard(d.uid);
+				const r = d.el.getBoundingClientRect();
+				const gh = d.el.cloneNode(true);
+				gh.classList.add("drag-ghost");
+				gh.classList.remove("selected", "playable");
+				gh.style.width = r.width + "px"; gh.style.height = r.height + "px";
+				document.body.appendChild(gh);
+				d.ghost = gh; d.dx = r.width / 2; d.dy = r.height * 0.6;
+				d.el.classList.add("drag-src");
+				try { this.el.setPointerCapture(d.pid); } catch (err) { }
+				const up = ev => { this.el.removeEventListener("pointerup", up); this.el.removeEventListener("pointercancel", up); this.dragEnd(ev); };
+				this.el.addEventListener("pointerup", up);
+				this.el.addEventListener("pointercancel", up);
+			}
+			d.ghost.style.transform = "translate(" + (e.clientX - d.dx) + "px," + (e.clientY - d.dy) + "px) rotate(-3deg)";
+			const under = document.elementFromPoint(e.clientX, e.clientY);
+			const rowEl = under && under.closest(".row");
+			this.el.querySelectorAll(".row.drop-over").forEach(r => r !== rowEl && r.classList.remove("drop-over"));
+			if (rowEl && rowEl.classList.contains("target")) { rowEl.classList.add("drop-over"); if (this.game.bt) this.showSlot(rowEl, e.clientX); }
+			else this.hideSlot();
+		}
+		dragEnd(e) {
+			const d = this.drag;
+			this.drag = null;
+			if (!d || !d.active) return;
+			this.dragJustEnded = true;
+			setTimeout(() => (this.dragJustEnded = false), 50);
+			d.ghost.remove();
+			d.el.classList.remove("drag-src");
+			this.el.querySelectorAll(".row.drop-over").forEach(r => r.classList.remove("drop-over"));
+			this.hideSlot();
+			const under = document.elementFromPoint(e.clientX, e.clientY);
+			if (!under) return;
+			const cardT = under.closest(".card.target");
+			if (cardT) return this.pickTarget({ target: Number(cardT.dataset.uid) });
+			const rowEl = under.closest(".row");
+			if (rowEl && rowEl.classList.contains("target")) return this.pickTarget({ row: this.rowRef(rowEl), x: e.clientX, rowEl });
+			if (this.selGlobal && under.closest(".field")) return this.playSelectedGlobal();
 		}
 		rowRef(rowEl) {
 			const side = rowEl.dataset.side === "me" ? this.local : 1 - this.local;
@@ -595,6 +676,7 @@
 			this.el.classList.add("selecting");
 		}
 		clearTargets() {
+			this.hideSlot();
 			this.el.querySelectorAll(".target").forEach(x => x.classList.remove("target"));
 			this.el.querySelectorAll(".card.selected").forEach(x => x.classList.remove("selected"));
 			this.$(".btn-play").classList.add("hidden");
@@ -611,9 +693,9 @@
 		pickTarget(t) {
 			if (!this.selOpts) return;
 			if (t.row && t.rowEl && this.game && this.game.bt) {
-				// Gwent Beta: Position in der Reihe aus der Klickposition bestimmen
-				const els = [...t.rowEl.querySelectorAll(".rcards .card")];
-				let pos = els.filter(el => { const b = el.getBoundingClientRect(); return b.left + b.width / 2 < t.x; }).length;
+				// Gwent Beta: Position in der Reihe aus der Klick-/Ablageposition bestimmen
+				this.hideSlot();
+				const pos = this.slotPos(t.rowEl, t.x);
 				const opts = this.selOpts.filter(o => o.row && o.row.side === t.row.side && o.row.r === t.row.r);
 				const a = opts.find(o => o.pos === pos) || opts.sort((x, y) => Math.abs(x.pos - pos) - Math.abs(y.pos - pos))[0];
 				if (a) this.finishAction(a);
