@@ -724,3 +724,13 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .hand .card.beta.revealed { box-shadow: 0 0 0 2px rgba(243, 213, 138, .85), 0 0 calc(var(--u) * 1.2) rgba(243, 213, 138, .45); }
 .hand .card.beta.revealed::before { content: "👁"; position: absolute; left: 50%; top: calc(var(--u) * -1.1); transform: translateX(-50%); width: calc(var(--u) * 2.2); height: calc(var(--u) * 2.2); border-radius: 50%; display: grid; place-items: center; font-size: calc(var(--u) * 1.2); background: #2b2114; border: 1px solid var(--gold2); z-index: 4; }
 .ophand .cback.revealed { cursor: help; }
+
+/* Fahne: Punktzahl rechts, Rubine links */
+.pbanner .ptotal { order: 2; margin-left: auto; }
+.pbanner .gems { order: 1; }
+/* Handkarten-Anzahl groß rechts neben dem Anführer */
+.ppanel .hcount { position: absolute; right: calc(var(--u) * 1.6); z-index: 2; flex-direction: column; gap: calc(var(--u) * .2); font-size: calc(var(--u) * 2.2); text-shadow: 0 1px 3px #000; }
+.ppanel .hcount img { height: calc(var(--u) * 3.8); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .7)); }
+.ppanel.op .hcount { top: calc(var(--u) * 7.4); transform: translateY(-50%); }
+.ppanel.me .hcount { bottom: calc(var(--u) * 7.4); transform: translateY(50%); }
+.ppanel.op .passed-badge, .ppanel.me .passed-badge { right: auto; left: calc(var(--u) * 1); }

@@ -603,7 +603,8 @@
 		async muster(card, side, r) {
 			const d = this.d(card);
 			const pl = this.s.players[side];
-			const pred = c => c.uid !== card.uid && this.d(c).target === d.target;
+			// Helden rufen nur Nicht-Helden (Ciri/Geralt holen Plötze, nicht einander)
+			const pred = c => c.uid !== card.uid && this.d(c).target === d.target && !(d.hero && this.d(c).hero);
 			const pulled = pl.hand.filter(pred).concat(pl.deck.filter(pred));
 			if (!pulled.length) return;
 			await this.fx("anim", { uid: card.uid, name: "muster" });

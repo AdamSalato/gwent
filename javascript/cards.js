@@ -34,7 +34,8 @@ var default_cards = {
         "deck": "neutral",
         "row": "close",
         "strength": "15",
-        "ability": "hero",
+        "ability": "hero muster",
+        "target": "ntr_roach",
         "filename": "ciri",
         "count": "1",
         "quote": "Know when fairy tales cease to be tales? When people start believing in them."
@@ -79,12 +80,24 @@ var default_cards = {
         "count": "1",
         "quote": "Men, the polites ones at least, would call me a monster. A blood-drinking freak."
     },
+    "ntr_roach": {
+        "name": "Plötze",
+        "deck": "neutral",
+        "row": "close",
+        "strength": "3",
+        "ability": "",
+        "filename": "roach",
+        "target": "ntr_roach",
+        "count": "1",
+        "quote": "Come on, Roach! Faster!"
+    },
     "ntr_geralt": {
         "name": "Geralt of Rivia",
         "deck": "neutral",
         "row": "close",
         "strength": "15",
-        "ability": "hero",
+        "ability": "hero muster",
+        "target": "ntr_roach",
         "filename": "geralt",
         "count": "1",
         "quote": "If that's what it takes to save the world, it's better to let that world die."

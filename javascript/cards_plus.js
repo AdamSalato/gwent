@@ -38,7 +38,7 @@ var plus_card_dict = (function () {
 	// ------------------------------------------------------------------ Neutral & Spezialkarten
 	take("spe_decoy"); take("spe_horn"); take("spe_scorch");
 	take("spe_frost"); take("spe_fog"); take("spe_rain", { count: "3" }); take("spe_clear", { count: "3" }); take("spe_storm");
-	take("ntr_ciri"); take("ntr_geralt"); take("ntr_triss", { px: [{ on: "deploy", fx: "damage", t: "pick", n: 3 }] });
+	take("ntr_ciri"); take("ntr_geralt"); take("ntr_roach"); take("ntr_triss", { px: [{ on: "deploy", fx: "damage", t: "pick", n: 3 }] });
 	take("ntr_yennefer"); take("ntr_mysterious_elf"); take("ntr_dandelion");
 	take("ntr_emiel", { strength: "3", px: [{ on: "deploy", fx: "consume", from: "grave", opt: true }] });
 	take("ntr_vesemir", { strength: "5", px: [{ on: "deploy", fx: "boost", t: "rand", n: 2 }] });
