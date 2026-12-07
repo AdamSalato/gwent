@@ -734,3 +734,6 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .ppanel.op .hcount { top: calc(var(--u) * 7.4); transform: translateY(-50%); }
 .ppanel.me .hcount { bottom: calc(var(--u) * 7.4); transform: translateY(50%); }
 .ppanel.op .passed-badge, .ppanel.me .passed-badge { right: auto; left: calc(var(--u) * 1); }
+/* Reihensymbole: Kreis heller (verschwindet fast im Holz), Symbol selbst dunkler */
+.rowicon { filter: grayscale(1) contrast(2.6) brightness(1.15); mix-blend-mode: multiply; opacity: .28; }
+.rowicon.side { opacity: .5; }
