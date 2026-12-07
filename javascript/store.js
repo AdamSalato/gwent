@@ -47,8 +47,8 @@
 		},
 
 		// Aktueller Spielmodus
-		get edition() { return ["extended", "plus", "beta"].includes(this.settings.edition) ? this.settings.edition : "classic"; },
-		setEdition(e) { this.set("edition", ["extended", "plus", "beta"].includes(e) ? e : "classic"); },
+		get edition() { return ["plus", "beta"].includes(this.settings.edition) ? this.settings.edition : "classic"; },
+		setEdition(e) { this.set("edition", ["plus", "beta"].includes(e) ? e : "classic"); },
 		// Sprache der Gwent-Beta-Karten (de/en)
 		get lang() { return this.settings.lang === "en" ? "en" : "de"; },
 		get lastDeck() { return (this.settings.lastDeckBy || {})[this.edition] || "starter:" + this.edition + ":0"; },

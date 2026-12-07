@@ -5,10 +5,9 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 
 ## Funktionen
 
-- **Vier Spielmodi** (Umschalter im Hauptmenü):
+- **Drei Spielmodi** (Umschalter im Hauptmenü):
   - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
   - **Classic Plus** – Klassisch erweitert: die 5 Originalfraktionen + Syndikat, rund 340 Karten, je Fraktion mehrere Archetypen, neue Mechaniken (Schaden, Rüstung, Gift, Kronen, Todeswunsch, Zugende-/Rundenende-Effekte, Verschlingen, Abwerfen), eigene Anführerfähigkeiten, 16 Starterdecks; Bronze-Karten bis 3×, Helden 1×, max. 40 Karten
-  - **Novigrad Tavern Version** – Karten, Werte und Regeln von *Gwent Classic v5.0*: 15 Fraktionen (zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria & Rivia, Syndikat, Zerrikanien, Ofir, Novigrad), über 700 Karten, 62 Anführer, 59 Starterdecks und alle neuen Fähigkeiten (Dimensionstore, Runensteine, Flüche, Hinterhalt, Kamerad, Unsterblich …)
   - **Gwent Beta** – das eigenständige *GWENT: The Witcher Card Game* in der letzten Open-Beta-Version v0.9.24: 480 Karten + Tokens, 21 Anführer (als Einheit einmal pro Partie spielbar), Gold/Silber/Bronze (25–40 Karten, max. 4 Gold, 6 Silber, Bronze 3×), drei frei wählbare Reihen mit Positionen (max. 9 Einheiten), Gefahren & Segen pro Reihe, Rüstung, Sperre, Spionage, Überfall, Resilienz; Ziehen 10/2/1, Tauschen 3/1/1, Gleichstand = beide gewinnen die Runde; Kartentexte Deutsch oder Englisch (Einstellungen → Kartensprache); 5 Starterdecks
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
@@ -83,7 +82,9 @@ Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/ca
 
 Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
 
-## Bilder für die Novigrad Tavern Version
+## Bilder für Classic Plus (aus Gwent Classic v5.0)
+
+Die Novigrad Tavern Version ist nicht mehr wählbar (Daten unter `legacy/novigrad-tavern/`), Classic Plus nutzt aber weiterhin ihre Karten und Bilder.
 
 Die neuen Fraktionen brauchen die Kartenbilder und Symbole aus Gwent Classic v5.0. Einmalig in den Projektordner kopieren (vorhandene Dateien werden nicht überschrieben):
 

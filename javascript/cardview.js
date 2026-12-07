@@ -164,6 +164,7 @@
 		if (d.beta) {
 			el.classList.toggle("amb", !!card.amb); el.classList.toggle("res", !!card.res); el.classList.toggle("strong", card.base > d.base);
 			el.classList.toggle("spying", !!card.spy);
+			el.classList.toggle("revealed", !!card.rev);
 			let eye = el.querySelector(".spyeye");
 			if (card.spy && !eye) { eye = document.createElement("div"); eye.className = "spyeye"; eye.title = L("Spionage", "Spying"); el.appendChild(eye); }
 			else if (!card.spy && eye) eye.remove();

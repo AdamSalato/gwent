@@ -23,21 +23,27 @@
 					<div class="pname"></div>
 					<div class="pdeck"></div>
 					<div class="pstats">
-						<span class="gems" title="Leben"><i></i><i></i></span>
 						<span class="hcount" title="Karten auf der Hand"><img src="images/icons/icon_card_count.png" alt=""><b>0</b></span>
 						<button class="fab hidden" type="button"></button>
 					</div>
 				</div>
-				<div class="ptotal" title="Gesamtstärke"><span>0</span></div>
 			</div>
 			<div class="passed-badge">Gepasst</div>
 			<div class="emote-bubble"></div>
+		</div>`;
+	// Fahne mit Gesamtstärke und gewonnenen Runden (in Fraktionsfarbe)
+	const BANNER = side => `
+		<div class="pbanner ${side}">
+			<div class="ptotal" title="Gesamtstärke"><span>0</span></div>
+			<span class="gems" title="Rundensiege / Leben"><i></i><i></i></span>
 		</div>`;
 	const ROW = (side, r) => `
 		<div class="row r-${ROWCLS[r]}" data-side="${side}" data-r="${r}">
 			<div class="rscore"><span>0</span></div>
 			<div class="rspecial" data-side="${side}" data-r="${r}" title="Spezialslot (Horn, Schild, …)"></div>
+			<img class="rowicon side l" src="images/icons/card_row_${ROWCLS[r]}.png" alt="">
 			<div class="rcards"><img class="rowicon" src="images/icons/card_row_${ROWCLS[r]}.png" alt=""></div>
+			<img class="rowicon side r" src="images/icons/card_row_${ROWCLS[r]}.png" alt="">
 			<div class="rwx"></div>
 		</div>`;
 
@@ -48,7 +54,9 @@
 				<div class="board">
 					<aside class="col-left">
 						${PANEL("op")}
+						${BANNER("op")}
 						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div></div>
+						${BANNER("me")}
 						${PANEL("me")}
 					</aside>
 					<main class="field">
@@ -130,15 +138,18 @@
 			el.addEventListener("pointermove", e => this.hoverSlot(e));
 			el.addEventListener("pointerup", () => { if (this.drag && !this.drag.active) this.drag = null; });
 			el.addEventListener("contextmenu", e => {
-				const c = e.target.closest(".card");
+				const c = e.target.closest(".card, .ophand .cback.revealed");
 				e.preventDefault();
 				if (c) this.showDetailModal(Number(c.dataset.uid));
 			});
 			el.addEventListener("mouseover", e => {
+				const rv = e.target.closest(".ophand .cback.revealed");
+				if (rv) return this.inspect(Number(rv.dataset.uid), rv);
 				const c = e.target.closest(".card");
 				if (c && !c.closest(".modal")) this.inspect(Number(c.dataset.uid), c);
 			});
 			el.addEventListener("mouseout", e => {
+				if (e.target.closest(".ophand .cback.revealed")) return this.inspect(null);
 				const c = e.target.closest(".card");
 				if (c && (!e.relatedTarget || !c.contains(e.relatedTarget))) this.inspect(null);
 			});
@@ -438,8 +449,8 @@
 			// Mittellinie
 			const t0 = g.total(L), t1 = g.total(O);
 			this.$(".round-label").textContent = "Runde " + Math.max(1, s.round);
-			this.$(".ppanel.me .ptotal").classList.toggle("lead", t0 > t1);
-			this.$(".ppanel.op .ptotal").classList.toggle("lead", t1 > t0);
+			this.$(".pbanner.me .ptotal").classList.toggle("lead", t0 > t1);
+			this.$(".pbanner.op .ptotal").classList.toggle("lead", t1 > t0);
 
 			// Verschwundene Karten (FLIP-Geister)
 			for (const [uid, el] of this.els) {
@@ -514,7 +525,10 @@
 			pan.querySelector(".pname").textContent = pl.name;
 			pan.querySelector(".pdeck").textContent = (root.FACTIONS[pl.faction] || {}).name + (pl.title ? " · " + pl.title.replace(/^[^-]+ - /, "") : "");
 			pan.querySelector(".shield").src = "images/icons/deck_shield_" + pl.faction + ".png";
-			const gems = pan.querySelectorAll(".gems i");
+			const ban = this.$(".pbanner." + side);
+			ban.style.setProperty("--fc", (root.FACTIONS[pl.faction] || {}).color || "#999");
+			ban.dataset.f = pl.faction;
+			const gems = ban.querySelectorAll(".gems i");
 			gems[0].classList.toggle("on", pl.health >= 1);
 			gems[1].classList.toggle("on", pl.health >= 2);
 			pan.querySelector(".hcount b").textContent = pl.hand.length;
@@ -524,7 +538,7 @@
 				const t = "🪙 " + (pl.coins || 0);
 				if (co.textContent !== t) co.textContent = t;
 			} else if (co) co.remove();
-			pan.querySelector(".ptotal span").textContent = g.total(p);
+			ban.querySelector(".ptotal span").textContent = g.total(p);
 			pan.classList.toggle("passed", pl.passed && s.phase === "play");
 			pan.classList.toggle("turn", s.cur === p);
 			pan.style.setProperty("--fc", (root.FACTIONS[pl.faction] || {}).color || "#999");
@@ -558,9 +572,9 @@
 			const d = E.DEFS[card.key];
 			// Gegnerische Handkarten nie anzeigen
 			const z = this.zones.get(show) || "";
-			if (z === "hand:" + (1 - this.local) || z.startsWith("deck:")) return;
+			if ((z === "hand:" + (1 - this.local) && !card.rev) || z.startsWith("deck:")) return;
 			box.innerHTML = "";
-			box.appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
+			box.appendChild(CV.detail(d, { power: z.startsWith("row") || (card.rev && card.power !== d.base) ? card.power : undefined, locked: card.locked }));
 			box.classList.remove("hidden");
 			this.$(".log").classList.add("dim");
 		}
@@ -568,7 +582,7 @@
 			const card = this.game.findCard(uid) || (this.choiceCards && this.choiceCards.get(uid));
 			if (!card) return;
 			const z = this.zones.get(uid) || "";
-			if (z === "hand:" + (1 - this.local)) return;
+			if (z === "hand:" + (1 - this.local) && !card.rev) return;
 			const d = E.DEFS[card.key];
 			const ov = h('<div class="detail-ov"><div class="detail-box"></div></div>');
 			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
@@ -902,6 +916,7 @@
 					await this.banner("Runde " + d.round, "images/icons/notif_round_start.png");
 					break;
 				case "turn": {
+					this.hideWaiting();
 					this.render();
 					const mine = d.p === this.local && !this.spectate;
 					this.$(".turn-label").textContent = this.spectate ? g.name(d.p) + " ist am Zug" : mine ? "Dein Zug" : "Gegner ist am Zug";
