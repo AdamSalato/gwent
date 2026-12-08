@@ -15,7 +15,7 @@ def smooth(h, w, sh, sw, seed):
 def streaks(h, w, sh, sw, seed):
     return smooth(h, w, sh, sw, seed)
 
-def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True, streak=0.5, knots=2, blotch=0.0):
+def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True, streak=0.5, knots=2, blotch=0.0, joints=2, joint_len=None, hue=None):
     h, w = (W, H) if vertical else (H, W + 160)
     y = np.linspace(0, 1, h, dtype=np.float32)[:, None]
     warp = smooth(h, w, 5, 6, seed) * 1.2 + smooth(h, w, 12, 30, seed + 1) * .35
@@ -30,6 +30,9 @@ def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True
     t = np.clip(t, 0, 1)[..., None]
     a, b = np.array(c1, np.float32), np.array(c2, np.float32)
     img = a * (1 - t) + b * t
+    if hue is not None:
+        v = smooth(h, w, 2, 6, seed + 9)[..., None]
+        img = img * (1 - v * hue[1]) + np.array(hue[0], np.float32) * v * hue[1]
     # Plankenfugen (waagerecht im Bild)
     if seams and planks > 1:
         for i in range(1, planks):
@@ -40,8 +43,15 @@ def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True
     jr = np.random.default_rng(seed + 5)
     for p in range(planks):
         y0, y1 = int(h * p / planks), int(h * (p + 1) / planks)
-        for _ in range(2 if w > 400 else 0):
-            xx = int(jr.integers(150, w - 150))
+        if w <= 400 or not joints:
+            continue
+        if joint_len:
+            # versetzte Stöße: jede Planke mit eigenem Versatz
+            off = int((p * 0.43 + 0.17) * joint_len) % joint_len
+            xs = list(range(off + 80, w - 80, joint_len))
+        else:
+            xs = [int(jr.integers(150, w - 150)) for _ in range(joints)]
+        for xx in xs:
             img[y0:y1, xx - 1:xx + 1] *= .5
             img[y0:y1, xx + 1:xx + 2] *= 1.1
     # Äste
@@ -102,9 +112,40 @@ def carpet_nilfgaard():
     return shade_edges(im)
 
 def carpet_monsters():
-    a = cloth((122, 20, 18), 21, weave=.05, mottle=.22)
-    a *= (1 - .35 * (np.asarray(tileable(Image.fromarray((smooth(H, W + 160, 3, 40, 22) * 255).astype(np.uint8)))) / 255.0)[..., None] ** 2)
-    return shade_edges(to_im(a), .6, .55)
+    # gleichmäßiger roter Stoff, nur wenige dunkle Flecken, kleine Macken und Risse am Rand
+    a = cloth((126, 22, 19), 21, weave=.05, mottle=.07)
+    # wenige weiche, dunkle Flecken (auch über den Kachelrand hinweg)
+    sp = Image.new("L", (W, H), 0)
+    ds = ImageDraw.Draw(sp)
+    rs = np.random.default_rng(24)
+    for _ in range(11):
+        cx, cy = rs.uniform(0, W), rs.uniform(10, H - 10)
+        rx, ry = rs.uniform(14, 40), rs.uniform(8, 22)
+        v = int(rs.uniform(90, 200))
+        for off in (-W, 0, W):
+            ds.ellipse([cx + off - rx, cy - ry, cx + off + rx, cy + ry], fill=v)
+    sp = np.asarray(sp.filter(ImageFilter.GaussianBlur(9))).astype(np.float32) / 255.0
+    a *= (1 - .6 * sp[..., None])
+    im = to_im(a)
+    d = ImageDraw.Draw(im)
+    r = np.random.default_rng(23)
+    for _ in range(34):
+        x = float(r.uniform(20, W - 20)); top = r.random() < .5
+        y0 = 0 if top else H - 1
+        sgn = 1 if top else -1
+        if r.random() < .55:
+            w_, dep = r.uniform(9, 22), r.uniform(8, 18)
+            d.polygon([(x - w_ / 2, y0), (x + w_ / 2, y0), (x + r.uniform(-3, 3), y0 + sgn * dep)], fill=(36, 8, 6))
+        else:
+            pts = [(x, y0)]
+            for k in range(int(r.integers(3, 6))):
+                px, py = pts[-1]
+                pts.append((px + r.uniform(-8, 8), py + sgn * r.uniform(5, 10)))
+            d.line(pts, fill=(44, 9, 7), width=2)
+    for _ in range(60):
+        x, y = r.uniform(0, W), r.uniform(0, H)
+        d.ellipse([x, y, x + r.uniform(1, 3), y + r.uniform(1, 2)], fill=(70, 14, 11))
+    return shade_edges(im, .55, .5)
 
 def carpet_scoiatael():
     a = cloth((56, 112, 40), 31, weave=.05, mottle=.1)
@@ -151,11 +192,16 @@ def carpet_skellige():
 def main():
     os.makedirs(OUT, exist_ok=True)
     woods = {
-        "nilfgaard": wood((70, 40, 22), (150, 96, 58), 101, grain=.8, fine=.6, streak=.35, knots=1),
-        "monsters": wood((70, 66, 62), (150, 144, 134), 201, grain=1.1, fine=1.2, streak=.9, knots=3, blotch=.25),
-        "scoiatael": wood((92, 62, 34), (168, 124, 78), 301, grain=.9, fine=.7, streak=.45, knots=1),
-        "realms": wood((110, 80, 50), (196, 156, 108), 401, grain=1.0, fine=.8, streak=.5, knots=2),
-        "skellige": wood((34, 24, 18), (104, 76, 54), 501, grain=1.0, fine=.9, streak=.6, vertical=True, planks=25, knots=3),
+        # Nilfgaard: durchgehend glattes Nussbaumholz
+        "nilfgaard": wood((70, 40, 22), (150, 96, 58), 101, grain=.8, fine=.6, streak=.35, knots=1, planks=1, joints=0),
+        # Monster: durchgehendes, graubraunes, stark gemasertes Holz mit Farbschwankungen
+        "monsters": wood((72, 62, 52), (156, 140, 120), 201, grain=1.2, fine=1.4, streak=1.0, knots=4, blotch=.32, planks=1, joints=0, hue=((96, 70, 44), .35)),
+        # Scoia'tael: durchgehendes Brett, etwas rauer
+        "scoiatael": wood((92, 62, 34), (168, 124, 78), 301, grain=.95, fine=.95, streak=.6, knots=2, planks=1, joints=0),
+        # Nördliche Königreiche: Dielen mit deutlich versetzten Stößen
+        "realms": wood((110, 80, 50), (196, 156, 108), 401, grain=1.0, fine=.8, streak=.5, knots=2, planks=2, joint_len=560),
+        # Skellige: breite, senkrechte Planken
+        "skellige": wood((34, 24, 18), (104, 76, 54), 501, grain=1.0, fine=.9, streak=.6, vertical=True, planks=16, knots=3),
         "neutral": wood((86, 56, 32), (140, 96, 60), 601, grain=.9, fine=.7, streak=.5, knots=2),
     }
     for k, im in woods.items():
