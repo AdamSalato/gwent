@@ -49,7 +49,7 @@ MAP = {
 "113203": "Neutral/113203_Skellige_Storm.jpg",
 "113204": "Neutral/113204_Stammelfords_Tremors.jpg",
 "113205": "Neutral/113205_Dimeritium_Bomb.jpg",
-"113206": "Monster/200055_White_Frost.jpg",
+# "113206": White Frost – Quelle ist nur ein Kartenrücken, Bild liegt fest in images/beta/113206.jpg
 "113207": "Neutral/113207_Commanders_Horn.jpg",
 "113208": "Neutral/113208_Vaedermakar.jpg",
 "113209": "Neutral/113209_Alzurs_Double-Cross.jpg",
