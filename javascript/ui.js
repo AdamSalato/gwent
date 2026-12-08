@@ -962,9 +962,11 @@
 			svg.innerHTML = '<defs><marker id="aimHead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 L3 5Z" fill="#bfe4ff"/></marker></defs><path class="glow"/><path class="line" marker-end="url(#aimHead)"/><circle class="dot" r="5"/>';
 			layer.appendChild(svg);
 			const pg = svg.querySelector(".glow"), pl = svg.querySelector(".line"), dot = svg.querySelector(".dot");
-			dot.setAttribute("cx", o.x); dot.setAttribute("cy", o.y);
 			let tx = o.x, ty = o.y - 80;
+			const onBoard = sEl && sEl.isConnected && sEl.closest(".rows, .ppanel, .rspecial");
 			const draw = () => {
+				if (onBoard && sEl.isConnected) o = this.centerOf(sEl);
+				dot.setAttribute("cx", o.x); dot.setAttribute("cy", o.y);
 				const mx = (o.x + tx) / 2, my = Math.min(o.y, ty) - Math.abs(tx - o.x) * .25 - 40;
 				const d = `M${o.x} ${o.y} Q${mx} ${my} ${tx} ${ty}`;
 				pg.setAttribute("d", d); pl.setAttribute("d", d);
@@ -976,8 +978,9 @@
 				draw();
 			};
 			draw();
+			const iv = setInterval(draw, 120);
 			this.el.addEventListener("pointermove", move);
-			return { remove: () => { this.el.removeEventListener("pointermove", move); svg.remove(); } };
+			return { remove: () => { clearInterval(iv); this.el.removeEventListener("pointermove", move); svg.remove(); } };
 		}
 		async wave(d) {
 			const layer = this.vfxLayer();
@@ -1022,7 +1025,16 @@
 			if (/poison|venom|toxin|toxic|acid|gift|säure|spore|blight|seuche/.test(nm)) return "poison";
 			return "arrow";
 		}
-		centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
+		// Mittelpunkt einer Karte an ihrer Zielposition (laufende Einflug-Animationen herausrechnen)
+		centerOf(el) {
+			const r = el.getBoundingClientRect();
+			let dx = 0, dy = 0;
+			if (el.getAnimations && el.getAnimations().length) {
+				const tf = getComputedStyle(el).transform;
+				if (tf && tf !== "none") { try { const m = new DOMMatrixReadOnly(tf); dx = m.e; dy = m.f; } catch (e) {} }
+			}
+			return { x: r.left + r.width / 2 - dx, y: r.top + r.height / 2 - dy, r };
+		}
 		async shoot(d) {
 			if (this.speed < 0.2) return;
 			const g = this.game;

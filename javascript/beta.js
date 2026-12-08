@@ -39,17 +39,22 @@
 		LANG = lang === "en" ? "en" : "de";
 		const C = root.BETA_CARDS || {}, FX = root.BETA_FX || {};
 		const li = LANG === "en" ? 1 : 0;
+		// Korrigierte Kartentexte (Original-Übersetzung missverständlich)
+		const TEXT_FIX = {
+			142303: ["[[swap|Tausche]] eine Karte aus deiner Hand aus und [[boost|verbessere]] diese Einheit um die Basisstärke der ausgetauschten Karte.", "[[swap|Swap]] a card from your hand and [[boost|boost]] self by the swapped card's base power."]
+		};
 		const out = {};
 		for (const id of Object.keys(C)) {
 			const c = C[id];
 			const fx = FX[id] || {};
 			const type = c.ty;
-			const en = plain(c.t[1]);
-			const raw = c.t[li] || c.t[1] || "";
+			const tt = TEXT_FIX[id] || c.t;
+			const en = plain(tt[1]);
+			const raw = tt[li] || tt[1] || "";
 			out["b" + id] = {
 				key: "b" + id, id, beta: true,
 				name: c.n[li] || c.n[1], nameEn: c.n[1], nameDe: c.n[0],
-				text: plain(raw), textEn: en, textRaw: raw, kws: kwKeys(raw).concat(kwKeys(c.t[1]).filter(k => !kwKeys(raw).includes(k))),
+				text: plain(raw), textEn: en, textRaw: raw, kws: kwKeys(raw).concat(kwKeys(tt[1]).filter(k => !kwKeys(raw).includes(k))),
 				quote: (c.fl && (c.fl[li] || c.fl[1])) || "",
 				type, color: c.c, faction: c.f,
 				factions: type === "special" && c.f !== "neutral" ? [c.f] : [],
