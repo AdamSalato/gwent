@@ -119,8 +119,17 @@
 		return [0, 1, 2].includes(r) ? r : best;
 	}
 	const hazardCard = kind => async (g, c, x) => { const r = await enemyRow(g, c, x.p, "Auf welche gegnerische Reihe?", "Which enemy row?"); await g.applyRow(1 - x.p, r, kind, x.p); };
+	// Wahl-Optionen, die im Original eigene Karten sind (werden im Auswahlfenster als Karten gezeigt)
+	const CHOICE_CARDS = {
+		132215: [200175, 200176, 201770], 200062: [201668, 201670, 201669, null], 200222: [201666, 201667], 201603: [201694, 201695],
+		201615: [201715, 201716], 200102: [201717, 201718], 201621: [201719, 201720], 113320: [113403, 113404], 200223: [201562, 201563],
+		201697: [201721, 201722], 201662: [201713, 201714], 201713: [201713, 201714], 201648: [201711, 201712], 201653: [201672, 201673],
+		201598: [201702, 201703], 200067: [201746, 201747]
+	};
 	async function choose(g, c, p, opts, def) {
-		const id = await g.option(p, titleOf(g, c, "Wähle", "Choose"), opts.map((o, i) => ({ id: "o" + i, label: g.L(o.de, o.en) })), "o" + (def || 0));
+		const src = c && CHOICE_CARDS[String(c.key || "").replace(/^b/, "")];
+		if (src && src.length === opts.length) opts.forEach((o, i) => { if (o.card === undefined) o.card = src[i]; });
+		const id = await g.option(p, titleOf(g, c, "Wähle", "Choose"), opts.map((o, i) => Object.assign({ id: "o" + i, label: g.L(o.de, o.en) }, o.card && g.d({ key: "b" + o.card }) ? { card: "b" + o.card } : {})), "o" + (def || 0));
 		const i = Number(String(id).slice(1));
 		return opts[i] || opts[def || 0];
 	}

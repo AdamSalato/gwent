@@ -757,6 +757,21 @@
 				for (const c of shown) { const el = CV.large(g.d(c)); el.classList.add("static"); cardsBox.appendChild(el); }
 				if (shown[0]) this.choiceDetail(g.d(shown[0]));
 				if (req.options.length > 4) btns.classList.add("many"); else btns.classList.remove("many");
+				if (!shown.length && req.options.length && req.options.every(o => o.card && g.d({ key: o.card }))) {
+					// Wahl als Karten anzeigen (z. B. Gaunter O'Dim: Gier / Misstrauen / Vorsicht)
+					for (const o of req.options) {
+						const d = g.d({ key: o.card });
+						const el = CV.large(d);
+						el.classList.add("choice-card");
+						el.title = o.label;
+						el.addEventListener("mouseenter", () => this.choiceDetail(d));
+						el.addEventListener("click", () => { root.Sound.play("card"); modal.classList.add("hidden"); resolve(o.id); });
+						cardsBox.appendChild(el);
+					}
+					this.choiceDetail(g.d({ key: req.options[0].card }));
+					box.querySelector(".hint").textContent = req.hint || "Klicke auf eine Karte.";
+					return;
+				}
 				for (const o of req.options) {
 					const b = h('<button type="button" class="primary"></button>');
 					b.textContent = o.label;
