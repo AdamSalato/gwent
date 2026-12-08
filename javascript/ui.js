@@ -318,10 +318,18 @@
 		// --------------------------------------------------------------- Rendering
 		cardEl(card) {
 			let el = this.els.get(card.uid);
+			if (el && el.dataset.key && el.dataset.key !== card.key) {
+				// Karte hat sich verwandelt (z. B. Wütender Berserker → Wütender Bär): neu aufbauen
+				const old = el;
+				el = CV.small(card);
+				if (old.parentNode) old.parentNode.replaceChild(el, old);
+				this.els.set(card.uid, el);
+			}
 			if (!el) {
 				el = CV.small(card);
 				this.els.set(card.uid, el);
 			}
+			el.dataset.key = card.key;
 			return el;
 		}
 		zoneAnchor(zone) {
@@ -1200,6 +1208,15 @@
 				case "shot":
 					await this.shoot(d);
 					break;
+				case "flash": {
+					this.render();
+					const els = (d.uids || []).map(u => this.els.get(u)).filter(e => e && e.isConnected);
+					els.forEach(e => { e.classList.remove("aura-flash", "k-gold"); void e.offsetWidth; e.classList.add("aura-flash", "k-gold"); });
+					root.Sound.fx("orb");
+					setTimeout(() => els.forEach(e => e.classList.remove("aura-flash", "k-gold")), 900);
+					await this.wait(450);
+					break;
+				}
 				case "wave":
 					this.render();
 					await this.wave(d);

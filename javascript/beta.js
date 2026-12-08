@@ -524,8 +524,10 @@
 			const l = this.locate(c.uid);
 			if (!l) return;
 			const d = E.def(key);
+			const was = this.cardName(c);
 			c.key = key; c.base = d.base; c.power = d.base; c.armor = d.armor; c.locked = false;
-			await this.fx("update");
+			await this.log(was + T(" verwandelt sich in ", " transforms into ") + d.name + ".", { kind: "fx" });
+			await this.fx("flash", { uids: [c.uid] });
 		}
 
 		// ---------- Reiheneffekte
