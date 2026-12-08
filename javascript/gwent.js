@@ -1689,6 +1689,8 @@
 		}
 		async damage(c, n, poison) {
 			if (!this.locate(c.uid) || n <= 0) return;
+			const src = this.pxSrc;
+			if (!poison && src && src.uid !== c.uid) await this.fx("shot", { from: src.uid, to: c.uid, n, type: "dmg", p: src.holder });
 			const a = Math.min(c.armor || 0, n);
 			c.armor = (c.armor || 0) - a;
 			n -= a;
@@ -1737,7 +1739,13 @@
 			await this.log(this.name(p) + " wirft " + this.d(c).name + " ab.");
 			if (this.pxOf(c, "discard").length) await this.runPx(c, "discard", { p, side: p });
 		}
+		// merkt sich die auslösende Karte, damit die Oberfläche Geschosse von ihr aus zeigen kann
 		async pxDo(card, e, ctx) {
+			const pv = this.pxSrc;
+			this.pxSrc = card;
+			try { return await this.pxDoInner(card, e, ctx); } finally { this.pxSrc = pv; }
+		}
+		async pxDoInner(card, e, ctx) {
 			const p = ctx.p, side = ctx.side === undefined ? p : ctx.side, op = 1 - p;
 			const pl = this.s.players[p];
 			const nm = this.d(card).name;

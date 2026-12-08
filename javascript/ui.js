@@ -744,6 +744,7 @@
 			return new Promise(resolve => this.openChoice(req, resolve));
 		}
 		openChoice(req, resolve) {
+			if (req.kind === "cards" && !req.redraw && !req._list && this.canBoardPick(req)) return this.boardPick(req, resolve);
 			const g = this.game;
 			const modal = this.$(".modal");
 			const box = modal.querySelector(".modal-box");
@@ -862,6 +863,207 @@
 			this.choiceCards = null;
 		}
 
+		// --------------------------------------------------------------- Ziel direkt auf dem Spielbrett wählen
+		canBoardPick(req) {
+			const g = this.game;
+			if (!g || !req.options || !req.options.length || (req.source && req.source !== "board")) return false;
+			return req.options.every(u => {
+				const l = g.locate(u);
+				const el = this.els.get(u);
+				return l && l.zone === "row" && el && el.isConnected;
+			});
+		}
+		boardPick(req, resolve) {
+			const g = this.game, root_ = this.el;
+			const opts = req.options.slice();
+			const own = opts.filter(u => (g.findCard(u) || {}).holder === this.local).length;
+			const side = own === opts.length ? "own" : own === 0 ? "enemy" : "both";
+			const sideTxt = { own: "Nur eigene Einheiten", enemy: "Nur gegnerische Einheiten", both: "Eigene oder gegnerische Einheiten" }[side];
+			const picked = new Set();
+			root_.classList.add("board-pick");
+			this.$(".rows-op").classList.toggle("pick-zone", side !== "own");
+			this.$(".rows-me").classList.toggle("pick-zone", side !== "enemy");
+			this.$(".rows-op").classList.toggle("pick-enemy", side !== "own");
+			this.$(".rows-me").classList.toggle("pick-own", side !== "enemy");
+			opts.forEach(u => this.els.get(u).classList.add("pickable"));
+			const bar = h(`<div class="pickbar"><div class="pk-txt"><b></b><span class="pk-side pk-${side}"></span></div><div class="pk-btns"></div></div>`);
+			bar.querySelector("b").textContent = req.title || "Ziel wählen";
+			bar.querySelector(".pk-side").textContent = sideTxt + (req.max > 1 ? " · bis zu " + req.max : "");
+			const btns = bar.querySelector(".pk-btns");
+			let confirm = null;
+			const done = ans => {
+				root_.removeEventListener("click", onClick, true);
+				root_.removeEventListener("contextmenu", onCtx, true);
+				root_.classList.remove("board-pick");
+				["pick-zone", "pick-enemy", "pick-own"].forEach(c => root_.querySelectorAll(".rows." + c).forEach(r => r.classList.remove(c)));
+				root_.querySelectorAll(".card.pickable, .card.picked-t").forEach(c => c.classList.remove("pickable", "picked-t"));
+				bar.remove();
+				if (ans) resolve(ans);
+			};
+			const upd = () => {
+				opts.forEach(u => this.els.get(u) && this.els.get(u).classList.toggle("picked-t", picked.has(u)));
+				if (confirm) { confirm.disabled = picked.size < req.min; confirm.textContent = "Bestätigen (" + picked.size + "/" + req.max + ")"; }
+			};
+			if (req.max > 1) {
+				confirm = h('<button type="button" class="primary"></button>');
+				confirm.onclick = () => done([...picked]);
+				btns.appendChild(confirm);
+			}
+			if (req.min === 0) {
+				const skip = h('<button type="button">Überspringen</button>');
+				skip.onclick = () => done([...picked].slice(0, 0));
+				btns.appendChild(skip);
+			}
+			const list = h('<button type="button" title="Ziele als Kartenliste anzeigen">Liste</button>');
+			list.onclick = () => { done(null); this.openChoice(Object.assign({}, req, { _list: true }), resolve); };
+			btns.appendChild(list);
+			const onClick = e => {
+				if (e.target.closest(".pickbar")) return;
+				const c = e.target.closest(".card.pickable");
+				if (!c) return;
+				e.stopPropagation(); e.preventDefault();
+				const u = Number(c.dataset.uid);
+				root.Sound.play("card");
+				if (req.max === 1) return done([u]);
+				if (picked.has(u)) picked.delete(u); else if (picked.size < req.max) picked.add(u);
+				if (picked.size === req.max && req.min === req.max) return done([...picked]);
+				upd();
+			};
+			const onCtx = e => { if (e.target.closest(".card.pickable")) { /* Rechtsklick = Details wie gewohnt */ } };
+			root_.addEventListener("click", onClick, true);
+			root_.addEventListener("contextmenu", onCtx, true);
+			this.$(".midline").appendChild(bar);
+			upd();
+		}
+
+		// --------------------------------------------------------------- Geschosse & Treffer (Schaden / Verstärkung)
+		vfxLayer() {
+			let l = this.el.querySelector(".vfx-layer");
+			if (!l) { l = document.createElement("div"); l.className = "vfx-layer"; this.el.appendChild(l); }
+			return l;
+		}
+		vfxKind(d, type) {
+			if (type === "boost") return "orb";
+			if (type === "str") return "gold";
+			if (!d) return "arrow";
+			const nm = ((d.nameEn || "") + " " + (d.name || "")).toLowerCase();
+			const cats = (d.cats || []).join(" ").toLowerCase();
+			if (/thunder|lightning|donner|blitz/.test(nm) && !/potion|trank/.test(nm)) return "lightning";
+			if (/lacerate|zerfetz|claw|kralle|maul|frenzy|werewolf|werwolf|wolf|bear|bär|panther|ekimmara|katakan|bruxa|fiend|leshen/.test(nm) || /beast|vampire|werewolf/.test(cats)) return "claw";
+			if (/fire|flame|igni|inferno|burn|blaze|bomb|grenade|dragon|drache|pyro|incinerat|feuer|flamm|brand|explos|heatwave|hitze/.test(nm)) return "fire";
+			if (/poison|venom|toxin|toxic|acid|gift|säure|spore|blight|seuche/.test(nm)) return "poison";
+			return "arrow";
+		}
+		centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
+		async shoot(d) {
+			if (this.speed < 0.2) return;
+			const g = this.game;
+			const tEl = this.els.get(d.to);
+			if (!tEl || !tEl.isConnected) return;
+			const t = this.centerOf(tEl);
+			if (!t.r.width) return;
+			const src = d.from !== undefined ? g.findCard(d.from) : null;
+			const kind = d.kind || this.vfxKind(src ? g.d(src) : null, d.type);
+			let o = null;
+			const sEl = src ? this.els.get(src.uid) : null;
+			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) o = this.centerOf(sEl);
+			if (!o) {
+				const anchor = this.$(d.p === this.local ? ".handbar" : ".ophand");
+				const a = anchor.getBoundingClientRect();
+				o = { x: a.left + a.width / 2, y: d.p === this.local ? a.top : a.bottom };
+			}
+			const layer = this.vfxLayer();
+			const S = root.Sound;
+			if (kind === "lightning") { S.fx("zap"); await this.vfxLightning(layer, t); }
+			else if (kind === "claw") { S.fx("slash"); await this.vfxClaw(layer, t); }
+			else {
+				S.fx(kind === "orb" || kind === "gold" ? "orb" : kind === "fire" ? "fire" : "whoosh");
+				await this.vfxFly(layer, o, t, kind);
+				S.fx(kind === "orb" || kind === "gold" ? "chime" : "hit");
+			}
+			this.vfxBurst(layer, t, kind);
+			if (d.n) this.vfxNum(layer, t, (d.type === "dmg" ? "-" : "+") + d.n, d.type === "dmg" ? "dmg" : "buff");
+			await this.wait(70);
+		}
+		vfxFly(layer, o, t, kind) {
+			const dx = t.x - o.x, dy = t.y - o.y;
+			const dist = Math.hypot(dx, dy);
+			const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+			const el = document.createElement("div");
+			el.className = "vfx-proj k-" + kind;
+			el.innerHTML = '<i class="tail"></i><i class="head"></i>';
+			layer.appendChild(el);
+			const dur = Math.max(170, Math.min(340, dist * 0.42)) * this.speed;
+			const tf = (x, y, s) => `translate(${x}px, ${y}px) rotate(${ang}deg) scaleX(${s})`;
+			const an = el.animate([
+				{ transform: tf(o.x, o.y, .35), opacity: 0 },
+				{ transform: tf(o.x + dx * .15, o.y + dy * .15, 1), opacity: 1, offset: .15 },
+				{ transform: tf(t.x, t.y, 1), opacity: 1 }
+			], { duration: dur, easing: "cubic-bezier(.45,.05,.8,.6)", fill: "forwards" });
+			return an.finished.catch(() => {}).then(() => {
+				el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
+			});
+		}
+		vfxBurst(layer, t, kind) {
+			const b = document.createElement("div");
+			b.className = "vfx-burst k-" + kind;
+			b.style.left = t.x + "px"; b.style.top = t.y + "px";
+			layer.appendChild(b);
+			b.animate([{ transform: "translate(-50%,-50%) scale(.25)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }], { duration: 320 * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => b.remove());
+			const n = kind === "orb" || kind === "gold" ? 7 : 6;
+			for (let i = 0; i < n; i++) {
+				const sp = document.createElement("i");
+				sp.className = "vfx-spark k-" + kind;
+				sp.style.left = t.x + "px"; sp.style.top = t.y + "px";
+				layer.appendChild(sp);
+				const a = Math.random() * Math.PI * 2, r = (t.r.width * .35) + Math.random() * t.r.width * .3;
+				const up = kind === "orb" || kind === "gold" ? -t.r.height * .25 : 0;
+				sp.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r + up}px)) scale(.3)`, opacity: 0 }], { duration: (260 + Math.random() * 160) * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => sp.remove());
+			}
+		}
+		vfxNum(layer, t, text, cls) {
+			const n = document.createElement("div");
+			n.className = "vfx-num " + cls;
+			n.textContent = text;
+			n.style.left = t.x + "px"; n.style.top = t.y + "px";
+			layer.appendChild(n);
+			n.animate([{ transform: "translate(-50%,-30%) scale(.7)", opacity: 0 }, { transform: "translate(-50%,-80%) scale(1.1)", opacity: 1, offset: .2 }, { transform: "translate(-50%,-170%) scale(1)", opacity: 0 }], { duration: 900 * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => n.remove());
+		}
+		vfxLightning(layer, t) {
+			const top = Math.max(0, t.r.top - t.r.height * 1.6);
+			const W = t.r.width * 1.6, H = t.y - top;
+			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			svg.setAttribute("class", "vfx-bolt");
+			svg.setAttribute("width", W); svg.setAttribute("height", H);
+			svg.style.left = (t.x - W / 2) + "px"; svg.style.top = top + "px";
+			const pts = [];
+			const seg = 9;
+			for (let i = 0; i <= seg; i++) pts.push([W / 2 + (i === 0 || i === seg ? 0 : (Math.random() - .5) * W * .55), H * i / seg]);
+			const d = "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+			const br = pts[4];
+			const d2 = `M${br[0].toFixed(1)} ${br[1].toFixed(1)} L${(br[0] + W * .22).toFixed(1)} ${(br[1] + H * .14).toFixed(1)} L${(br[0] + W * .16).toFixed(1)} ${(br[1] + H * .28).toFixed(1)}`;
+			svg.innerHTML = `<path d="${d}" class="glow"/><path d="${d}" class="core"/><path d="${d2}" class="glow thin"/><path d="${d2}" class="core thin"/>`;
+			layer.appendChild(svg);
+			const fl = document.createElement("div");
+			fl.className = "vfx-flash";
+			layer.appendChild(fl);
+			fl.animate([{ opacity: 0 }, { opacity: .35 }, { opacity: 0 }], { duration: 260 * this.speed });
+			setTimeout(() => fl.remove(), 300 * this.speed);
+			return svg.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: .25, offset: .3 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 340 * this.speed, fill: "forwards" }).finished.catch(() => {}).then(() => svg.remove());
+		}
+		vfxClaw(layer, t) {
+			const W = t.r.width * 1.3, H = t.r.height * 1.05;
+			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+			svg.setAttribute("class", "vfx-claw");
+			svg.setAttribute("width", W); svg.setAttribute("height", H);
+			svg.setAttribute("viewBox", "0 0 100 100");
+			svg.setAttribute("preserveAspectRatio", "none");
+			svg.style.left = (t.x - W / 2) + "px"; svg.style.top = (t.y - H / 2) + "px";
+			svg.innerHTML = [0, 1, 2].map(i => `<path d="M${18 + i * 22} 6 Q${34 + i * 22} 50 ${44 + i * 22} 94" pathLength="100" class="cl" style="animation-delay:${i * 45}ms"/>`).join("");
+			layer.appendChild(svg);
+			return new Promise(res => setTimeout(() => { res(); setTimeout(() => svg.remove(), 260); }, 230 * this.speed));
+		}
+
 		// --------------------------------------------------------------- Effekte (vom Spiel)
 		async fx(type, d, g) {
 			if (!this.game || (g && g !== this.game)) return;
@@ -914,6 +1116,9 @@
 				case "anims":
 					this.render();
 					await Promise.all(d.uids.map(u => this.animCard(u, d.name)));
+					break;
+				case "shot":
+					await this.shoot(d);
 					break;
 				case "scorch":
 					S.play("scorch");

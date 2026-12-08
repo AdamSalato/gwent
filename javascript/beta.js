@@ -215,6 +215,7 @@
 		// ---------- Stärke
 		async damage(t, n, src, o = {}) {
 			if (!t || n <= 0 || !this.onBoard(t) || t.amb) return 0;
+			if (src && src.uid !== undefined && src.uid !== t.uid && !o.noShot) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "dmg", p: this.ownerOf(src) });
 			let rest = n;
 			if (t.armor > 0 && !o.pierce) {
 				const a = Math.min(t.armor, rest);
@@ -232,6 +233,7 @@
 		}
 		async boost(t, n, src) {
 			if (!t || n <= 0) return;
+			if (this.onBoard(t) && src && src.uid !== undefined && src.uid !== t.uid) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
 			if (this.onBoard(t)) { const b = t.power; t.power += n; await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 			else t.power += n;
 		}

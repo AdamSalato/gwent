@@ -23,6 +23,44 @@
 				if (pr && pr.catch) pr.catch(() => {});
 			} catch (e) { /* ignorieren */ }
 		},
+		// Kurze, dezente Effekt-Sounds per Web Audio (ohne Dateien): whoosh, hit, orb, chime, zap, slash, fire
+		fx(name, opts = {}) {
+			const st = root.Store.settings;
+			if (!st.sfx || !unlocked) return;
+			try {
+				const ac = Sound.ac || (Sound.ac = new (root.AudioContext || root.webkitAudioContext)());
+				if (ac.state === "suspended") ac.resume();
+				const vol = (st.sfxVol / 100) * (opts.vol || 1) * 0.5;
+				const t0 = ac.currentTime;
+				const out = ac.createGain(); out.gain.value = vol; out.connect(ac.destination);
+				const noise = dur => {
+					const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate);
+					const ch = b.getChannelData(0);
+					for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+					const s = ac.createBufferSource(); s.buffer = b; return s;
+				};
+				const env = (g, a, peak, dec) => { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec); };
+				const tone = (type, f0, f1, a, peak, dec, dest = out) => {
+					const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + a + dec);
+					const g = ac.createGain(); env(g, a, peak, dec); o.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + a + dec + .05);
+				};
+				const nz = (dur, ftype, f0, f1, q, a, peak, dec) => {
+					const s = noise(dur); const f = ac.createBiquadFilter(); f.type = ftype; f.Q.value = q;
+					f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+					const g = ac.createGain(); env(g, a, peak, dec); s.connect(f); f.connect(g); g.connect(out); s.start(t0); s.stop(t0 + dur);
+				};
+				switch (name) {
+					case "whoosh": nz(.24, "bandpass", 700, 2600, 1.2, .06, .5, .17); break;
+					case "fire": nz(.3, "lowpass", 500, 1800, .7, .05, .6, .24); nz(.3, "bandpass", 1200, 400, 2, .08, .25, .2); break;
+					case "hit": tone("sine", 160, 60, .005, .7, .16); nz(.08, "highpass", 1800, 900, .7, .002, .35, .07); break;
+					case "orb": tone("sine", 520, 880, .04, .18, .22); nz(.22, "bandpass", 1500, 3000, 3, .05, .12, .16); break;
+					case "chime": tone("sine", 1320, 1300, .005, .22, .5); tone("sine", 1980, 1960, .005, .1, .35); break;
+					case "zap": nz(.32, "highpass", 2500, 5000, .8, .003, .55, .3); tone("sawtooth", 140, 50, .003, .18, .25); break;
+					case "slash": nz(.12, "bandpass", 2600, 5200, 1.5, .01, .45, .1); setTimeout(() => Sound.fx("slash2", opts), 55); break;
+					case "slash2": nz(.12, "bandpass", 3000, 6000, 1.5, .01, .35, .1); break;
+				}
+			} catch (e) { /* ignorieren */ }
+		},
 		unlock() {
 			if (unlocked) return;
 			unlocked = true;
