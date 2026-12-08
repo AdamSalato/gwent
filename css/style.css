@@ -899,3 +899,5 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 		radial-gradient(ellipse 4% 22% at 91% 20%, rgba(40, 24, 12, .35), transparent),
 		var(--col) left top / var(--S) 100% no-repeat, var(--mid) var(--wx, 0) center / auto 100% repeat-x, #333;
 }
+/* Reihensymbol nur noch rechts, nicht mehr in der Mitte */
+.rcards > .rowicon { display: none; }
