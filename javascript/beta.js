@@ -171,7 +171,7 @@
 			const sc = o.score || (() => 0);
 			const ranked = pool.map(c => ({ c, v: sc(c) })).sort((a, b) => b.v - a.v);
 			const suggest = ranked.filter(x => x.v > -1e8).slice(0, n).map(x => x.c.uid);
-			return this.pick(p, pool, { min: o.min !== undefined ? o.min : Math.min(n, pool.length), max: n, source: o.source || "board", purpose: o.purpose || "pick", title: o.title || T("Ziel wählen", "Choose a target"), extra: { suggest } });
+			return this.pick(p, pool, { min: o.min !== undefined ? o.min : Math.min(n, pool.length), max: n, source: o.source || "board", purpose: o.purpose || "pick", title: o.title || T("Ziel wählen", "Choose a target"), extra: { suggest, src: this.actor ? this.actor.uid : undefined } });
 		}
 		async target1(p, pool, o = {}) { return (await this.target(p, pool, o))[0] || null; }
 		dmgScore(n, p) { return c => { const eff = Math.min(c.power + c.armor, n); const kill = c.power + c.armor <= n; return (c.holder === p ? -1 : 1) * (eff + (kill ? 3 + c.power * 0.2 : 0)); }; }
@@ -208,10 +208,13 @@
 				if (!l) continue;
 				if (l.zone === "row" && c.locked) continue;
 				if (l.zone === "row" && c.amb && f.amb !== ev) continue;
-				await f.on[ev](this, c, data);
+				{ const pa = this.actor; this.actor = c; try { await f.on[ev](this, c, data); } finally { this.actor = pa; } }
 			}
 		}
 
+		// Namen für den Verlauf (verdeckte Karten bleiben verdeckt)
+		cardName(c) { return c ? (c.amb ? T("Verdeckte Karte", "Face-down card") : this.d(c).name) : "?"; }
+		fxName(src, t) { return src && src.uid !== undefined && src.key && (!t || src.uid !== t.uid) ? this.cardName(src) + " → " : ""; }
 		// ---------- Stärke
 		async damage(t, n, src, o = {}) {
 			if (!t || n <= 0 || !this.onBoard(t) || t.amb) return 0;
@@ -225,16 +228,17 @@
 			const before = t.power;
 			t.power -= rest;
 			if (rest > 0) t.hurt = true;
+			await this.log(this.fxName(src, t) + this.cardName(t) + ": " + (rest > 0 ? rest + T(" Schaden", " damage") : "") + (n - rest > 0 ? (rest > 0 ? ", " : "") + (n - rest) + T(" auf Rüstung", " to armor") : "") + " (" + before + " → " + t.power + ").", { kind: "dmg", p: src ? this.ownerOf(src) : undefined });
 			await this.fx("anims", { uids: [t.uid], name: "seize" });
 			if (rest > 0 || n > 0) await this.emit("damaged", { card: t, n: rest, raw: n, src, before });
 			if (t.power !== before) await this.emit("powerChanged", { card: t, delta: t.power - before });
 			if (t.power <= 0 && this.onBoard(t)) await this.destroy(t, { src });
 			return Math.min(rest, before);
 		}
-		async boost(t, n, src) {
+		async boost(t, n, src, o = {}) {
 			if (!t || n <= 0) return;
-			if (this.onBoard(t) && src && src.uid !== undefined && src.uid !== t.uid) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
-			if (this.onBoard(t)) { const b = t.power; t.power += n; await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
+			if (this.onBoard(t) && src && src.uid !== undefined && src.uid !== t.uid && !o.noShot) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
+			if (this.onBoard(t)) { const b = t.power; t.power += n; if (!o.noShot) await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " boosted by ") + n + T(" verbessert", "") + " (" + b + " → " + t.power + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined }); await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 			else t.power += n;
 		}
 		async strengthen(t, n) {
@@ -311,6 +315,7 @@
 			if (!l) return;
 			const d = this.d(c);
 			this.row(l.side, l.r).cards.splice(l.i, 1);
+			await this.log(this.cardName(c) + T(" wird zerstört.", " is destroyed."), { kind: "kill", p: o.src ? this.ownerOf(o.src) : undefined });
 			await this.fx("scorch", { uids: [c.uid] });
 			const locked = c.locked;
 			const owner = this.ownerOf(c);
@@ -318,7 +323,7 @@
 			else { this.resetCard(c); c.power = c.base; this.s.players[owner].grave.push(c); c.holder = owner; }
 			await this.fx("update");
 			const f = d.fx;
-			if (f.deathwish && !locked && !o.noDw) await f.deathwish(this, c, { side: l.side, r: l.r, i: l.i, p: l.side });
+			if (f.deathwish && !locked && !o.noDw) { const pa = this.actor; this.actor = c; try { await f.deathwish(this, c, { side: l.side, r: l.r, i: l.i, p: l.side }); } finally { this.actor = pa; } }
 			await this.emit("destroyed", { card: c, side: l.side, r: l.r, i: l.i, src: o.src });
 		}
 		toBanish(c) { if (this.locate(c.uid)) this.detach(c); (this.s.banished = this.s.banished || []).push({ uid: c.uid, key: c.key }); }
@@ -366,7 +371,7 @@
 			if (!this.onBoard(card)) return;
 			if (o.deploy !== false && d.fx.deploy && !card.locked) {
 				if (d.fx.single && card.used) { /* Single-Use bereits verbraucht */ }
-				else { if (d.fx.single) card.used = true; await d.fx.deploy(this, card, { p, side, from: o.from || "hand", crewed: d.crewed && this.crewed(card), o }); }
+				else { if (d.fx.single) card.used = true; const pa = this.actor; this.actor = card; try { await d.fx.deploy(this, card, { p, side, from: o.from || "hand", crewed: d.crewed && this.crewed(card), o }); } finally { this.actor = pa; } }
 			}
 			// Merker für spätere Effekte (Beschwörungskreis, Xavier Moran, Olaf)
 			if (this.bs(card) && !d.spy) this.s.lastUnit = card.key;
@@ -380,8 +385,11 @@
 			card.holder = p;
 			const cancel = { on: false };
 			if (this.bs(card) && o.from !== "spawn") await this.emit("specialPre", { card, p, cancel });
-			if (!cancel.on && d.fx.play) await d.fx.play(this, card, { p, from: o.from || "hand", o });
-			else if (!cancel.on && d.fx.deploy) await d.fx.deploy(this, card, { p, from: o.from || "hand", o });
+			const pa = this.actor; this.actor = card;
+			try {
+				if (!cancel.on && d.fx.play) await d.fx.play(this, card, { p, from: o.from || "hand", o });
+				else if (!cancel.on && d.fx.deploy) await d.fx.deploy(this, card, { p, from: o.from || "hand", o });
+			} finally { this.actor = pa; }
 			if (!this.locate(card.uid)) {
 				if (card.token || d.doomed || o.from === "spawn" || o.banish) this.toBanish(card);
 				else { this.resetCard(card); this.s.players[this.ownerOf(card)].grave.push(card); }
@@ -601,6 +609,16 @@
 				card.holder = p;
 				delete card.rev;
 				const d = this.d(card);
+				if (d.fx.ambush && d.type !== "special") {
+					// Hinterhalt: verdeckt ausspielen – der Gegner erfährt nur die Reihe
+					await this.fx("play", { p, uid: card.uid, key: card.key, hidden: true });
+					await this.log(this.name(p) + T(" spielt eine verdeckte Karte", " plays a face-down card") + (a.row ? " (" + this.rowName(a.row.r) + ")" : "") + ".", { p, kind: "play", hiddenKey: card.key });
+					card.amb = true;
+					await this.place(card, a.row.side, a.row.r, a.pos, { from: "hand" });
+					if (d.fx.ambushInit) await d.fx.ambushInit(this, card, { p });
+					await this.fx("update");
+					return;
+				}
 				await this.fx("play", { p, uid: card.uid, key: card.key });
 				await this.log(this.name(p) + T(" spielt ", " plays ") + d.name + (d.type !== "special" ? " [" + card.power + "]" + (a.row ? " (" + (a.row.side !== p ? T("gegnerische ", "enemy ") : "") + this.rowName(a.row.r) + ")" : "") : "") + ".", { p, key: card.key, kind: "play" });
 				if (d.type === "special") return this.playSpecial(p, card, { from: "hand" });
@@ -736,8 +754,10 @@
 			for (const c of this.units(p).slice()) {
 				if (!this.onBoard(c) || c.locked) continue;
 				const f = this.fxOf(c);
-				if (c.tmr > 0) { c.tmr--; if (c.tmr === 0 && f.timer) { await f.timer(this, c, { p }); continue; } }
+				this.actor = c;
+				if (c.tmr > 0) { c.tmr--; if (c.tmr === 0 && f.timer) { await f.timer(this, c, { p }); this.actor = null; continue; } }
 				if (f.turnStart && !c.amb) await f.turnStart(this, c, { p });
+				this.actor = null;
 			}
 			for (const c of this.s.players[p].grave.slice()) { const f = this.fxOf(c); if (f.graveTurnStart) await f.graveTurnStart(this, c, { p }); }
 			for (const c of this.s.players[p].deck.slice()) { const f = this.fxOf(c); if (f.deckTurnStart) await f.deckTurnStart(this, c, { p }); }
@@ -747,7 +767,7 @@
 			for (const c of this.units(p).slice()) {
 				if (!this.onBoard(c) || c.locked || c.amb) continue;
 				const f = this.fxOf(c);
-				if (f.turnEnd) await f.turnEnd(this, c, { p });
+				if (f.turnEnd) { this.actor = c; await f.turnEnd(this, c, { p }); this.actor = null; }
 			}
 			for (const c of this.s.players[p].grave.slice()) { const f = this.fxOf(c); if (f.graveTurnEnd) await f.graveTurnEnd(this, c, { p }); }
 			await this.emit("turnEnd", { p });
@@ -767,6 +787,9 @@
 			await this.log(T("Runde ", "Round ") + s.round + ": " + t[0] + " : " + t[1] + " – " + (winner === null ? T("Unentschieden – beide gewinnen die Runde", "Draw – both win the round") : this.name(winner) + T(" gewinnt", " wins")) + ".", { kind: "round" });
 			// „Wann immer du eine Runde verlierst“
 			for (let p = 0; p < 2; p++) if (winner === 1 - p) for (const c of this.units(p).slice()) { const f = this.fxOf(c); if (f.lostRound && !c.locked) await f.lostRound(this, c, { p }); }
+			// Nach der letzten Runde bleibt das Brett liegen (Spielende)
+			if (s.over) { await this.fx("update"); return; }
+			const toGrave = [];
 			for (let side = 0; side < 2; side++) for (let r = 0; r < 3; r++) {
 				const row = this.row(side, r);
 				for (const o of row.special.splice(0)) this.toBanish(o);
@@ -775,10 +798,12 @@
 					row.cards.splice(row.cards.indexOf(c), 1);
 					const d = this.d(c);
 					if (d.doomed || c.token || c.doom) this.toBanish(c);
-					else { const o = this.ownerOf(c); this.resetCard(c); c.holder = o; s.players[o].grave.push(c); }
+					else { const o = this.ownerOf(c); this.resetCard(c); c.holder = o; s.players[o].grave.push(c); toGrave.push(c); }
 				}
 			}
 			await this.fx("update");
+			// Karten, die reagieren, wenn sie am Rundenende auf den Friedhof kommen (z. B. Morkvarg)
+			for (const c of toGrave) { const f = this.fxOf(c); const z = this.locate(c.uid); if (f.roundGrave && z && z.zone === "grave") await f.roundGrave(this, c, { p: this.ownerOf(c) }); }
 		}
 
 		// ---------- KI-Hilfen

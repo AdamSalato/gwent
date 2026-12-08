@@ -579,6 +579,13 @@
 			const z = this.zones.get(show) || "";
 			if ((z === "hand:" + (1 - this.local) && !card.rev) || z.startsWith("deck:")) return;
 			box.innerHTML = "";
+			if (card.amb && card.holder !== this.local && !this.spectate) {
+				// verdeckte Karte des Gegners: keine Details verraten
+				box.innerHTML = '<div class="insp-hidden"><b>Verdeckte Karte</b><span>Hinterhalt – wird aufgedeckt, sobald ihre Bedingung eintritt.</span></div>';
+				box.classList.remove("hidden");
+				this.$(".log").classList.add("dim");
+				return;
+			}
 			box.appendChild(CV.detail(d, { power: z.startsWith("row") || (card.rev && card.power !== d.base) ? card.power : undefined, locked: card.locked }));
 			box.classList.remove("hidden");
 			this.$(".log").classList.add("dim");
@@ -588,6 +595,7 @@
 			if (!card) return;
 			const z = this.zones.get(uid) || "";
 			if (z === "hand:" + (1 - this.local) && !card.rev) return;
+			if (card.amb && card.holder !== this.local && !this.spectate) return;
 			const d = E.DEFS[card.key];
 			const ov = h('<div class="detail-ov"><div class="detail-box"></div></div>');
 			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
@@ -891,7 +899,7 @@
 			bar.querySelector(".pk-side").textContent = sideTxt + (req.max > 1 ? " · bis zu " + req.max : "");
 			const btns = bar.querySelector(".pk-btns");
 			let confirm = null;
-			const done = ans => {
+			let done = ans => {
 				root_.removeEventListener("click", onClick, true);
 				root_.removeEventListener("contextmenu", onCtx, true);
 				root_.classList.remove("board-pick");
@@ -932,11 +940,71 @@
 			const onCtx = e => { if (e.target.closest(".card.pickable")) { /* Rechtsklick = Details wie gewohnt */ } };
 			root_.addEventListener("click", onClick, true);
 			root_.addEventListener("contextmenu", onCtx, true);
+			// Blauer Zielpfeil von der auslösenden Karte zur Maus
+			const arrow = this.aimArrow(req.src);
+			const prevDone = done;
+			done = ans => { if (arrow) arrow.remove(); prevDone(ans); };
 			this.$(".midline").appendChild(bar);
 			upd();
 		}
 
 		// --------------------------------------------------------------- Geschosse & Treffer (Schaden / Verstärkung)
+		aimArrow(srcUid) {
+			const g = this.game;
+			let o = null;
+			const sEl = srcUid !== undefined ? this.els.get(srcUid) : null;
+			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) o = this.centerOf(sEl);
+			if (!o) { const a = this.$(".handbar").getBoundingClientRect(); o = { x: a.left + a.width / 2, y: a.top }; }
+			const layer = this.vfxLayer();
+			const NS = "http://www.w3.org/2000/svg";
+			const svg = document.createElementNS(NS, "svg");
+			svg.setAttribute("class", "vfx-aim");
+			svg.innerHTML = '<defs><marker id="aimHead" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L10 5 L0 10 L3 5Z" fill="#bfe4ff"/></marker></defs><path class="glow"/><path class="line" marker-end="url(#aimHead)"/><circle class="dot" r="5"/>';
+			layer.appendChild(svg);
+			const pg = svg.querySelector(".glow"), pl = svg.querySelector(".line"), dot = svg.querySelector(".dot");
+			dot.setAttribute("cx", o.x); dot.setAttribute("cy", o.y);
+			let tx = o.x, ty = o.y - 80;
+			const draw = () => {
+				const mx = (o.x + tx) / 2, my = Math.min(o.y, ty) - Math.abs(tx - o.x) * .25 - 40;
+				const d = `M${o.x} ${o.y} Q${mx} ${my} ${tx} ${ty}`;
+				pg.setAttribute("d", d); pl.setAttribute("d", d);
+			};
+			const move = e => {
+				const c = e.target.closest && e.target.closest(".card.pickable");
+				if (c) { const r = c.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; svg.classList.add("lock"); }
+				else { tx = e.clientX; ty = e.clientY; svg.classList.remove("lock"); }
+				draw();
+			};
+			draw();
+			this.el.addEventListener("pointermove", move);
+			return { remove: () => { this.el.removeEventListener("pointermove", move); svg.remove(); } };
+		}
+		async wave(d) {
+			const layer = this.vfxLayer();
+			const g = this.game;
+			const src = d.from !== undefined ? g.findCard(d.from) : null;
+			const sEl = src ? this.els.get(src.uid) : null;
+			let o;
+			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width) o = this.centerOf(sEl);
+			else { const a = this.$(d.p === this.local ? ".handbar" : ".ophand").getBoundingClientRect(); o = { x: a.left + a.width / 2, y: a.top + a.height / 2 }; }
+			const kind = d.kind === "str" ? "gold" : "orb";
+			root.Sound.fx("orb"); setTimeout(() => root.Sound.fx("chime"), 180);
+			if (this.speed >= 0.2) {
+				const ring = document.createElement("div");
+				ring.className = "vfx-wave k-" + kind;
+				ring.style.left = o.x + "px"; ring.style.top = o.y + "px";
+				layer.appendChild(ring);
+				ring.animate([{ transform: "translate(-50%,-50%) scale(.1)", opacity: .95 }, { transform: "translate(-50%,-50%) scale(1)", opacity: 0 }], { duration: 750 * this.speed, easing: "cubic-bezier(.2,.6,.3,1)", fill: "forwards" }).finished.catch(() => {}).then(() => ring.remove());
+			}
+			await this.wait(160);
+			const els = (d.uids || []).map(u => this.els.get(u)).filter(e => e && e.isConnected);
+			const pile = this.$(".piles." + (d.p === this.local ? "me" : "op") + " .pile.deck");
+			if (d.deck && pile) els.push(pile);
+			els.forEach(e => { e.classList.remove("aura-flash", "k-gold"); void e.offsetWidth; e.classList.add("aura-flash"); if (kind === "gold") e.classList.add("k-gold"); });
+			if (d.deck && pile && d.n) { const r = pile.getBoundingClientRect(); this.vfxNum(layer, { x: r.left + r.width / 2, y: r.top + r.height * .4 }, "+" + d.n + " ×" + d.deck, "buff"); }
+			setTimeout(() => els.forEach(e => e.classList.remove("aura-flash", "k-gold")), 900);
+			await this.wait(380);
+		}
 		vfxLayer() {
 			let l = this.el.querySelector(".vfx-layer");
 			if (!l) { l = document.createElement("div"); l.className = "vfx-layer"; this.el.appendChild(l); }
@@ -1101,7 +1169,7 @@
 				}
 				case "play":
 					this.hideWaiting();
-					if (d.p !== this.local || this.spectate) await this.showPlayed(d.key, d.p);
+					if ((d.p !== this.local || this.spectate) && !(d.hidden && !this.spectate)) await this.showPlayed(d.key, d.p);
 					break;
 				case "leader": {
 					const pl = g.s.players[d.p];
@@ -1119,6 +1187,10 @@
 					break;
 				case "shot":
 					await this.shoot(d);
+					break;
+				case "wave":
+					this.render();
+					await this.wave(d);
 					break;
 				case "scorch":
 					S.play("scorch");
@@ -1199,7 +1271,7 @@
 			row.textContent = d.text;
 			if (d.key) row.dataset.key = d.key;
 			list.appendChild(row);
-			while (list.children.length > 120) list.firstChild.remove();
+			while (list.children.length > 400) list.firstChild.remove();
 			list.scrollTop = list.scrollHeight;
 		}
 		async animCard(uid, name, scorch) {
@@ -1275,11 +1347,14 @@
 			end.innerHTML = `<div class="end-box"><div class="end-title">${title}</div><div class="end-sub">${sub}</div>
 				<table class="end-table"><tr><th></th><th>Runde 1</th><th>Runde 2</th><th>Runde 3</th></tr>${rows}</table>
 				<div class="end-btns">${this.opts.rematch !== false ? '<button type="button" class="primary" data-act="rematch">Revanche</button>' : ""}
-				<button type="button" data-act="menu">Hauptmenü</button></div><div class="end-note"></div></div>`;
+				<button type="button" data-act="menu">Hauptmenü</button><button type="button" data-act="mini" title="Fenster verkleinern, um Brett und Verlauf anzusehen">Brett ansehen</button></div><div class="end-note"></div></div>
+				<div class="end-mini"><span class="em-title">${title}</span><button type="button" data-act="maxi">Ergebnis anzeigen</button><button type="button" data-act="menu">Hauptmenü</button></div>`;
 			end.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
 				const a = b.dataset.act;
 				if (a === "rematch" && this.opts.onRematch) this.opts.onRematch(b);
 				if (a === "menu" && this.opts.onExit) this.opts.onExit();
+				if (a === "mini") end.classList.add("mini");
+				if (a === "maxi") end.classList.remove("mini");
 			}));
 			end.classList.remove("hidden");
 		}

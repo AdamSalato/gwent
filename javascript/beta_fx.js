@@ -84,16 +84,34 @@
 	// Erschaffen
 	const createOf = (f, o = {}) => async (g, c, x) => { await g.create(x.p, g.pool(f), Object.assign({ title: titleOf(g, c, "Erschaffen", "Create") }, o)); };
 	// Hand/Deck/Feld: alle (anderen) Karten mit Kategorie kräftigen
+	// Energiewelle für Effekte auf Feld, Hand und Deck (Anzeige + Verlauf)
+	async function waveFx(g, c, p, board, hand, deck, n, kind) {
+		if (!board.length && !hand.length && !deck.length) return;
+		await g.fx("wave", { from: c && c.uid, p, uids: board.concat(hand).map(u => u.uid), deck: deck.length, n, kind });
+		const parts = [];
+		if (board.length) parts.push(board.length + g.L(" auf dem Feld", " on the board"));
+		if (hand.length) parts.push(hand.length + g.L(" auf der Hand", " in hand"));
+		if (deck.length) parts.push(deck.length + g.L(" im Deck", " in the deck"));
+		await g.log((c ? g.d(c).name + ": " : "") + (kind === "str" ? g.L("kräftigt ", "strengthens ") : g.L("verbessert ", "boosts ")) + parts.join(", ") + g.L(" um ", " by ") + n + ".", { p, kind: "fx" });
+	}
 	async function strengthenAll(g, c, p, f, n) {
 		const pl = g.s.players[p];
-		for (const u of g.units(p, true)) if (u !== c && f(g.d(u))) await g.strengthen(u, n);
-		for (const z of [pl.hand, pl.deck]) for (const u of z) if (u !== c && g.d(u).type !== "special" && f(g.d(u))) { u.base += n; u.power += n; }
+		const board = g.units(p, true).filter(u => u !== c && f(g.d(u)));
+		const hand = pl.hand.filter(u => u !== c && g.d(u).type !== "special" && f(g.d(u)));
+		const deck = pl.deck.filter(u => u !== c && g.d(u).type !== "special" && f(g.d(u)));
+		await waveFx(g, c, p, board, hand, deck, n, "str");
+		for (const u of board) await g.strengthen(u, n);
+		for (const u of hand.concat(deck)) { u.base += n; u.power += n; }
 		await g.fx("update");
 	}
 	async function boostEverywhere(g, c, p, f, n) {
 		const pl = g.s.players[p];
-		for (const u of g.units(p, true)) if (u !== c && f(g.d(u), u)) await g.boost(u, n, c);
-		for (const z of [pl.hand, pl.deck]) for (const u of z) if (u !== c && g.d(u).type !== "special" && f(g.d(u), u)) u.power += n;
+		const board = g.units(p, true).filter(u => u !== c && f(g.d(u), u));
+		const hand = pl.hand.filter(u => u !== c && g.d(u).type !== "special" && f(g.d(u), u));
+		const deck = pl.deck.filter(u => u !== c && g.d(u).type !== "special" && f(g.d(u), u));
+		await waveFx(g, c, p, board, hand, deck, n, "boost");
+		for (const u of board) await g.boost(u, n, c, { noShot: true });
+		for (const u of hand.concat(deck)) u.power += n;
 		await g.fx("update");
 	}
 	// Reihenwahl (gegnerisch)
@@ -653,7 +671,8 @@
 	X[152206] = { deploy: spawnOne([113312, 113401, 200021]) };
 	X[152207] = { deploy: async (g, c, x) => { const t = await dealTo(g, c, x.p, g.all().filter(u => u !== c), 6); if (t && !g.onBoard(t)) { const h = g.randOf(g.highest(g.s.players[x.p].grave.filter(d => g.d(d).type !== "special").map(d => d)))[0]; if (h) { h.base += 3; h.power += 3; } } } };
 	X[152208] = { deploy: selfDmg(1) };
-	X[152209] = { discarded: async (g, c, x) => { await g.resurrect(g.ownerOf(c), c, { random: true }); if (g.onBoard(c)) await g.weaken(c, Math.floor(c.base / 2)); }, deathwish: async (g, c, x) => { const z = g.locate(c.uid); if (!z || z.zone !== "grave") return; await g.resurrect(g.ownerOf(c), c, { r: x.r, pos: x.i }); if (g.onBoard(c)) await g.weaken(c, Math.floor(c.base / 2)); } };
+	// Morkvarg: kommt nach Verwerfen, Zerstören und auch nach dem Abräumen am Rundenende zurück; Stärke danach halbiert (abgerundet)
+	X[152209] = { discarded: async (g, c, x) => { await g.resurrect(g.ownerOf(c), c, { random: true }); if (g.onBoard(c)) await g.weaken(c, Math.ceil(c.base / 2)); }, deathwish: async (g, c, x) => { const z = g.locate(c.uid); if (!z || z.zone !== "grave") return; await g.resurrect(g.ownerOf(c), c, { r: x.r, pos: x.i }); if (g.onBoard(c)) await g.weaken(c, Math.ceil(c.base / 2)); }, roundGrave: async (g, c, x) => { await g.resurrect(g.ownerOf(c), c, { random: true }); if (g.onBoard(c)) await g.weaken(c, Math.ceil(c.base / 2)); } };
 	X[152211] = { deploy: res(d => isBS(d) && unitDef(d) && d.cats.some(k => k.startsWith("Clan"))) };
 	X[152213] = { deploy: async (g, c, x) => { await g.draw(x.p, 1); const t = await g.target1(x.p, g.s.players[x.p].hand.slice(), { any: true, source: "hand", purpose: "discard", title: titleOf(g, c, "Karte abwerfen", "Discard a card"), score: h => (g.fxOf(h).discarded || (g.fxOf(h).on && g.fxOf(h).on.discarded) ? 10 : 0) - g.cardValue(g.d(h)) }); if (t) await g.discard(x.p, t); } };
 	X[152214] = { single: true, deploy: async (g, c, x) => { const pool = g.topCards(x.p, 2); if (!pool.length) return; const keep = await g.target1(x.p, pool, { any: true, source: "deck", purpose: "toHand", title: titleOf(g, c, "Eine ziehen, die andere abwerfen", "Draw one, discard the other"), score: d => g.cardValue(g.d(d)) - (g.fxOf(d).discarded ? 10 : 0) }); if (keep) { g.detach(keep); g.s.players[x.p].hand.push(keep); await g.fx("draw", { p: x.p, n: 1 }); } const other = pool.find(d => d !== keep); if (other) await g.discard(x.p, other); } };

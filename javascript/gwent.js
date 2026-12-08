@@ -1617,7 +1617,8 @@
 			}
 			await this.fx("roundEnd", { winner, scores: t, nilfDraw, round: s.round });
 			await this.log("Runde " + s.round + ": " + t[0] + " : " + t[1] + " – " + (winner === null ? "Unentschieden" : this.name(winner) + " gewinnt" + (nilfDraw ? " (Nilfgaard)" : "")) + ".", { kind: "round" });
-			// Feld räumen
+			// Feld räumen (nach der letzten Runde bleibt das Brett liegen)
+			if (s.over) { this.recalc(); await this.fx("update"); return; }
 			for (let side = 0; side < 2; side++) {
 				for (let r = 0; r < 3; r++) {
 					const row = this.row(side, r);
@@ -1691,6 +1692,7 @@
 			if (!this.locate(c.uid) || n <= 0) return;
 			const src = this.pxSrc;
 			if (!poison && src && src.uid !== c.uid) await this.fx("shot", { from: src.uid, to: c.uid, n, type: "dmg", p: src.holder });
+			await this.log((poison ? "Gift → " : src && src.uid !== c.uid ? this.d(src).name + " → " : "") + this.d(c).name + ": " + n + " Schaden.", { kind: "dmg", p: src ? src.holder : undefined });
 			const a = Math.min(c.armor || 0, n);
 			c.armor = (c.armor || 0) - a;
 			n -= a;
@@ -2082,7 +2084,7 @@
 			const max = Math.min(o.max === undefined ? 1 : o.max, pool.length);
 			const min = Math.min(o.min === undefined ? 1 : o.min, max);
 			if (max <= 0) return [];
-			const req = Object.assign({ kind: "cards", source: o.source || "board", purpose: o.purpose || "pick", title: o.title || "Auswahl", hint: o.hint, options: pool.map(c => c.uid), min, max }, o.extra || {});
+			const req = Object.assign({ kind: "cards", source: o.source || "board", purpose: o.purpose || "pick", title: o.title || "Auswahl", hint: o.hint, options: pool.map(c => c.uid), min, max, src: this.pxSrc ? this.pxSrc.uid : undefined }, o.extra || {});
 			const ans = await this.ask(p, req);
 			return ans.map(u => pool.find(c => c.uid === u)).filter(Boolean);
 		}
