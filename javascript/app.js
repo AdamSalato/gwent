@@ -133,7 +133,8 @@
 			$("#home-stats").innerHTML = all[0] + all[1] + all[2] ?
 				`<span><b>${all[0]}</b> Siege</span><span><b>${all[1]}</b> Niederlagen</span><span><b>${all[2]}</b> Unentschieden</span><span>Beste Serie <b>${st.best || 0}</b></span>` : "";
 			const n = S.settings.name;
-			$("#home-hello").textContent = n ? "Willkommen zurück, " + n + "!" : "Lust auf ein paar Runden Gwint?";
+			$("#home-hello").textContent = n ? "Willkommen zurück, " + n + "!" : "";
+			$("#home-hello").hidden = !n;
 		},
 
 		// ------------------------------------------------------------ Deckauswahl

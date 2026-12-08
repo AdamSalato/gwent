@@ -31,6 +31,7 @@
 			<div class="passed-badge">Gepasst</div>
 			<div class="emote-bubble"></div>
 		</div>`;
+	const BOARD_SKINS = ["nilfgaard", "monsters", "scoiatael", "realms", "skellige"];
 	// Fahne mit Gesamtstärke und gewonnenen Runden (in Fraktionsfarbe)
 	const BANNER = side => `
 		<div class="pbanner ${side}">
@@ -528,6 +529,10 @@
 			const ban = this.$(".pbanner." + side);
 			ban.style.setProperty("--fc", (root.FACTIONS[pl.faction] || {}).color || "#999");
 			ban.dataset.f = pl.faction;
+			// Brett-Seite im Stil der Fraktion
+			const rowsEl = this.$(".rows-" + side);
+			const skin = BOARD_SKINS.includes(pl.faction) ? pl.faction : "neutral";
+			if (rowsEl.dataset.f !== skin) rowsEl.dataset.f = skin;
 			const gems = ban.querySelectorAll(".gems i");
 			gems[0].classList.toggle("on", pl.health >= 1);
 			gems[1].classList.toggle("on", pl.health >= 2);

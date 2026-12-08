@@ -744,3 +744,143 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .edition-switch button[data-ed="plus"].on b { color: #ffc48a; }
 .edition-switch button[data-ed="beta"].on { background: linear-gradient(120deg, rgba(110, 210, 160, .28), rgba(110, 210, 160, .07)); border-color: #5fc49a; }
 .edition-switch button[data-ed="beta"].on b { color: #b9f0c8; }
+
+/* ==========================================================================
+   Fraktions-Spielbretter: jede Brett-Seite im Stil der gewählten Fraktion
+   (Holz der Reihen, Teppich in der mittleren Reihe, Punktespalte, Rahmen, Zier rechts)
+   Texturen: images/board/ (tools/board_textures.py)
+   ========================================================================== */
+.field { gap: calc(var(--u) * .4); }
+.ophand { height: calc(var(--u) * 5.3); }
+.cback { width: calc(var(--u) * 3.75); height: calc(var(--u) * 5.3); }
+.rows[data-f] {
+	--F: calc(var(--u) * .8);
+	--S: calc(var(--u) * 5.9);
+	position: relative; gap: 0; padding: var(--F);
+	margin-right: calc(var(--u) * 4.2);
+	border-radius: calc(var(--u) * .45);
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), 0 6px 18px rgba(0, 0, 0, .65);
+}
+.rows[data-f]::after { content: ""; position: absolute; top: calc(var(--u) * -.6); bottom: calc(var(--u) * -.6); right: calc(var(--u) * -5.4); width: calc(var(--u) * 7.6); background: var(--right) center / 100% 100% no-repeat; pointer-events: none; z-index: 6; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .6)); }
+.rows[data-f] .row,
+.rows[data-f] .row.target,
+.rows[data-f] .row.horned {
+	height: calc(var(--u) * 11.9);
+	border: 0; border-radius: 0;
+	padding-left: calc(var(--u) * .65);
+	background: var(--col) left top / var(--S) 100% no-repeat, var(--wood) var(--wx, 0) center / auto 100% repeat-x, #5a3a20;
+	box-shadow: inset 0 1px 0 rgba(255, 236, 200, .16), inset 0 -2px 4px rgba(0, 0, 0, .5);
+}
+.rows[data-f] .row:nth-child(2) { --wx: -420px; }
+.rows[data-f] .row:nth-child(3) { --wx: -870px; }
+.rows[data-f] .row[data-r="1"],
+.rows[data-f] .row[data-r="1"].target,
+.rows[data-f] .row[data-r="1"].horned {
+	background: var(--col) left top / var(--S) 100% no-repeat, var(--mid) var(--wx, 0) center / auto 100% repeat-x, #333;
+	box-shadow: inset 0 3px 0 var(--trim, rgba(0, 0, 0, .5)), inset 0 -3px 0 var(--trim, rgba(0, 0, 0, .5)), inset 0 6px 8px rgba(0, 0, 0, .45), inset 0 -6px 8px rgba(0, 0, 0, .45);
+}
+.rows[data-f] .row.horned { box-shadow: inset 0 0 0 2px rgba(243, 213, 138, .55), inset 0 0 calc(var(--u) * 3) rgba(243, 213, 138, .25); }
+.rows[data-f] .row.shielded { box-shadow: inset 0 0 0 2px rgba(106, 168, 255, .55), inset 0 0 calc(var(--u) * 3) rgba(106, 168, 255, .22); }
+.rows[data-f] .row.drop-over { box-shadow: inset 0 0 0 2px var(--gold2), inset 0 0 calc(var(--u) * 3) rgba(243, 213, 138, .3); }
+.rows[data-f] .row.target { box-shadow: 0 0 calc(var(--u) * 1.6) rgba(243, 213, 138, .45); }
+.rows[data-f] .rspecial { background: rgba(0, 0, 0, .16); border: 1px solid rgba(0, 0, 0, .4); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .5); }
+.rows[data-f] .rowicon.side.l { display: none; }
+.rows[data-f] .rowicon.side.r { right: calc(var(--u) * 2.6); opacity: .55; }
+.rows[data-f] .row[data-r="1"] .rowicon { filter: grayscale(1) brightness(2.2); mix-blend-mode: soft-light; opacity: .7; }
+/* Punktefeld in der linken Spalte */
+.rows[data-f] .rscore { position: relative; z-index: 2; background: none; border: 0; box-shadow: none; color: #fff; font-size: 1.25em; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0, 0, 0, .8); }
+.rows[data-f] .rscore::before { content: ""; position: absolute; inset: calc(var(--u) * .4); transform: rotate(45deg); z-index: -1; border-radius: 2px; }
+.rows[data-f] .rscore span { position: relative; }
+
+/* --- Nilfgaard: Nussbaum, Goldrahmen mit dunklen Ornamenten, Schachbrett-Teppich, halbe Sonne --- */
+.rows[data-f="nilfgaard"] {
+	--wood: url("../images/board/wood_nilfgaard.jpg"); --mid: url("../images/board/mid_nilfgaard.jpg"); --col: url("../images/board/col_nilfgaard.svg"); --right: url("../images/board/right_nilfgaard.svg"); --trim: #b8893d;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5H14M26 5H40' stroke='%231c1c20' stroke-width='1.2'/%3E%3Cpath d='M20 1L24 5L20 9L16 5Z' fill='%231c1c20'/%3E%3Ccircle cx='20' cy='5' r='1' fill='%23e5bd62'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 3.2) var(--F) repeat-x,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10'%3E%3Cpath d='M0 5H14M26 5H40' stroke='%231c1c20' stroke-width='1.2'/%3E%3Cpath d='M20 1L24 5L20 9L16 5Z' fill='%231c1c20'/%3E%3Ccircle cx='20' cy='5' r='1' fill='%23e5bd62'/%3E%3C/svg%3E") 0 100% / calc(var(--u) * 3.2) var(--F) repeat-x,
+		linear-gradient(180deg, #8a6524, #f6dc96 35%, #c4973f 65%, #6e4f18) 0 0 / 100% var(--F) no-repeat,
+		linear-gradient(0deg, #6e4f18, #c4973f 35%, #f6dc96 65%, #8a6524) 0 100% / 100% var(--F) no-repeat,
+		linear-gradient(90deg, #6e4f18, #f6dc96 40%, #c4973f 70%, #6e4f18) 0 0 / var(--F) 100% no-repeat,
+		linear-gradient(270deg, #6e4f18, #f6dc96 40%, #c4973f 70%, #6e4f18) 100% 0 / var(--F) 100% no-repeat,
+		#2a1d08;
+	box-shadow: 0 0 0 1px #2a1d08, inset 0 0 0 calc(var(--F) - 1px) transparent, 0 6px 18px rgba(0, 0, 0, .65);
+}
+.rows[data-f="nilfgaard"] .row + .row { border-top: 1px solid #1c1208; }
+.rows[data-f="nilfgaard"] .rscore::before { background: linear-gradient(135deg, #2a2a30, #0e0e10); border: calc(var(--u) * .3) solid #d7b25d; box-shadow: 0 0 0 1px #2a1d08, inset 0 0 0 1px #2a1d08, 0 2px 4px rgba(0, 0, 0, .6); }
+.rows[data-f="nilfgaard"] .rscore { color: #f6dc96; }
+
+/* --- Monster: graues, verwittertes Holz, raue Balken mit Kordeln, roter Teppich, Geweih, abgebrochene Enden --- */
+.rows[data-f="monsters"] {
+	--wood: url("../images/board/wood_monsters.jpg"); --mid: url("../images/board/mid_monsters.jpg"); --col: url("../images/board/col_monsters.svg"); --right: url("../images/board/right_monsters.svg"); --trim: #2a120c;
+	padding-right: 0;
+	background: none; isolation: isolate;
+}
+.rows[data-f="monsters"] { box-shadow: none; }
+.rows[data-f="monsters"]::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; right: calc(var(--u) * 3); z-index: -1; border-radius: calc(var(--u) * .45); box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), 0 6px 18px rgba(0, 0, 0, .65);
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Cg stroke='%23a07a46' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M30 0L36 10M36 0L42 10M42 0L48 10M48 0L54 10'/%3E%3Cpath d='M130 0L136 10M136 0L142 10M142 0L148 10'/%3E%3C/g%3E%3C/svg%3E") 0 0 / calc(var(--u) * 20) var(--F) repeat-x,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Cg stroke='%23a07a46' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M80 0L86 10M86 0L92 10M92 0L98 10'/%3E%3Cpath d='M170 0L176 10M176 0L182 10M182 0L188 10'/%3E%3C/g%3E%3C/svg%3E") 0 100% / calc(var(--u) * 20) var(--F) repeat-x,
+		linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .15) 50%, rgba(0, 0, 0, .55)),
+		url("../images/board/wood_monsters.jpg") 0 0 / auto calc(var(--u) * 6) repeat,
+		linear-gradient(#3a3632, #3a3632);
+}
+.rows[data-f="monsters"] .row + .row { border-top: 2px solid #2b2824; }
+.rows[data-f="monsters"] .row { clip-path: polygon(0 0, calc(100% - var(--u) * 2.6) 0, 100% 12%, calc(100% - var(--u) * 1.4) 27%, calc(100% - var(--u) * .4) 45%, calc(100% - var(--u) * 2.2) 60%, calc(100% - var(--u) * .8) 79%, calc(100% - var(--u) * 3) 100%, 0 100%); }
+.rows[data-f="monsters"] .row:nth-child(2) { clip-path: polygon(0 0, calc(100% - var(--u) * .6) 0, calc(100% - var(--u) * 2.4) 16%, calc(100% - var(--u) * .2) 34%, calc(100% - var(--u) * 2.8) 52%, calc(100% - var(--u) * 1) 70%, calc(100% - var(--u) * 1.8) 86%, calc(100% - var(--u) * .4) 100%, 0 100%); }
+.rows[data-f="monsters"] .row:nth-child(3) { clip-path: polygon(0 0, calc(100% - var(--u) * 1.2) 0, calc(100% - var(--u) * 2.8) 18%, 100% 36%, calc(100% - var(--u) * 1.6) 55%, calc(100% - var(--u) * .5) 74%, calc(100% - var(--u) * 2.4) 100%, 0 100%); }
+.rows[data-f="monsters"]::after { right: calc(var(--u) * -4.6); }
+.rows[data-f="monsters"] .rscore::before { inset: calc(var(--u) * .35); transform: none; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #5a1a12, #240806); border: calc(var(--u) * .4) solid #ddd3bb; box-shadow: 0 0 0 1px #4a4438, inset 0 0 0 1px #4a4438, 0 2px 5px rgba(0, 0, 0, .7); }
+
+/* --- Scoia'tael: schlichtes Holz, Holzbalken mit Lederriemen, Blätter-Teppich, Ranken und Federn --- */
+.rows[data-f="scoiatael"] {
+	--wood: url("../images/board/wood_scoiatael.jpg"); --mid: url("../images/board/mid_scoiatael.jpg"); --col: url("../images/board/col_scoiatael.svg"); --right: url("../images/board/right_scoiatael.svg"); --trim: #5a3a1e;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Crect x='60' y='0' width='16' height='10' fill='%23553418'/%3E%3Cpath d='M62 1.5H74M62 8.5H74' stroke='%23d9c08a' stroke-width='.8' stroke-dasharray='2 1.5'/%3E%3C/svg%3E") 0 0 / calc(var(--u) * 22) var(--F) repeat-x,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='10'%3E%3Crect x='140' y='0' width='16' height='10' fill='%23553418'/%3E%3Cpath d='M142 1.5H154M142 8.5H154' stroke='%23d9c08a' stroke-width='.8' stroke-dasharray='2 1.5'/%3E%3C/svg%3E") 0 100% / calc(var(--u) * 22) var(--F) repeat-x,
+		linear-gradient(180deg, rgba(255, 220, 160, .18), rgba(0, 0, 0, .35) 50%, rgba(255, 220, 160, .1)) 0 0 / 100% var(--F) repeat-y,
+		url("../images/board/wood_scoiatael.jpg") 0 0 / auto calc(var(--u) * 5) repeat,
+		#5a3a1e;
+}
+.rows[data-f="scoiatael"] .row:not([data-r="1"]) { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='120'%3E%3Cg fill='none' stroke='%233a2410' stroke-width='1.2' opacity='.22'%3E%3Cpath d='M0 104 C60 90 90 112 150 100 S240 88 300 104'/%3E%3Cpath d='M60 96 q8 -14 22 -12 q-6 12 -22 12z M150 100 q10 -12 24 -8 q-8 12 -24 8z M236 92 q8 -14 22 -12 q-6 12 -22 12z'/%3E%3C/g%3E%3C/svg%3E") calc(var(--S) + 2px) 0 / calc(var(--u) * 30) 100% repeat-x, var(--col) left top / var(--S) 100% no-repeat, var(--wood) var(--wx, 0) center / auto 100% repeat-x; }
+.rows[data-f="scoiatael"] .row + .row { border-top: 1px solid #3a2410; }
+.rows[data-f="scoiatael"] .rscore::before { background: linear-gradient(135deg, #8a5f34, #4a2f16); border: calc(var(--u) * .3) solid #3f7a2c; box-shadow: 0 0 0 1px #1d4012, inset 0 0 0 1px #1d4012, 0 2px 4px rgba(0, 0, 0, .6); }
+
+/* --- Nördliche Königreiche: helles Holz, Stahlrahmen mit Nieten und etwas Rost, blau gestreifter Teppich, Kette mit Schilden --- */
+.rows[data-f="realms"] {
+	--wood: url("../images/board/wood_realms.jpg"); --mid: url("../images/board/mid_realms.jpg"); --col: url("../images/board/col_realms.svg"); --right: url("../images/board/right_realms.svg"); --trim: #8f979f;
+	background:
+		radial-gradient(circle at 50% 50%, #eef1f3 0 calc(var(--u) * .14), #2b2f33 calc(var(--u) * .2), transparent calc(var(--u) * .26)) calc(var(--u) * 1.5) 0 / calc(var(--u) * 6) var(--F) repeat-x,
+		radial-gradient(circle at 50% 50%, #eef1f3 0 calc(var(--u) * .14), #2b2f33 calc(var(--u) * .2), transparent calc(var(--u) * .26)) calc(var(--u) * 1.5) 100% / calc(var(--u) * 6) var(--F) repeat-x,
+		radial-gradient(ellipse at 18% 0, rgba(120, 66, 30, .55), transparent 4%), radial-gradient(ellipse at 63% 100%, rgba(120, 66, 30, .5), transparent 5%), radial-gradient(ellipse at 100% 40%, rgba(120, 66, 30, .45), transparent 4%),
+		linear-gradient(180deg, #5d646c, #d4dade 35%, #9aa2a9 65%, #4a5057) 0 0 / 100% var(--F) no-repeat,
+		linear-gradient(0deg, #4a5057, #9aa2a9 35%, #d4dade 65%, #5d646c) 0 100% / 100% var(--F) no-repeat,
+		linear-gradient(90deg, #4a5057, #d4dade 40%, #9aa2a9 70%, #4a5057) 0 0 / var(--F) 100% no-repeat,
+		linear-gradient(270deg, #4a5057, #d4dade 40%, #9aa2a9 70%, #4a5057) 100% 0 / var(--F) 100% no-repeat,
+		#2b2f33;
+}
+.rows[data-f="realms"] .row + .row { border-top: 1px solid #3a2a18; }
+.rows[data-f="realms"] .rscore::before { background: linear-gradient(135deg, #2556a0, #12305e); border: calc(var(--u) * .3) solid #c9d0d6; box-shadow: 0 0 0 1px #2b2f33, inset 0 0 0 1px #2b2f33, 0 2px 4px rgba(0, 0, 0, .6); }
+
+/* --- Skellige: dunkle, senkrechte Planken, heller Metallrahmen, Zickzack-Teppich, Fell und Kette --- */
+.rows[data-f="skellige"] {
+	--wood: url("../images/board/wood_skellige.jpg"); --mid: url("../images/board/mid_skellige.jpg"); --col: url("../images/board/col_skellige.svg"); --right: url("../images/board/right_skellige.svg"); --trim: #c9cfd4;
+	background:
+		radial-gradient(circle at 50% 50%, #f4f6f8 0 calc(var(--u) * .16), #3a3f44 calc(var(--u) * .22), transparent calc(var(--u) * .28)) 0 0 / calc(var(--u) * 4.5) var(--F) repeat-x,
+		radial-gradient(circle at 50% 50%, #f4f6f8 0 calc(var(--u) * .16), #3a3f44 calc(var(--u) * .22), transparent calc(var(--u) * .28)) 0 100% / calc(var(--u) * 4.5) var(--F) repeat-x,
+		linear-gradient(180deg, #8a9298, #f0f2f4 40%, #b6bdc3 70%, #6d747b) 0 0 / 100% var(--F) no-repeat,
+		linear-gradient(0deg, #6d747b, #b6bdc3 30%, #f0f2f4 60%, #8a9298) 0 100% / 100% var(--F) no-repeat,
+		linear-gradient(90deg, #6d747b, #f0f2f4 40%, #b6bdc3 70%, #6d747b) 0 0 / var(--F) 100% no-repeat,
+		linear-gradient(270deg, #6d747b, #f0f2f4 40%, #b6bdc3 70%, #6d747b) 100% 0 / var(--F) 100% no-repeat,
+		#3a3f44;
+}
+.rows[data-f="skellige"] .row + .row { border-top: 2px solid #9aa2a9; }
+.rows[data-f="skellige"] .rscore::before { inset: calc(var(--u) * .5); transform: none; border-radius: 50%; background: radial-gradient(circle, #5a3380 0 60%, #2a2e33 61% 63%, #eef1f3 64% 78%, #8a9298 79% 86%, #2a2e33 87%); box-shadow: 0 2px 5px rgba(0, 0, 0, .7); }
+.rows[data-f="skellige"] .rscore::after { content: ""; position: absolute; inset: calc(var(--u) * .2); border-radius: 50%; z-index: -2; background: repeating-conic-gradient(#c9cfd4 0 14deg, transparent 14deg 30deg); -webkit-mask: radial-gradient(circle, transparent 60%, #000 61%); mask: radial-gradient(circle, transparent 60%, #000 61%); }
+
+/* --- Sonstige (z. B. Syndikat): schlichtes Holzbrett --- */
+.rows[data-f="neutral"] {
+	--wood: url("../images/board/wood_neutral.jpg"); --mid: url("../images/board/wood_neutral.jpg"); --col: linear-gradient(90deg, #2a1a0e, #4a3018 50%, #2a1a0e); --right: url("../images/board/right_neutral.svg"); --trim: #2a1a0e;
+	background: linear-gradient(180deg, #4a3018, #2a1a0e);
+}
+.rows[data-f="neutral"] .row + .row { border-top: 1px solid #1e1208; }
+.rows[data-f="neutral"] .rscore::before { background: linear-gradient(135deg, #6a4a28, #3a2614); border: calc(var(--u) * .3) solid #b8893d; }
