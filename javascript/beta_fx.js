@@ -387,7 +387,7 @@
 	X[113302] = { play: hazardCard("frost") };
 	X[113305] = { play: hazardCard("fog") };
 	X[113312] = { play: hazardCard("rain") };
-	const clearSkies = async (g, c, x) => { for (let r = 0; r < 3; r++) if (g.hazard(x.p, r)) { for (const u of g.rowCards(x.p, r).filter(u => u.power < u.base)) await g.boost(u, 2, c); await g.clearRow(x.p, r); } };
+	const clearSkies = async (g, c, x) => { await g.fx("weather", { name: "clear", side: x.p }); for (let r = 0; r < 3; r++) if (g.hazard(x.p, r)) { for (const u of g.rowCards(x.p, r).filter(u => u.power < u.base)) await g.boost(u, 2, c); await g.clearRow(x.p, r); } };
 	X[113401] = { play: clearSkies };
 	X[113303] = { play: async (g, c, x) => { const haz = [0, 1, 2].some(r => g.hazard(x.p, r)); const o = await choose(g, c, x.p, [{ de: "Klarer Himmel (eigene Hazards entfernen, beschädigte +2)", en: "Clear Skies" }, { de: "Zufällige Bronze-Einheit aus dem Deck spielen", en: "Play a random Bronze unit from your deck" }], haz ? 0 : 1); if (o.en.startsWith("Clear")) await clearSkies(g, c, x); else await fromDeck(g, c, x.p, d => d.color === "bronze" && unitDef(d), { random: true }); } };
 	X[113307] = { play: async (g, c, x) => { const t = await g.target1(x.p, g.all(), { title: titleOf(g, c, "Resilienz umschalten", "Toggle Resilience"), score: u => (u.holder === x.p ? (u.res ? -5 : u.power) : (u.res ? u.power : -5)) }); if (t) { t.res = !t.res; await g.fx("anims", { uids: [t.uid], name: "resilience" }); } } };
