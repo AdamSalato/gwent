@@ -143,6 +143,7 @@
 	}
 
 	// ---------------------------------------------------------------- Zufall
+	const UNDO = "__undo__";
 	function rngNext(state) {
 		// mulberry32 – liefert [0,1)
 		let t = (state.v = (state.v + 0x6D2B79F5) >>> 0);
@@ -270,7 +271,26 @@
 		row(side, r) { return this.s.rows[side][r]; }
 		name(p) { return this.s.players[p].name; }
 		async fx(type, data) { if (this.hooks.fx && !this.sim) await this.hooks.fx(type, data || {}, this); }
-		log(text, data) { return this.fx("log", Object.assign({ text }, data || {})); }
+		log(text, data) { if (this.undo) this.undo.logs++; return this.fx("log", Object.assign({ text }, data || {})); }
+		// Ausspielen zurücknehmen: nur für lokale Spieler (nicht online), solange noch keine Auswahl beantwortet wurde
+		async execUndoable(p, a) {
+			const ctrl = this.controllers[p];
+			if (this.sim || !(ctrl && ctrl.canUndo) || !a || a.type === "pass") return this.execute(p, a);
+			const snap = JSON.stringify(this.s);
+			this.undo = { p, asked: false, logs: 0 };
+			try { await this.execute(p, a); }
+			catch (e) {
+				if (!(e && e.undoPlay)) throw e;
+				const st = JSON.parse(snap);
+				for (const k of Object.keys(this.s)) delete this.s[k];
+				Object.assign(this.s, st);
+				const n = this.undo.logs;
+				this.undo = null;
+				this.actor = null; this.pxSrc = null;
+				await this.fx("undo", { p, logs: n });
+				return "undo";
+			} finally { this.undo = null; }
+		}
 
 		boardCards(side) {
 			const out = [];
@@ -1306,7 +1326,10 @@
 		async ask(p, req) {
 			req.p = p;
 			const ctrl = this.controllers[p];
+			if (this.undo && this.undo.p === p && !this.undo.asked && !req.redraw) req.cancelable = true;
+			if (this.undo) this.undo.asked = true;
 			let ans = ctrl && ctrl.choose ? await this.race(Promise.resolve(ctrl.choose(this, p, req))) : null;
+			if (ans === UNDO && req.cancelable) throw { undoPlay: true };
 			if (req.kind === "option") {
 				if (!req.options.some(o => o.id === ans)) ans = req.options[0].id;
 				return ans;
@@ -1542,16 +1565,18 @@
 				s.cur = cur;
 				await this.fx("turn", { p: cur, first: firstTurn, opPassed: s.players[1 - cur].passed });
 				firstTurn = false;
-				const legal = this.legalActions(cur);
-				const ctrl = this.controllers[cur];
-				let a = await this.race(Promise.resolve(ctrl.chooseAction(this, cur, legal)));
-				const key = Game.actionKey(a);
-				const match = legal.find(x => Game.actionKey(x) === key);
-				if (!match) {
-					if (ctrl && ctrl.remote) throw new Error("Ungültige Aktion vom Gegner (Desync): " + key);
-					a = { type: "pass" };
-				} else a = match;
-				await this.execute(cur, a);
+				for (;;) {
+					const legal = this.legalActions(cur);
+					const ctrl = this.controllers[cur];
+					let a = await this.race(Promise.resolve(ctrl.chooseAction(this, cur, legal)));
+					const key = Game.actionKey(a);
+					const match = legal.find(x => Game.actionKey(x) === key);
+					if (!match) {
+						if (ctrl && ctrl.remote) throw new Error("Ungültige Aktion vom Gegner (Desync): " + key);
+						a = { type: "pass" };
+					} else a = match;
+					if (await this.execUndoable(cur, a) !== "undo") break;
+				}
 				if (s.over) return;
 				if (this.nt) { await this.turnEndNT(cur); if (s.over) return; }
 				if (this.px) { await this.turnEndPx(cur); if (s.over) return; }
@@ -2089,7 +2114,8 @@
 			return ans.map(u => pool.find(c => c.uid === u)).filter(Boolean);
 		}
 		async option(p, title, options, def, extra) {
-			return this.ask(p, Object.assign({ kind: "option", purpose: "opt", title, options, def }, extra || {}));
+			const src = this.actor || this.pxSrc;
+			return this.ask(p, Object.assign({ kind: "option", purpose: "opt", title, options, def, src: src ? src.uid : undefined }, extra || {}));
 		}
 		topCards(p, n) { const d = this.s.players[p].deck; return d.slice(Math.max(0, d.length - n)).reverse(); }
 		shuffleDeck(p) {
@@ -2981,7 +3007,7 @@
 		return g;
 	}
 
-	const Engine = { Game, createGame, makeGame, gameClass, registerEdition, initDefs, useEdition, activeEdition, defsOf, DB, def, DEFS, validateDeck, deckAllows, canonicalCards, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
+	const Engine = { UNDO, Game, createGame, makeGame, gameClass, registerEdition, initDefs, useEdition, activeEdition, defsOf, DB, def, DEFS, validateDeck, deckAllows, canonicalCards, EDITIONS, inEdition, edition, ROWS, RI, PASSIVE, ABORT };
 	root.GwentEngine = Engine;
 	if (typeof module !== "undefined") module.exports = Engine;
 })(typeof window !== "undefined" ? window : globalThis);

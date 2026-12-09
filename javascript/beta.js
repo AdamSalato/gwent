@@ -187,7 +187,7 @@
 			if (!rows.length) return -1;
 			if (rows.length === 1) return rows[0];
 			const best = rows.slice().sort((a, b) => ((this.hazard(side, a) ? 1 : 0) - (this.hazard(side, b) ? 1 : 0)) || (this.row(side, a).cards.length - this.row(side, b).cards.length))[0];
-			const id = await this.option(p, (card ? this.d(card).name + ": " : "") + (title || T("In welche Reihe?", "Which row?")), rows.map(r => ({ id: "r" + r, label: this.rowName(r) })), "r" + best, card ? { show: [card.uid] } : undefined);
+			const id = await this.option(p, (card ? this.d(card).name + ": " : "") + (title || T("In welche Reihe?", "Which row?")), rows.map(r => ({ id: "r" + r, label: this.rowName(r), row: { side, r } })), "r" + best, card ? { show: [card.uid] } : undefined);
 			const r = Number(String(id).slice(1));
 			return rows.includes(r) ? r : best;
 		}
@@ -547,7 +547,7 @@
 		async clearRow(side, r, what = "hazard") {
 			const row = this.row(side, r);
 			for (const o of row.special.slice()) if (what === "all" || (what === "hazard" ? ROWFX[o.rfx].hazard : ROWFX[o.rfx].boon)) { row.special.splice(row.special.indexOf(o), 1); this.toBanish(o); }
-			await this.fx("weather", { name: "clear" });
+			await this.fx("weather", { name: "clear", side });
 		}
 		async hazardTick(side) {
 			for (let r = 0; r < 3; r++) {
@@ -729,17 +729,19 @@
 				if (s.over) return;
 				await this.fx("turn", { p: cur, first: firstTurn, opPassed: s.players[1 - cur].passed });
 				firstTurn = false;
-				const legal = this.legalActions(cur);
-				const ctrl = this.controllers[cur];
-				let a = await this.race(Promise.resolve(ctrl.chooseAction(this, cur, legal)));
-				const key = BetaGame.actionKey(a);
-				const match = legal.find(x => BetaGame.actionKey(x) === key);
-				if (!match) {
-					if (ctrl && ctrl.remote) throw new Error("Ungültige Aktion vom Gegner (Desync): " + key);
-					a = { type: "pass" };
-				} else a = match;
-				s.turnSpies = 0;
-				await this.execute(cur, a);
+				for (;;) {
+					const legal = this.legalActions(cur);
+					const ctrl = this.controllers[cur];
+					let a = await this.race(Promise.resolve(ctrl.chooseAction(this, cur, legal)));
+					const key = BetaGame.actionKey(a);
+					const match = legal.find(x => BetaGame.actionKey(x) === key);
+					if (!match) {
+						if (ctrl && ctrl.remote) throw new Error("Ungültige Aktion vom Gegner (Desync): " + key);
+						a = { type: "pass" };
+					} else a = match;
+					s.turnSpies = 0;
+					if (await this.execUndoable(cur, a) !== "undo") break;
+				}
 				if (s.over) return;
 				await this.turnEnd(cur);
 				if (s.over) return;

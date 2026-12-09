@@ -409,10 +409,10 @@
 					rowEl.dataset.weather = t.length ? (map[t[0]] || t[0]) : "";
 				});
 			} else if (g.bt) {
-				const map = { frost: "frost", heatwave: "frost", bloodmoon: "frost", fog: "fog", ragh: "fog", dream: "fog", rain: "rain", storm: "rain", pit: "rain" };
+				const haz = ["frost", "fog", "rain", "storm", "heatwave", "ragh", "dream", "pit", "bloodmoon"];
 				for (const [side, p] of [["me", L], ["op", O]]) this.el.querySelectorAll(".rows-" + side + " .row").forEach(rowEl => {
 					const sp = s.rows[p][Number(rowEl.dataset.r)].special[0];
-					rowEl.dataset.weather = sp ? (map[sp.rfx] || "") : "";
+					rowEl.dataset.weather = sp && haz.includes(sp.rfx) ? sp.rfx : "";
 					rowEl.dataset.boon = sp && (sp.rfx === "froth" || sp.rfx === "fullmoon") ? sp.rfx : "";
 				});
 				for (const [uid, el] of this.els) { const c = g.findCard(uid); if (c && el.isConnected) el.classList.toggle("facedown", !!c.amb && c.holder !== L && !this.spectate); }
@@ -761,11 +761,23 @@
 		}
 		openChoice(req, resolve) {
 			if (req.kind === "cards" && !req.redraw && !req._list && this.canBoardPick(req)) return this.boardPick(req, resolve);
+			if (req.kind === "option" && !req._list && req.options.length && req.options.every(o => o.row) && this.$(".rows-me .row")) return this.boardRowPick(req, resolve);
 			const g = this.game;
 			const modal = this.$(".modal");
 			const box = modal.querySelector(".modal-box");
 			const cardsBox = box.querySelector(".modal-cards");
 			const btns = box.querySelector(".modal-btns");
+			const UNDO = E.UNDO;
+			modal.oncontextmenu = null;
+			if (req.cancelable) {
+				const back = () => { modal.classList.add("hidden"); modal.oncontextmenu = null; resolve(UNDO); };
+				setTimeout(() => {
+					if (modal.classList.contains("hidden")) return;
+					const b = h('<button type="button" class="btn-undo" title="Karte zurück auf die Hand (Rechtsklick)">↶ Zurück</button>');
+					b.onclick = back; btns.appendChild(b);
+				}, 0);
+				modal.oncontextmenu = e => { e.preventDefault(); back(); };
+			}
 			box.querySelector("h2").textContent = req.title || "Auswahl";
 			box.querySelector(".hint").textContent = req.hint || (req.kind === "option" ? "" : req.min === 0 ? "Optional – du kannst auch ohne Auswahl bestätigen." : req.max > 1 ? "Wähle " + (req.min === req.max ? req.max : "bis zu " + req.max) + " Karten." : "Wähle eine Karte.");
 			cardsBox.innerHTML = "";
@@ -933,6 +945,11 @@
 			const list = h('<button type="button" title="Ziele als Kartenliste anzeigen">Liste</button>');
 			list.onclick = () => { done(null); this.openChoice(Object.assign({}, req, { _list: true }), resolve); };
 			btns.appendChild(list);
+			if (req.cancelable) {
+				const back = h('<button type="button" class="btn-undo" title="Karte zurück auf die Hand (Rechtsklick)">↶ Zurück</button>');
+				back.onclick = () => done(E.UNDO);
+				btns.appendChild(back);
+			}
 			const onClick = e => {
 				if (e.target.closest(".pickbar")) return;
 				const c = e.target.closest(".card.pickable");
@@ -945,7 +962,7 @@
 				if (picked.size === req.max && req.min === req.max) return done([...picked]);
 				upd();
 			};
-			const onCtx = e => { if (e.target.closest(".card.pickable")) { /* Rechtsklick = Details wie gewohnt */ } };
+			const onCtx = e => { if (req.cancelable && !e.target.closest(".card")) { e.preventDefault(); e.stopPropagation(); done(E.UNDO); } };
 			root_.addEventListener("click", onClick, true);
 			root_.addEventListener("contextmenu", onCtx, true);
 			// Blauer Zielpfeil von der auslösenden Karte zur Maus
@@ -957,6 +974,84 @@
 		}
 
 		// --------------------------------------------------------------- Geschosse & Treffer (Schaden / Verstärkung)
+		// Reihe direkt auf dem Brett wählen (Wetter, Generieren, …)
+		boardRowPick(req, resolve) {
+			const root_ = this.el;
+			const rows = [];
+			for (const o of req.options) {
+				const el = this.$(".rows-" + (o.row.side === this.local ? "me" : "op") + ' .row[data-r="' + o.row.r + '"]');
+				if (!el) return this.openChoice(Object.assign({}, req, { _list: true }), resolve);
+				el.classList.add("pickrow");
+				el.dataset.opt = o.id;
+				el.title = o.label;
+				rows.push(el);
+			}
+			const own = req.options.filter(o => o.row.side === this.local).length;
+			const side = own === req.options.length ? "own" : own === 0 ? "enemy" : "both";
+			root_.classList.add("row-pick");
+			const bar = h(`<div class="pickbar"><div class="pk-txt"><b></b><span class="pk-side pk-${side}"></span></div><div class="pk-btns"></div></div>`);
+			bar.querySelector("b").textContent = req.title || "Reihe wählen";
+			bar.querySelector(".pk-side").textContent = { own: "Eigene Reihe wählen", enemy: "Gegnerische Reihe wählen", both: "Eigene oder gegnerische Reihe" }[side];
+			const btns = bar.querySelector(".pk-btns");
+			let arrow = null;
+			const done = ans => {
+				root_.removeEventListener("click", onClick, true);
+				root_.removeEventListener("contextmenu", onCtx, true);
+				root_.removeEventListener("pointerover", onOver);
+				root_.classList.remove("row-pick");
+				rows.forEach(r => { r.classList.remove("pickrow", "hover"); delete r.dataset.opt; r.removeAttribute("title"); });
+				bar.remove();
+				if (arrow) arrow.remove();
+				if (ans !== null && ans !== undefined) resolve(ans);
+			};
+			const list = h('<button type="button" title="Reihen als Liste anzeigen">Liste</button>');
+			list.onclick = () => { done(null); this.openChoice(Object.assign({}, req, { _list: true }), resolve); };
+			btns.appendChild(list);
+			if (req.cancelable) {
+				const back = h('<button type="button" class="btn-undo" title="Karte zurück auf die Hand (Rechtsklick)">↶ Zurück</button>');
+				back.onclick = () => done(E.UNDO);
+				btns.appendChild(back);
+			}
+			const onOver = e => { const r = e.target.closest && e.target.closest(".row.pickrow"); rows.forEach(x => x.classList.toggle("hover", x === r)); };
+			const onClick = e => {
+				if (e.target.closest(".pickbar")) return;
+				const r = e.target.closest(".row.pickrow");
+				if (!r) return;
+				e.stopPropagation(); e.preventDefault();
+				root.Sound.play("card");
+				done(r.dataset.opt);
+			};
+			const onCtx = e => { if (req.cancelable) { e.preventDefault(); e.stopPropagation(); done(E.UNDO); } };
+			root_.addEventListener("click", onClick, true);
+			root_.addEventListener("contextmenu", onCtx, true);
+			root_.addEventListener("pointerover", onOver);
+			this.$(".midline").appendChild(bar);
+			arrow = this.aimArrow(req.src);
+		}
+		// Tagesanbruch / Klares Wetter: kurzer Sonnenstrahl über die betroffene Brettseite
+		sunbeam(side) {
+			if (this.speed < 0.2) return;
+			const now = Date.now();
+			this._sun = this._sun || {};
+			const sides = side === undefined || side === null ? ["me", "op"] : [side === this.local ? "me" : "op"];
+			for (const sd of sides) {
+				if (this._sun[sd] && now - this._sun[sd] < 900) continue;
+				this._sun[sd] = now;
+				const rows = this.$(".rows-" + sd);
+				if (!rows) continue;
+				const r = rows.getBoundingClientRect();
+				const el = document.createElement("div");
+				el.className = "vfx-sun";
+				Object.assign(el.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+				el.innerHTML = '<i class="rays"></i><i class="glare"></i>';
+				this.vfxLayer().appendChild(el);
+				const rays = el.querySelector(".rays"), glare = el.querySelector(".glare");
+				const dur = 1100 * this.speed;
+				el.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .65 }, { opacity: 0 }], { duration: dur, fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
+				rays.animate([{ transform: "translateX(-35%) skewX(-18deg)" }, { transform: "translateX(35%) skewX(-18deg)" }], { duration: dur, easing: "ease-out", fill: "forwards" });
+				glare.animate([{ transform: "translateX(-60%)" }, { transform: "translateX(60%)" }], { duration: dur, easing: "ease-in-out", fill: "forwards" });
+			}
+		}
 		aimArrow(srcUid) {
 			const g = this.game;
 			let o = null;
@@ -980,8 +1075,9 @@
 				pg.setAttribute("d", d); pl.setAttribute("d", d);
 			};
 			const move = e => {
-				const c = e.target.closest && e.target.closest(".card.pickable");
-				if (c) { const r = c.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; svg.classList.add("lock"); }
+				const c = e.target.closest && (e.target.closest(".card.pickable") || e.target.closest(".row.pickrow"));
+				if (c && c.classList.contains("row")) { const r = c.getBoundingClientRect(); tx = Math.min(Math.max(e.clientX, r.left + r.width * .2), r.right - r.width * .1); ty = r.top + r.height / 2; svg.classList.add("lock"); }
+				else if (c) { const r = c.getBoundingClientRect(); tx = r.left + r.width / 2; ty = r.top + r.height / 2; svg.classList.add("lock"); }
 				else { tx = e.clientX; ty = e.clientY; svg.classList.remove("lock"); }
 				draw();
 			};
@@ -1208,6 +1304,13 @@
 				case "shot":
 					await this.shoot(d);
 					break;
+				case "undo": {
+					const list = this.$(".log-list");
+					for (let i = 0; i < (d.logs || 0) && list && list.lastElementChild; i++) list.lastElementChild.remove();
+					this.render();
+					this.toast("Karte zurück auf die Hand genommen.");
+					break;
+				}
 				case "flash": {
 					this.render();
 					const els = (d.uids || []).map(u => this.els.get(u)).filter(e => e && e.isConnected);
@@ -1228,6 +1331,7 @@
 				case "weather":
 					S.play({ frost: "cold", fog: "fog", rain: "rain", clear: "clear", storm: "rain" }[d.name] || "card");
 					this.render();
+					if (d.name === "clear") this.sunbeam(d.side);
 					await this.wait(350);
 					break;
 				case "notify":
@@ -1448,7 +1552,7 @@
 	}
 
 	class HumanController {
-		constructor(ui) { this.ui = ui; }
+		constructor(ui) { this.ui = ui; this.canUndo = true; }
 		chooseAction(game, p, legal) { return this.ui.awaitAction(legal); }
 		choose(game, p, req) { return this.ui.awaitChoice(req); }
 	}

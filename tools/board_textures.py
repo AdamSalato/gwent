@@ -19,7 +19,7 @@ def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True
     h, w = (W, H) if vertical else (H, W + 160)
     y = np.linspace(0, 1, h, dtype=np.float32)[:, None]
     warp = smooth(h, w, 5, 6, seed) * 1.2 + smooth(h, w, 12, 30, seed + 1) * .35
-    f = (y * 30 + warp * 2.2) * np.pi
+    f = (y * (110 if vertical else 30) + warp * (.35 if vertical else 2.2)) * np.pi
     g = (np.sin(f) * .5 + .5) ** 4
     s = streaks(h, w, max(4, h // 3), 30, seed + 2)
     s2 = streaks(h, w, max(4, h // 2), 120, seed + 3)
@@ -33,12 +33,17 @@ def wood(c1, c2, seed, grain=1.0, fine=1.0, vertical=False, planks=2, seams=True
     if hue is not None:
         v = smooth(h, w, 2, 6, seed + 9)[..., None]
         img = img * (1 - v * hue[1]) + np.array(hue[0], np.float32) * v * hue[1]
+    # jede Planke leicht anders getönt
+    if planks > 2:
+        pr = np.random.default_rng(seed + 8)
+        for i in range(planks):
+            img[int(h * i / planks):int(h * (i + 1) / planks)] *= pr.uniform(.86, 1.1)
     # Plankenfugen (waagerecht im Bild)
     if seams and planks > 1:
         for i in range(1, planks):
             yy = int(h * i / planks)
-            img[yy - 1:yy + 1] *= .45
-            img[yy + 1:yy + 3] *= 1.12
+            img[yy - 2:yy + 1] *= .38
+            img[yy + 1:yy + 3] *= 1.14
     # Stoßfugen
     jr = np.random.default_rng(seed + 5)
     for p in range(planks):
@@ -201,7 +206,7 @@ def main():
         # Nördliche Königreiche: Dielen mit deutlich versetzten Stößen
         "realms": wood((110, 80, 50), (196, 156, 108), 401, grain=1.0, fine=.8, streak=.5, knots=2, planks=2, joint_len=560),
         # Skellige: breite, senkrechte Planken
-        "skellige": wood((34, 24, 18), (104, 76, 54), 501, grain=1.0, fine=.9, streak=.6, vertical=True, planks=16, knots=3),
+        "skellige": wood((34, 24, 18), (104, 76, 54), 501, grain=1.0, fine=.9, streak=.6, vertical=True, planks=10, knots=3),
         "neutral": wood((86, 56, 32), (140, 96, 60), 601, grain=.9, fine=.7, streak=.5, knots=2),
     }
     for k, im in woods.items():

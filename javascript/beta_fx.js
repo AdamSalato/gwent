@@ -119,7 +119,7 @@
 		const op = 1 - p;
 		const sc = score || (r => g.rowCards(op, r).length * 3 + g.rowTotal(op, r) * 0.1 - (g.hazard(op, r) ? 4 : 0));
 		const best = [0, 1, 2].sort((a, b) => sc(b) - sc(a))[0];
-		const id = await g.option(p, titleOf(g, c, de || "Welche gegnerische Reihe?", en || "Which enemy row?"), [0, 1, 2].map(r => ({ id: "r" + r, label: g.rowName(r) + " (" + g.rowTotal(op, r) + ")" })), "r" + best);
+		const id = await g.option(p, titleOf(g, c, de || "Welche gegnerische Reihe?", en || "Which enemy row?"), [0, 1, 2].map(r => ({ id: "r" + r, label: g.rowName(r) + " (" + g.rowTotal(op, r) + ")", row: { side: op, r } })), "r" + best);
 		const r = Number(String(id).slice(1));
 		return [0, 1, 2].includes(r) ? r : best;
 	}
@@ -127,12 +127,12 @@
 		const opts = [];
 		for (const side of [1 - p, p]) for (let r = 0; r < 3; r++) opts.push({ id: side + ":" + r, label: (side === p ? g.L("Eigene ", "Own ") : g.L("Gegner ", "Enemy ")) + g.rowName(r) + " (" + g.rowTotal(side, r) + ")", side, r });
 		const best = opts.slice().sort((a, b) => score(b.side, b.r) - score(a.side, a.r))[0];
-		const id = await g.option(p, titleOf(g, c, de, en), opts.map(o => ({ id: o.id, label: o.label })), best.id);
+		const id = await g.option(p, titleOf(g, c, de, en), opts.map(o => ({ id: o.id, label: o.label, row: { side: o.side, r: o.r } })), best.id);
 		return opts.find(o => o.id === id) || best;
 	}
 	async function ownRow(g, c, p, de, en, score) {
 		const best = [0, 1, 2].sort((a, b) => score(b) - score(a))[0];
-		const id = await g.option(p, titleOf(g, c, de, en), [0, 1, 2].map(r => ({ id: "r" + r, label: g.rowName(r) })), "r" + best);
+		const id = await g.option(p, titleOf(g, c, de, en), [0, 1, 2].map(r => ({ id: "r" + r, label: g.rowName(r), row: { side: p, r } })), "r" + best);
 		const r = Number(String(id).slice(1));
 		return [0, 1, 2].includes(r) ? r : best;
 	}

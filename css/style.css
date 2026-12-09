@@ -1001,3 +1001,48 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .aura-flash.k-gold { animation-name: auraFlashGold; }
 @keyframes auraFlash { 0% { box-shadow: 0 0 0 0 rgba(140, 240, 110, 0); } 30% { box-shadow: 0 0 0 3px rgba(160, 245, 120, .95), 0 0 calc(var(--u) * 2.4) rgba(120, 230, 90, .9); filter: brightness(1.35); } 100% { box-shadow: 0 0 0 0 rgba(140, 240, 110, 0); } }
 @keyframes auraFlashGold { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 100, 0); } 30% { box-shadow: 0 0 0 3px rgba(255, 220, 120, .95), 0 0 calc(var(--u) * 2.4) rgba(255, 200, 80, .9); filter: brightness(1.35); } 100% { box-shadow: 0 0 0 0 rgba(255, 210, 100, 0); } }
+/* Reihe auf dem Brett wählen */
+.game-root.row-pick .row.pickrow { cursor: crosshair; }
+.game-root.row-pick .row.pickrow::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 0 2px rgba(120, 180, 255, .45); opacity: 1; transition: box-shadow .15s, background .15s; }
+.game-root.row-pick .row.pickrow.hover::after { box-shadow: inset 0 0 0 3px rgba(150, 205, 255, .95), inset 0 0 calc(var(--u) * 4) rgba(90, 160, 255, .55); background: rgba(90, 160, 255, .14); }
+.game-root.row-pick .rows .row:not(.pickrow) { filter: brightness(.6); }
+.pickbar button.btn-undo, .modal-btns .btn-undo { border-color: rgba(150, 205, 255, .55); color: #cfe6ff; }
+
+/* ==========================================================================
+   Wetter & Gefahren auf den Reihen (Texturen: tools/weather_textures.py)
+   Schleier: unten kräftiger als oben, Karten bleiben erkennbar.
+   Goldene Gefahren (Hitzewelle, Ragh nar Roog) bedecken die Reihe als Boden unter den Karten.
+   ========================================================================== */
+.rows[data-f] .rwx { left: var(--S); border-radius: 0; }
+.row[data-weather] .rwx { background-size: auto 100%; background-repeat: repeat-x; }
+.row[data-weather="frost"] .rwx, .row[data-weather="fog"] .rwx, .row[data-weather="rain"] .rwx, .row[data-weather="storm"] .rwx, .row[data-weather="dream"] .rwx, .row[data-weather="bloodmoon"] .rwx, .row[data-weather="pit"] .rwx {
+	opacity: 1; mix-blend-mode: normal;
+	-webkit-mask-image: linear-gradient(to top, #000 0%, #000 28%, rgba(0, 0, 0, .7) 65%, rgba(0, 0, 0, .5) 100%);
+	mask-image: linear-gradient(to top, #000 0%, #000 28%, rgba(0, 0, 0, .7) 65%, rgba(0, 0, 0, .5) 100%);
+}
+.row[data-weather="rain"] .rwx {
+	background: url("../images/board/wx_rain.webp") 0 0 / auto 100% repeat, url("../images/board/wx_rain.webp") 37% 0 / auto 70% repeat, url("../images/board/wx_rain_floor.webp") 0 0 / auto 100% repeat-x, linear-gradient(180deg, rgba(40, 60, 90, .1), rgba(30, 50, 80, .35));
+	animation: wxRain .55s linear infinite;
+}
+@keyframes wxRain { from { background-position: 0 0, 37% 0, 0 0, 0 0; } to { background-position: 0 calc(var(--u) * 11.9), 37% calc(var(--u) * 8.33), 0 0, 0 0; } }
+.row[data-weather="frost"] .rwx { background: url("../images/board/wx_frost.webp") 0 0 / auto 100% repeat-x, linear-gradient(180deg, rgba(170, 210, 240, .08), rgba(170, 210, 240, .32)); }
+.row[data-weather="fog"] .rwx { background: url("../images/board/wx_fog.webp") 0 0 / auto 100% repeat-x, url("../images/board/wx_fog.webp") 0 20% / auto 120% repeat-x, linear-gradient(180deg, rgba(210, 215, 225, .12), rgba(210, 215, 225, .35)); animation: wxDrift 38s linear infinite; }
+.row[data-weather="dream"] .rwx { background: url("../images/board/wx_dream.webp") 0 0 / auto 100% repeat-x, url("../images/board/wx_dream.webp") 0 20% / auto 120% repeat-x, linear-gradient(180deg, rgba(90, 160, 70, .1), rgba(90, 160, 70, .3)); animation: wxDrift 30s linear infinite; }
+.row[data-weather="bloodmoon"] .rwx { background: url("../images/board/wx_bloodmoon.webp") 0 0 / auto 100% repeat-x, radial-gradient(ellipse 30% 120% at 85% -20%, rgba(230, 60, 50, .45), transparent 70%), linear-gradient(180deg, rgba(120, 10, 10, .18), rgba(90, 0, 0, .4)); animation: wxDrift 45s linear infinite; }
+@keyframes wxDrift { from { background-position: 0 0, 0 20%, 0 0; } to { background-position: calc(var(--u) * 59.5) 0, calc(var(--u) * -71.4) 20%, 0 0; } }
+.row[data-weather="storm"] .rwx { background: url("../images/board/wx_storm.webp") 0 100% / auto 100% repeat-x, url("../images/board/wx_rain.webp") 0 0 / auto 80% repeat, linear-gradient(180deg, rgba(14, 44, 34, .82), rgba(20, 62, 52, .5) 40%, rgba(20, 62, 52, .15) 60%, transparent 75%); animation: wxStorm 1.2s linear infinite; }
+@keyframes wxStorm { from { background-position: 0 100%, 0 0, 0 0; } to { background-position: calc(var(--u) * -2.4) 100%, calc(var(--u) * -2) calc(var(--u) * 9.5), 0 0; } }
+.row[data-weather="storm"] .rwx { animation: wxStorm 1.2s linear infinite, wxWaves 9s ease-in-out infinite alternate; }
+@keyframes wxWaves { from { filter: none; } to { filter: brightness(1.12) hue-rotate(-8deg); } }
+.row[data-weather="pit"] .rwx { background: url("../images/board/wx_pit.webp") 0 100% / auto 100% repeat-x; }
+.row[data-weather="heatwave"] .rwx, .row[data-weather="ragh"] .rwx { opacity: 1; mix-blend-mode: normal; z-index: 0; background-size: auto 100%; background-repeat: repeat-x; }
+.row[data-weather="heatwave"] .rwx { background-image: linear-gradient(180deg, rgba(255, 230, 160, .18), rgba(120, 70, 20, .2)), url("../images/board/wx_heatwave.jpg"); animation: wxHeat 2.4s ease-in-out infinite alternate; }
+.row[data-weather="ragh"] .rwx { background-image: linear-gradient(180deg, rgba(0, 0, 0, .15), rgba(60, 10, 0, .25)), url("../images/board/wx_ragh.jpg"); animation: wxLava 3s ease-in-out infinite alternate; }
+@keyframes wxHeat { from { filter: saturate(1) brightness(1); } to { filter: saturate(1.15) brightness(1.06); } }
+@keyframes wxLava { from { filter: brightness(.9); } to { filter: brightness(1.18) saturate(1.2); } }
+.row[data-weather="heatwave"] .rcards, .row[data-weather="ragh"] .rcards, .row[data-weather="heatwave"] .rspecial, .row[data-weather="ragh"] .rspecial { position: relative; z-index: 1; }
+/* Tagesanbruch: Sonnenstrahlen */
+.vfx-sun { position: absolute; overflow: hidden; mix-blend-mode: screen; pointer-events: none; }
+.vfx-sun .rays { position: absolute; inset: -10% -40%; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--u) * 3), rgba(255, 248, 215, .32) calc(var(--u) * 4.5), transparent calc(var(--u) * 6.5), transparent calc(var(--u) * 8)); filter: blur(2px); }
+.vfx-sun .glare { position: absolute; inset: -30% -20%; background: radial-gradient(ellipse 22% 60% at 50% 40%, rgba(255, 252, 235, .75), rgba(255, 236, 180, .25) 45%, transparent 70%); }
+.row[data-weather="dream"] .rwx { opacity: .8; }
