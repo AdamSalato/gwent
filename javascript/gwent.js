@@ -31,16 +31,16 @@
 	const DEFS = {};
 	const DB = { classic: {}, extended: {}, plus: {}, beta: {} };
 	const CLASSES = {}, VALIDATORS = {};
-	// Spielmodi: „Klassisch“ = Originalkarten aus The Witcher 3, „Novigrad Tavern Version“ = Gwent Classic v5.0 (15 Fraktionen)
+	// Spielmodi: „Classic“ = Originalkarten aus The Witcher 3, „Novigrad Tavern Version“ = Gwent Classic v5.0 (15 Fraktionen)
 	const EDITIONS = {
-		classic: { name: "Klassisch", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
+		classic: { name: "Classic", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige"] },
 		extended: { name: "Novigrad Tavern Version", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "redania", "toussaint", "velen", "wild_hunt", "witcher_universe", "lyria_rivia", "syndicate", "zerrikania", "ofir", "novigrad"] },
 		plus: { name: "Classic Plus", factions: ["realms", "nilfgaard", "monsters", "scoiatael", "skellige", "syndicate"], maxCards: 40, maxHeroes: 6 }
 	};
 	let ALIASES = {};
 	let ACTIVE = null;
 	const TEXT_BASE = { abilities: null, factions: null };
-	// classicDict: Originalkarten (Klassisch), ntDict: Karten der Novigrad Tavern Version
+	// classicDict: Originalkarten (Classic), ntDict: Karten der Novigrad Tavern Version
 	function initDefs(classicDict, ntDict, aliases, plusDict) {
 		ALIASES = aliases || {};
 		for (const key of Object.keys(plusDict || {})) { DB.plus[key] = normalize(key, plusDict[key]); DB.plus[key].classic = false; }

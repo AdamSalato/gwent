@@ -237,6 +237,8 @@
 		chooseHeuristic(g, p, req) {
 			if (req.kind === "option") {
 				if (req.def !== undefined && req.options.some(o => o.id === req.def)) return req.def;
+				// Scoia'tael: als Zweiter beginnen ist im Classic-Gwent fast immer besser
+				if (req.purpose === "first") return "op";
 				return Math.random() < 0.6 ? "op" : "me";
 			}
 			const opts = req.options;

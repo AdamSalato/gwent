@@ -83,15 +83,18 @@
 			const src = ed === "classic" ? (root.default_decks || []) : (root.nt_premade_decks || []);
 			const seen = {};
 			const roman = ["I", "II", "III", "IV", "V", "VI"];
+			const perFac = {};
+			src.forEach(d => { perFac[d.faction] = (perFac[d.faction] || 0) + 1; });
 			return src.map((d, i) => {
 				seen[d.faction] = (seen[d.faction] || 0) + 1;
+				const single = perFac[d.faction] === 1;
 				const fac = Object.assign({}, (root.FACTIONS || {})[d.faction] || {}, F[d.faction] || {});
 				const L = (D[d.leader] || {}).name || "";
 				return {
 					ref: "starter:" + ed + ":" + i, starter: true, edition: ed,
-					title: (fac.short || d.faction) + " " + roman[seen[d.faction] - 1],
-					fullTitle: (fac.name || d.faction) + " – Starterdeck " + seen[d.faction],
-					description: (ed === "classic" ? "Klassisches Starterdeck mit " : "Starterdeck mit ") + L.replace(/^[^-–:]+[-–:]\s*/, "") + (ed === "classic" ? "." : " (" + L.split(/[:–-]/)[0].trim() + ")."),
+					title: (fac.short || d.faction) + (single ? "" : " " + roman[seen[d.faction] - 1]),
+					fullTitle: (fac.name || d.faction) + " – Starterdeck" + (single ? "" : " " + seen[d.faction]),
+					description: d.description && d.description !== "TBD" ? d.description : (ed === "classic" ? "Classic-Starterdeck mit " : "Starterdeck mit ") + L.replace(/^[^-–:]+[-–:]\s*/, "") + (ed === "classic" ? "." : " (" + L.split(/[:–-]/)[0].trim() + ")."),
 					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
 				};
 			});

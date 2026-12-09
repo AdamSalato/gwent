@@ -6,7 +6,7 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 ## Funktionen
 
 - **Zwei Spielmodi** (Umschalter im Hauptmenü):
-  - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
+  - **Classic** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 5 ausbalancierte Starterdecks (eins pro Fraktion)
   - **Gwent Beta** – das eigenständige *GWENT: The Witcher Card Game* in der letzten Open-Beta-Version v0.9.24: 480 Karten + Tokens, 21 Anführer (als Einheit einmal pro Partie spielbar), Gold/Silber/Bronze (25–40 Karten, max. 4 Gold, 6 Silber, Bronze 3×), drei frei wählbare Reihen mit Positionen (max. 9 Einheiten), Gefahren & Segen pro Reihe, Rüstung, Sperre, Spionage, Überfall, Resilienz; Ziehen 10/2/1, Tauschen 3/1/1, Gleichstand = beide gewinnen die Runde; Kartentexte Deutsch oder Englisch (Einstellungen → Kartensprache); 5 Starterdecks
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
@@ -57,7 +57,7 @@ Jeder Zug wird per Prüfsumme abgeglichen; bei Abweichungen erscheint ein Hinwei
 ```
 
 Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige` – in der Novigrad Tavern Version zusätzlich `redania`, `toussaint`, `velen`, `wild_hunt`, `witcher_universe`, `lyria_rivia`, `syndicate`, `zerrikania`, `ofir`, `novigrad`.
-Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/cards_nt.js` (Novigrad Tavern Version). Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
+Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/cards_nt.js` (Novigrad Tavern Version). Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
 
 ## Projektstruktur
 
@@ -66,7 +66,7 @@ Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/ca
 | `index.html` | Die komplette App (Menü, Deckwahl, Deckbuilder, Spiel) |
 | `rules.html` | Regeln auf Deutsch |
 | `css/style.css` | Gestaltung |
-| `javascript/cards.js`, `decks.js` | Klassische Karten und Starterdecks |
+| `javascript/cards.js`, `decks.js` | Classic-Karten und Starterdecks |
 | `javascript/beta.js`, `beta_fx.js`, `cards_beta.js`, `decks_beta.js` | Gwent Beta: Regel-Engine, Karteneffekte, Kartendaten, Starterdecks |
 | `javascript/cards_nt.js`, `decks_nt.js` | Karten und Starterdecks der Novigrad Tavern Version (aus Gwent Classic v5.0) |
 | `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |

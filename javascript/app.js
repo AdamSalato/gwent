@@ -124,7 +124,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "beta" ? "Modus „Gwent Beta“: das eigenständige Gwent v0.9.24 mit 480 Karten, Gold/Silber/Bronze" : ed === "classic" ? "Modus „Klassisch“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
+			this.toast(ed === "beta" ? "Modus „Gwent Beta“: das eigenständige Gwent v0.9.24 mit 480 Karten, Gold/Silber/Bronze" : ed === "classic" ? "Modus „Classic“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
 		},
 		renderHome() {
 			this.renderEdition();
