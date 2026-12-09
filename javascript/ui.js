@@ -623,6 +623,10 @@
 		finishAction(a) {
 			const p = this.pending;
 			if (!p) return;
+			// Handposition der gespielten Karte merken (Startpunkt für Zielpfeil und Geschosse)
+			const pel = a && a.uid !== undefined ? this.els.get(a.uid) : null;
+			if (pel && pel.isConnected && pel.getBoundingClientRect().width) { const c = this.centerOf(pel); this.lastPlay = { uid: a.uid, x: c.x, y: c.y }; }
+			else this.lastPlay = null;
 			this.pending = null;
 			this.deselect(true);
 			this.$(".btn-pass").disabled = true;
@@ -1057,6 +1061,7 @@
 			let o = null;
 			const sEl = srcUid !== undefined ? this.els.get(srcUid) : null;
 			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) o = this.centerOf(sEl);
+			if (!o && this.lastPlay && this.lastPlay.uid === srcUid) o = { x: this.lastPlay.x, y: this.lastPlay.y };
 			if (!o) { const a = this.$(".handbar").getBoundingClientRect(); o = { x: a.left + a.width / 2, y: a.top }; }
 			const layer = this.vfxLayer();
 			const NS = "http://www.w3.org/2000/svg";
@@ -1151,6 +1156,7 @@
 			let o = null;
 			const sEl = src ? this.els.get(src.uid) : null;
 			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) o = this.centerOf(sEl);
+			if (!o && this.lastPlay && this.lastPlay.uid === d.from) o = { x: this.lastPlay.x, y: this.lastPlay.y };
 			if (!o) {
 				const anchor = this.$(d.p === this.local ? ".handbar" : ".ophand");
 				const a = anchor.getBoundingClientRect();
@@ -1552,7 +1558,7 @@
 	}
 
 	class HumanController {
-		constructor(ui) { this.ui = ui; this.canUndo = true; }
+		constructor(ui) { this.ui = ui; this.canUndo = false; /* „Karte zurücknehmen“: auf true setzen, um es wieder einzuschalten */ }
 		chooseAction(game, p, legal) { return this.ui.awaitAction(legal); }
 		choose(game, p, req) { return this.ui.awaitChoice(req); }
 	}

@@ -8,11 +8,18 @@ W, H = 1200, 240
 R = np.random.default_rng(11)
 
 def smooth(h, w, sh, sw, seed, wrap=True):
-    r = np.random.default_rng(seed).random((sh, sw + (1 if wrap else 0))).astype(np.float32)
-    if wrap: r[:, -1] = r[:, 0]
-    im = Image.fromarray((r * 255).astype(np.uint8)).resize((w + (w // sw if wrap else 0), h), Image.BICUBIC)
-    a = np.asarray(im).astype(np.float32)[:, :w] / 255.0
-    return a
+    """Weiches Rauschen; waagerecht exakt nahtlos (für repeat-x)."""
+    r = np.random.default_rng(seed).random((sh, sw)).astype(np.float32)
+    t = np.tile(r, (1, 3))
+    im = Image.fromarray((t * 255).astype(np.uint8)).resize((w * 3, h), Image.BICUBIC)
+    return np.asarray(im).astype(np.float32)[:, w:2 * w] / 255.0
+
+def smooth2(h, w, sh, sw, seed):
+    """Weiches Rauschen, in beide Richtungen nahtlos."""
+    r = np.random.default_rng(seed).random((sh, sw)).astype(np.float32)
+    t = np.tile(r, (3, 3))
+    im = Image.fromarray((t * 255).astype(np.uint8)).resize((w * 3, h * 3), Image.BICUBIC)
+    return np.asarray(im).astype(np.float32)[h:2 * h, w:2 * w] / 255.0
 
 def fbm(h, w, seed, octs=((3, 8, .5), (6, 16, .25), (12, 32, .15), (24, 64, .1))):
     a = np.zeros((h, w), np.float32)
@@ -110,7 +117,7 @@ def storm():
     im = Image.fromarray(np.dstack([img[..., :3], img[..., 3] * 255]).clip(0, 255).astype(np.uint8), "RGBA")
     save(im, "storm")
 
-def ground_cracks(base1, base2, crack, glow, seed, name, cells=170):
+def ground_cracks(base1, base2, crack, glow, seed, name, cells=170, dark=.25, edgek=.55, edgecol=(0, 0, 0), edgeglow=0):
     """Boden mit Rissen (Voronoi): Hitzewelle = trockene Erde, Ragh nar Roog = Lava."""
     rs = np.random.default_rng(seed)
     pts = np.stack([rs.uniform(0, W, cells), rs.uniform(0, H, cells)], 1)
@@ -143,8 +150,17 @@ def ground_cracks(base1, base2, crack, glow, seed, name, cells=170):
     if glow:
         gl = np.exp(-(edge / 4.5) ** 2) * (.6 + .4 * fbm(H, W, seed + 9))
         img = img + np.array(glow, np.float32) * gl[..., None]
+    # dunklere Flecken
+    bl = smooth(H, W, 4, 14, seed + 13)
+    img *= (1 - dark * np.clip((bl - .55) / .45, 0, 1) ** 1.2)[..., None]
     grain = (np.random.default_rng(seed + 7).random((H, W)).astype(np.float32) - .5) * 18
     img = img + grain[..., None]
+    # bröckelige, weiche Ränder oben/unten (damit gestapelte Reihen ineinander übergehen)
+    y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    jag = smooth(H, W, 1, 40, seed + 14)[0:1] * .06 + smooth(H, W, 1, 120, seed + 15)[0:1] * .025
+    dist = np.minimum(y, 1 - y)
+    e = np.clip((dist - jag * .6) / (.03 + jag), 0, 1)
+    img = img * (edgek + (1 - edgek) * e[..., None]) + np.array(edgecol, np.float32) * ((1 - e) * (.35 + .65 * smooth(H, W, 3, 50, seed + 16)))[..., None] * edgeglow
     im = Image.fromarray(img.clip(0, 255).astype(np.uint8))
     im.save(os.path.join(OUT, "wx_" + name + ".jpg"), quality=86)
 
@@ -164,6 +180,20 @@ def pit():
         x += w + R.uniform(4, 16)
     save(im, "pit")
 
+def particles(name, cols, n, rmin, rmax, blur):
+    """Kleine Partikel (Staub/Funken), in beide Richtungen nahtlos – für Flug-Animationen."""
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    rs = np.random.default_rng(hash(name) % 1000)
+    for _ in range(n):
+        x, y = rs.uniform(0, W), rs.uniform(0, H)
+        r = rs.uniform(rmin, rmax); c = cols[rs.integers(0, len(cols))]
+        a = int(rs.uniform(90, 230))
+        for ox in (-W, 0, W):
+            for oy in (-H, 0, H):
+                d.ellipse([x + ox - r, y + oy - r * .8, x + ox + r, y + oy + r * .8], fill=c + (a,))
+    save(im.filter(ImageFilter.GaussianBlur(blur)), name)
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     rain(); frost()
@@ -171,8 +201,10 @@ def main():
     fog("dream", (150, 210, 120), 51, .9)
     fog("bloodmoon", (170, 30, 30), 61, .75)
     storm(); pit()
-    ground_cracks((168, 128, 78), (214, 178, 122), (92, 62, 34), None, 71, "heatwave", cells=90)
-    ground_cracks((20, 16, 16), (66, 54, 50), (255, 132, 26), (130, 42, 0), 81, "ragh", cells=80)
+    ground_cracks((156, 116, 68), (208, 170, 114), (88, 58, 30), None, 71, "heatwave", cells=90, dark=.3, edgek=.7, edgecol=(120, 86, 48), edgeglow=.25)
+    ground_cracks((20, 16, 16), (66, 54, 50), (255, 132, 26), (130, 42, 0), 81, "ragh", cells=80, dark=.2, edgek=.6, edgecol=(255, 110, 20), edgeglow=.4)
+    particles("dust", [(222, 196, 150), (190, 160, 112), (240, 222, 180)], 260, .8, 2.2, .8)
+    particles("sparks", [(255, 200, 90), (255, 150, 40), (255, 230, 150)], 90, .9, 2.0, .6)
     print("ok")
 
 if __name__ == "__main__":
