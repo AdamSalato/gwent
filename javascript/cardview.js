@@ -168,6 +168,12 @@
 			let eye = el.querySelector(".spyeye");
 			if (card.spy && !eye) { eye = document.createElement("div"); eye.className = "spyeye"; eye.title = L("Spionage", "Spying"); el.appendChild(eye); }
 			else if (!card.spy && eye) eye.remove();
+			// Countdown (Sanduhr unten links): Zahl der Züge bis zur (nächsten) Auslösung
+			const n = card.tmr > 0 ? card.tmr : card.cd > 0 ? card.cd : 0;
+			let tm = el.querySelector(".ctimer");
+			if (n && !tm) { tm = document.createElement("div"); tm.className = "ctimer"; tm.innerHTML = '<svg viewBox="0 0 12 16" aria-hidden="true"><path d="M2 1h8M2 15h8M3 1c0 4 3 5 3 7s-3 3-3 7M9 1c0 4-3 5-3 7s3 3 3 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M4.2 13.6c.6-1.6 1.8-2.1 1.8-2.1s1.2.5 1.8 2.1z" fill="currentColor"/></svg><span></span>'; el.appendChild(tm); }
+			if (tm && !n) tm.remove();
+			else if (tm) { tm.querySelector("span").textContent = n; tm.title = L("Löst in " + n + (n === 1 ? " Zug" : " Zügen") + " aus", "Triggers in " + n + (n === 1 ? " turn" : " turns")); }
 		}
 		el.classList.toggle("locked", !!card.locked);
 		let ar = el.querySelector(".armor");

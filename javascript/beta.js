@@ -280,7 +280,14 @@
 		async setBase(t, v) { if (!t) return; t.base = v; t.power = v; await this.fx("update"); }
 		async armor(t, n) { if (!t || n <= 0) return; t.armor = (t.armor || 0) + n; await this.fx("anims", { uids: [t.uid], name: "shield" }); }
 		async lock(t, on) { if (!t) return; t.locked = on === undefined ? !t.locked : on; await this.fx("anims", { uids: [t.uid], name: "lock" }); }
-		async drain(src, t, n) { if (!t) return 0; const before = t.power; const amt = Math.min(n, before); await this.damage(t, amt, src, { pierce: true }); if (src && this.onBoard(src)) await this.boost(src, amt, src); return amt; }
+		async drain(src, t, n) {
+			if (!t) return 0;
+			const before = t.power; const amt = Math.min(n, before);
+			if (amt > 0 && src && this.onBoard(t)) await this.fx("drain", { from: t.uid, to: src.uid, n: amt, p: this.ownerOf(src) });
+			await this.damage(t, amt, src, { pierce: true, noShot: true });
+			if (src && this.onBoard(src)) await this.boost(src, amt, src);
+			return amt;
+		}
 		async duel(a, b) {
 			let guard = 0;
 			while (this.onBoard(a) && this.onBoard(b) && guard++ < 40) {
@@ -334,7 +341,7 @@
 			const d = this.d(c);
 			this.row(l.side, l.r).cards.splice(l.i, 1);
 			await this.log(this.cardName(c) + T(" wird zerstört.", " is destroyed."), { kind: "kill", p: o.src ? this.ownerOf(o.src) : undefined });
-			await this.fx("scorch", { uids: [c.uid] });
+			if (!o.consumed) await this.fx("scorch", { uids: [c.uid] });
 			const locked = c.locked;
 			const owner = this.ownerOf(c);
 			if (d.doomed || c.token || c.doom) this.toBanish(c);
@@ -451,7 +458,7 @@
 			if (!l) return 0;
 			const f = this.fxOf(t);
 			let v;
-			if (l.zone === "row") { v = t.power; await this.destroy(t); }
+			if (l.zone === "row") { v = t.power; await this.fx("devour", { uid: t.uid, by: src ? src.uid : undefined }); await this.destroy(t, { consumed: true, src }); }
 			else { v = l.zone === "grave" ? t.base : t.power; this.toBanish(t); await this.fx("update"); }
 			if (f.consumed) v += f.consumed;
 			if (src && this.onBoard(src)) await this.boost(src, v, src);

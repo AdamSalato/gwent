@@ -1117,6 +1117,117 @@
 			setTimeout(() => els.forEach(e => e.classList.remove("aura-flash", "k-gold")), 900);
 			await this.wait(380);
 		}
+		// Karte als Kopie über dem Original (für Animationen, die die Karte „vernichten“)
+		cardGhost(uid) {
+			const el = this.els.get(uid);
+			if (!el || !el.isConnected) return null;
+			const r = el.getBoundingClientRect();
+			if (!r.width) return null;
+			const g = el.cloneNode(true);
+			g.classList.add("vfx-ghostcard");
+			Object.assign(g.style, { position: "absolute", left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", margin: 0, transform: "none" });
+			this.vfxLayer().appendChild(g);
+			el.style.visibility = "hidden";
+			setTimeout(() => { el.style.visibility = ""; }, 1600);
+			return { g, r };
+		}
+		// Verbrennen: Karte glüht, Flammen lodern hoch, Karte verkohlt und zerfällt
+		async burn(uid) {
+			if (this.speed < 0.2) return this.animCard(uid, "scorch", true);
+			const gh = this.cardGhost(uid);
+			if (!gh) return;
+			const { g, r } = gh;
+			const fl = document.createElement("div");
+			fl.className = "vfx-flames";
+			let html = "";
+			for (let i = 0; i < 9; i++) html += `<i style="left:${4 + i * 11 + Math.random() * 4}%;animation-delay:${(Math.random() * .35).toFixed(2)}s;--s:${(.7 + Math.random() * .6).toFixed(2)}"></i>`;
+			for (let i = 0; i < 10; i++) html += `<b style="left:${Math.random() * 100}%;animation-delay:${(.15 + Math.random() * .5).toFixed(2)}s;--dx:${((Math.random() - .5) * 40).toFixed(0)}px"></b>`;
+			fl.innerHTML = html;
+			g.appendChild(fl);
+			const dur = 1050 * this.speed;
+			g.animate([
+				{ filter: "brightness(1)", opacity: 1, offset: 0 },
+				{ filter: "brightness(1.5) sepia(.6) saturate(1.6)", opacity: 1, offset: .25 },
+				{ filter: "brightness(.45) sepia(1) contrast(1.3)", opacity: 1, offset: .65 },
+				{ filter: "brightness(.15) sepia(1)", opacity: 0, offset: 1 }
+			], { duration: dur, easing: "ease-in", fill: "forwards" });
+			await this.wait(860);
+			setTimeout(() => g.remove(), 260);
+		}
+		// Verzehren: ein Gebiss schnappt über der Karte zu, Blutspritzer, die Karte schrumpft weg
+		async devour(d) {
+			if (this.speed < 0.2) return;
+			const gh = this.cardGhost(d.uid);
+			if (!gh) return;
+			const { g, r } = gh;
+			const layer = this.vfxLayer();
+			const jaw = document.createElement("div");
+			jaw.className = "vfx-jaws";
+			Object.assign(jaw.style, { left: (r.left - r.width * .25) + "px", top: (r.top - r.height * .1) + "px", width: (r.width * 1.5) + "px", height: (r.height * 1.2) + "px" });
+			const teeth = (up) => { let p = ""; const n = 7; for (let i = 0; i < n; i++) { const x = 6 + i * (88 / n); const w = 88 / n; const h = (i === 1 || i === n - 2) ? 22 : 13; p += up ? `M${x} 40 L${x + w / 2} ${40 + h} L${x + w} 40 ` : `M${x} 60 L${x + w / 2} ${60 - h} L${x + w} 60 `; } return p; };
+			jaw.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><g class="up"><path d="M2 40 Q50 -6 98 40 Z" class="gum"/><path d="${teeth(true)}" class="tooth"/></g><g class="lo"><path d="M2 60 Q50 106 98 60 Z" class="gum"/><path d="${teeth(false)}" class="tooth"/></g></svg>`;
+			layer.appendChild(jaw);
+			const up = jaw.querySelector(".up"), lo = jaw.querySelector(".lo");
+			const t1 = 260 * this.speed;
+			root.Sound.fx("slash");
+			up.animate([{ transform: "translateY(-34px)" }, { transform: "translateY(-30px)", offset: .55 }, { transform: "translateY(9px)" }], { duration: t1, easing: "cubic-bezier(.6,0,.9,.4)", fill: "forwards" });
+			lo.animate([{ transform: "translateY(34px)" }, { transform: "translateY(30px)", offset: .55 }, { transform: "translateY(-9px)" }], { duration: t1, easing: "cubic-bezier(.6,0,.9,.4)", fill: "forwards" });
+			jaw.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1 }], { duration: t1, fill: "forwards" });
+			await this.wait(260);
+			root.Sound.fx("hit");
+			g.animate([{ transform: "translate(0,0)" }, { transform: "translate(-4px,2px)" }, { transform: "translate(4px,-2px)" }, { transform: "translate(0,0)" }], { duration: 160 * this.speed });
+			// Blutspritzer
+			for (let i = 0; i < 9; i++) {
+				const b = document.createElement("i");
+				b.className = "vfx-blood";
+				const s = (r.width * (.08 + Math.random() * .16));
+				Object.assign(b.style, { left: (r.left + r.width * (.1 + Math.random() * .8)) + "px", top: (r.top + r.height * (.25 + Math.random() * .5)) + "px", width: s + "px", height: s * (.7 + Math.random() * .5) + "px", borderRadius: `${40 + Math.random() * 30}% ${50 + Math.random() * 30}% ${40 + Math.random() * 30}% ${55 + Math.random() * 30}%` });
+				layer.appendChild(b);
+				b.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 0 }, { transform: "translate(-50%,-50%) scale(1.15)", opacity: .95, offset: .15 }, { transform: "translate(-50%,-50%) scale(1)", opacity: .9, offset: .55 }, { transform: "translate(-50%,-40%) scale(1)", opacity: 0 }], { duration: 950 * this.speed, delay: Math.random() * 90, fill: "forwards" }).finished.catch(() => {}).then(() => b.remove());
+			}
+			jaw.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 * this.speed, delay: 180 * this.speed, fill: "forwards" }).finished.catch(() => {}).then(() => jaw.remove());
+			// Karte wird „verschlungen“
+			let to = null;
+			const by = d.by !== undefined ? this.els.get(d.by) : null;
+			if (by && by.isConnected) to = this.centerOf(by);
+			const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+			const dx = to ? to.x - cx : 0, dy = to ? to.y - cy : 0;
+			g.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${dx * .9}px,${dy * .9}px) scale(.15)`, opacity: 0 }], { duration: 420 * this.speed, delay: 260 * this.speed, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}).then(() => g.remove());
+			await this.wait(600);
+			if (by && by.isConnected) { by.classList.remove("aura-flash", "k-gold", "k-blood"); void by.offsetWidth; by.classList.add("aura-flash", "k-blood"); setTimeout(() => by.classList.remove("aura-flash", "k-blood"), 900); }
+		}
+		// Entziehen: rote Lebenskraft fließt vom Ziel zur Quelle
+		async drainFx(d) {
+			if (this.speed < 0.2) return;
+			const tEl = this.els.get(d.from), sEl = this.els.get(d.to);
+			if (!tEl || !tEl.isConnected) return;
+			const t = this.centerOf(tEl);
+			const s = sEl && sEl.isConnected ? this.centerOf(sEl) : null;
+			const layer = this.vfxLayer();
+			root.Sound.fx("orb");
+			tEl.classList.remove("aura-flash", "k-blood"); void tEl.offsetWidth; tEl.classList.add("aura-flash", "k-blood");
+			setTimeout(() => tEl.classList.remove("aura-flash", "k-blood"), 900);
+			this.vfxNum(layer, t, "-" + d.n, "dmg");
+			if (s) {
+				const n = 8;
+				const ps = [];
+				for (let i = 0; i < n; i++) {
+					const o = document.createElement("i");
+					o.className = "vfx-drop";
+					layer.appendChild(o);
+					const bend = (Math.random() - .5) * 60, mx = (t.x + s.x) / 2 + bend, my = (t.y + s.y) / 2 - 30 + bend * .3;
+					const kf = [];
+					for (let k = 0; k <= 10; k++) { const u = k / 10; const x = (1 - u) * (1 - u) * t.x + 2 * (1 - u) * u * mx + u * u * s.x; const y = (1 - u) * (1 - u) * t.y + 2 * (1 - u) * u * my + u * u * s.y; kf.push({ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(${(1 - u * .4).toFixed(2)})`, opacity: k === 0 ? 0 : 1 }); }
+					ps.push(o.animate(kf, { duration: 520 * this.speed, delay: i * 45 * this.speed, easing: "ease-in", fill: "forwards" }).finished.catch(() => {}).then(() => o.remove()));
+				}
+				await Promise.all(ps);
+				sEl.classList.remove("aura-flash", "k-blood"); void sEl.offsetWidth; sEl.classList.add("aura-flash", "k-blood");
+				setTimeout(() => sEl.classList.remove("aura-flash", "k-blood"), 900);
+				root.Sound.fx("chime");
+				this.vfxNum(layer, s, "+" + d.n, "blood");
+			}
+			await this.wait(120);
+		}
 		vfxLayer() {
 			let l = this.el.querySelector(".vfx-layer");
 			if (!l) { l = document.createElement("div"); l.className = "vfx-layer"; this.el.appendChild(l); }
@@ -1332,7 +1443,13 @@
 					break;
 				case "scorch":
 					S.play("scorch");
-					await Promise.all(d.uids.map(u => this.animCard(u, "scorch", true)));
+					await Promise.all(d.uids.map(u => this.burn(u)));
+					break;
+				case "devour":
+					await this.devour(d);
+					break;
+				case "drain":
+					await this.drainFx(d);
 					break;
 				case "weather":
 					S.play({ frost: "cold", fog: "fog", rain: "rain", clear: "clear", storm: "rain" }[d.name] || "card");
