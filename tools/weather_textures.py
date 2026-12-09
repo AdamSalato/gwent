@@ -204,6 +204,7 @@ def main():
     storm(); pit()
     ground_cracks((156, 116, 68), (208, 170, 114), (88, 58, 30), None, 71, "heatwave", cells=90, dark=.3, edgek=.7, edgecol=(120, 86, 48), edgeglow=.25)
     ground_cracks((20, 16, 16), (66, 54, 50), (255, 132, 26), (130, 42, 0), 81, "ragh", cells=80, dark=.2, edgek=.6, edgecol=(255, 110, 20), edgeglow=.4)
+    particles("snow", [(255, 255, 255), (235, 244, 255), (220, 236, 252)], 150, .9, 2.4, .7)
     particles("dust", [(222, 196, 150), (190, 160, 112), (240, 222, 180)], 260, .8, 2.2, .8)
     particles("sparks", [(255, 200, 90), (255, 150, 40), (255, 230, 150)], 90, .9, 2.0, .6)
     print("ok")

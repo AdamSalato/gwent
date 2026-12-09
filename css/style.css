@@ -1082,3 +1082,9 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 }
 @keyframes wxFrostDrift { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, calc(var(--u) * -59.5) 0, calc(var(--u) * 71.4) 0, 0 0; } }
 @keyframes wxFrostShimmer { from { filter: brightness(1) saturate(1); } to { filter: brightness(1.12) saturate(1.15); } }
+/* Frost: statt Dunst leichter Schneefall, der von rechts nach links über die Eisschicht treibt */
+.row[data-weather="frost"] .rwx {
+	background: url("../images/board/wx_snow.webp") 0 0 / calc(var(--u) * 59.5) calc(var(--u) * 11.9) repeat, url("../images/board/wx_snow.webp") 0 0 / calc(var(--u) * 83.3) calc(var(--u) * 16.66) repeat, url("../images/board/wx_frost.webp") 0 0 / auto 100% repeat-x, linear-gradient(180deg, rgba(190, 220, 250, .05), rgba(170, 210, 240, .22));
+	animation: wxSnow 16s linear infinite, wxFrostShimmer 3.2s ease-in-out infinite alternate;
+}
+@keyframes wxSnow { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: calc(var(--u) * -59.5 * 2) calc(var(--u) * 11.9), calc(var(--u) * -83.3) calc(var(--u) * 16.66), 0 0, 0 0; } }
