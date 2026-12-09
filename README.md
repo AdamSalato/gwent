@@ -5,9 +5,8 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 
 ## Funktionen
 
-- **Drei Spielmodi** (Umschalter im Hauptmenü):
+- **Zwei Spielmodi** (Umschalter im Hauptmenü):
   - **Klassisch** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 10 Starterdecks
-  - **Classic Plus** – Klassisch erweitert: die 5 Originalfraktionen + Syndikat, rund 340 Karten, je Fraktion mehrere Archetypen, neue Mechaniken (Schaden, Rüstung, Gift, Kronen, Todeswunsch, Zugende-/Rundenende-Effekte, Verschlingen, Abwerfen), eigene Anführerfähigkeiten, 16 Starterdecks; Bronze-Karten bis 3×, Helden 1×, max. 40 Karten
   - **Gwent Beta** – das eigenständige *GWENT: The Witcher Card Game* in der letzten Open-Beta-Version v0.9.24: 480 Karten + Tokens, 21 Anführer (als Einheit einmal pro Partie spielbar), Gold/Silber/Bronze (25–40 Karten, max. 4 Gold, 6 Silber, Bronze 3×), drei frei wählbare Reihen mit Positionen (max. 9 Einheiten), Gefahren & Segen pro Reihe, Rüstung, Sperre, Spionage, Überfall, Resilienz; Ziehen 10/2/1, Tauschen 3/1/1, Gleichstand = beide gewinnen die Runde; Kartentexte Deutsch oder Englisch (Einstellungen → Kartensprache); 5 Starterdecks
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen
@@ -68,7 +67,6 @@ Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/ca
 | `rules.html` | Regeln auf Deutsch |
 | `css/style.css` | Gestaltung |
 | `javascript/cards.js`, `decks.js` | Klassische Karten und Starterdecks |
-| `javascript/cards_plus.js`, `decks_plus.js` | Karten und Starterdecks von Classic Plus |
 | `javascript/beta.js`, `beta_fx.js`, `cards_beta.js`, `decks_beta.js` | Gwent Beta: Regel-Engine, Karteneffekte, Kartendaten, Starterdecks |
 | `javascript/cards_nt.js`, `decks_nt.js` | Karten und Starterdecks der Novigrad Tavern Version (aus Gwent Classic v5.0) |
 | `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |
@@ -82,16 +80,9 @@ Kartenschlüssel stehen in `javascript/cards.js` (Klassisch) bzw. `javascript/ca
 
 Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
 
-## Bilder für Classic Plus (aus Gwent Classic v5.0)
+## Legacy: Classic Plus und Novigrad Tavern Version
 
-Die Novigrad Tavern Version ist nicht mehr wählbar (Daten unter `legacy/novigrad-tavern/`), Classic Plus nutzt aber weiterhin ihre Karten und Bilder.
-
-Die neuen Fraktionen brauchen die Kartenbilder und Symbole aus Gwent Classic v5.0. Einmalig in den Projektordner kopieren (vorhandene Dateien werden nicht überschrieben):
-
-```bash
-cp -n ../../gwent-classic-v5.0-main/gwent-classic-v5.0-main/img/sm/* images/sm/
-cp -n ../../gwent-classic-v5.0-main/gwent-classic-v5.0-main/img/icons/* images/icons/
-```
+Beide Modi sind nicht mehr wählbar. Karten, Startdecks und die nur dort genutzten Artworks liegen unter `legacy/classic-plus/` und `legacy/novigrad-tavern/` (jeweils mit README und JSON).
 
 ## Bilder für Gwent Beta
 

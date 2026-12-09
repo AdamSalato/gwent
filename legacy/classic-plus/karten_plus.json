@@ -1,0 +1,8501 @@
+{
+ "modus": "Classic Plus",
+ "hinweis": "Kartenpool des entfernten Modus Classic Plus (Stand Dezember 2026). Bilder unter legacy/classic-plus/images/sm bzw. images/sm.",
+ "karten": [
+  {
+   "key": "spe_decoy",
+   "bild": "images/sm/special_decoy.jpg",
+   "name": "Decoy",
+   "deck": "special",
+   "row": "",
+   "strength": "",
+   "ability": "decoy",
+   "filename": "decoy",
+   "count": "3",
+   "quote": "When you run out of peasants, decoys also make decent arrow fodder."
+  },
+  {
+   "key": "spe_horn",
+   "bild": "images/sm/special_horn.jpg",
+   "name": "Commander's Horn",
+   "deck": "special",
+   "row": "",
+   "strength": "",
+   "ability": "horn",
+   "filename": "horn",
+   "count": "3",
+   "quote": "Plus one to morale, minus three to hearing."
+  },
+  {
+   "key": "spe_scorch",
+   "bild": "images/sm/special_scorch.jpg",
+   "name": "Scorch",
+   "deck": "special",
+   "row": "",
+   "strength": "",
+   "ability": "scorch",
+   "filename": "scorch",
+   "count": "3",
+   "quote": "Pillars of flame turn the mightiest to ash. All others tremble in shock and awe."
+  },
+  {
+   "key": "spe_frost",
+   "bild": "images/sm/weather_frost.jpg",
+   "name": "Biting Frost",
+   "deck": "weather",
+   "row": "",
+   "strength": "",
+   "ability": "frost",
+   "filename": "frost",
+   "count": "3",
+   "quote": "Best part about frost - bodies of the fallen don't rot so quickly."
+  },
+  {
+   "key": "spe_fog",
+   "bild": "images/sm/weather_fog.jpg",
+   "name": "Impenetrable Fog",
+   "deck": "weather",
+   "row": "",
+   "strength": "",
+   "ability": "fog",
+   "filename": "fog",
+   "count": "3",
+   "quote": "A good commander's dream... a bad one's horror."
+  },
+  {
+   "key": "spe_rain",
+   "bild": "images/sm/weather_rain.jpg",
+   "name": "Torrential Rain",
+   "deck": "weather",
+   "row": "",
+   "strength": "",
+   "ability": "rain",
+   "filename": "rain",
+   "count": "3",
+   "quote": "Even the rain in this land smells like piss."
+  },
+  {
+   "key": "spe_clear",
+   "bild": "images/sm/weather_clear.jpg",
+   "name": "Clear Weather",
+   "deck": "weather",
+   "row": "",
+   "strength": "",
+   "ability": "clear",
+   "filename": "clear",
+   "count": "3",
+   "quote": "The sun' shinin', Dromle! The sun's shinin'! Maybe there's hope left after all..."
+  },
+  {
+   "key": "spe_storm",
+   "bild": "images/sm/weather_storm.jpg",
+   "name": "Skellige Storm",
+   "deck": "weather realms skellige",
+   "row": "",
+   "strength": "",
+   "ability": "rain fog",
+   "filename": "storm",
+   "count": "3",
+   "quote": "This ain't no normal storm. This here's the wrath of the gods."
+  },
+  {
+   "key": "ntr_ciri",
+   "bild": "images/sm/neutral_ciri.jpg",
+   "name": "Cirilla Fiona Elen Riannon",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "15",
+   "ability": "hero muster",
+   "target": "ntr_roach",
+   "filename": "ciri",
+   "count": "1",
+   "quote": "Know when fairy tales cease to be tales? When people start believing in them."
+  },
+  {
+   "key": "ntr_geralt",
+   "bild": "images/sm/neutral_geralt.jpg",
+   "name": "Geralt of Rivia",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "15",
+   "ability": "hero muster",
+   "target": "ntr_roach",
+   "filename": "geralt",
+   "count": "1",
+   "quote": "If that's what it takes to save the world, it's better to let that world die.",
+   "tags": "witcher"
+  },
+  {
+   "key": "ntr_roach",
+   "bild": "images/sm/neutral_roach.jpg",
+   "name": "Plötze",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "roach",
+   "target": "ntr_roach",
+   "count": "1",
+   "quote": "Come on, Roach! Faster!"
+  },
+  {
+   "key": "ntr_triss",
+   "bild": "images/sm/neutral_triss.jpg",
+   "name": "Triss Merigold",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "triss",
+   "count": "1",
+   "quote": "I can take care of myself. Trust me.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 1
+    },
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "pick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ntr_yennefer",
+   "bild": "images/sm/neutral_yennefer.jpg",
+   "name": "Yennefer of Vengerberg",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "hero medic",
+   "filename": "yennefer",
+   "count": "1",
+   "quote": "Magic is Chaos, Art and Science. It is a curse, a blessing and a progression."
+  },
+  {
+   "key": "ntr_mysterious_elf",
+   "bild": "images/sm/neutral_mysterious_elf.jpg",
+   "name": "Avallach'h",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "0",
+   "ability": "hero spy",
+   "filename": "mysterious_elf",
+   "count": "1",
+   "quote": "You humans have... unusual tastes."
+  },
+  {
+   "key": "ntr_dandelion",
+   "bild": "images/sm/neutral_dandelion.jpg",
+   "name": "Dandelion",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "2",
+   "ability": "horn",
+   "filename": "dandelion",
+   "count": "1",
+   "quote": "Dandelion, you're a cynic, a lecher, a whoremonger, a liar - and my best friend."
+  },
+  {
+   "key": "ntr_emiel",
+   "bild": "images/sm/neutral_emiel.jpg",
+   "name": "Emiel Regis Rohellec Terzieff",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "emiel",
+   "count": "1",
+   "quote": "Men, the polites ones at least, would call me a monster. A blood-drinking freak.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "grave",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "ntr_vesemir",
+   "bild": "images/sm/neutral_vesemir.jpg",
+   "name": "Vesemir",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "vesemir",
+   "count": "1",
+   "quote": "If you're to be hanged, ask for water. Anything can happen before they fetch it.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "witcher",
+     "n": 1,
+     "max": 3
+    }
+   ],
+   "tags": "witcher"
+  },
+  {
+   "key": "ntr_villen",
+   "bild": "images/sm/neutral_villen.jpg",
+   "name": "Villentretenmerth",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "7",
+   "ability": "scorch_c",
+   "filename": "villen",
+   "count": "1",
+   "quote": "Also calls himself Borkh Three Jackdaws... he's not the best at names."
+  },
+  {
+   "key": "ntr_zoltan",
+   "bild": "images/sm/neutral_zoltan.jpg",
+   "name": "Zoltan Chivay",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "4",
+   "ability": "comrade",
+   "filename": "zoltan",
+   "count": "1",
+   "quote": "Life without old mates and booze is like a woman without a rump."
+  },
+  {
+   "key": "ntr_olgierd",
+   "bild": "images/sm/neutral_olgierd.jpg",
+   "name": "Olgierd von Everec",
+   "deck": "neutral",
+   "row": "agile",
+   "strength": "5",
+   "ability": "morale immortal",
+   "filename": "olgierd",
+   "count": "1",
+   "quote": "At least you now know I don't easily lose my head."
+  },
+  {
+   "key": "ntr_gaunter_odimm",
+   "bild": "images/sm/neutral_gaunter_odimm.jpg",
+   "name": "Gaunter O'Dimm",
+   "id": 1,
+   "deck": "neutral",
+   "row": "siege",
+   "strength": "2",
+   "ability": "muster",
+   "filename": "gaunter_odimm",
+   "count": "1",
+   "target": "ntr_gaunter_odimm",
+   "quote": "He always grants exactly what you wish for. That's the problem."
+  },
+  {
+   "key": "ntr_gaunter_odimm_darkness",
+   "bild": "images/sm/neutral_gaunter_odimm_darkness.jpg",
+   "name": "Gaunter O'Dimm - Darkness",
+   "id": 2,
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "gaunter_odimm_darkness",
+   "count": "3",
+   "target": "ntr_gaunter_odimm",
+   "quote": "Fear not the shadows, but the light."
+  },
+  {
+   "key": "ntr_cow",
+   "bild": "images/sm/neutral_cow.jpg",
+   "name": "Cow",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "0",
+   "ability": "avenger",
+   "filename": "cow",
+   "count": "1",
+   "target": "ntr_chort",
+   "quote": "Mooo!"
+  },
+  {
+   "key": "ntr_chort",
+   "bild": "images/sm/neutral_chort.jpg",
+   "name": "Bovine Defense Force",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "8",
+   "ability": "",
+   "filename": "chort",
+   "count": "0",
+   "quote": "Grrrrr!"
+  },
+  {
+   "key": "ntr_swallow",
+   "bild": "images/sm/witcher_universe_swallow_potion.jpg",
+   "name": "Swallow Potion",
+   "deck": "special",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_swallow_potion",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "boost",
+     "t": "pick",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "key": "nr_foltest_king",
+   "bild": "images/sm/realms_foltest_king.jpg",
+   "name": "Foltest - King of Temeria",
+   "deck": "realms",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "foltest_king",
+   "count": "1",
+   "quote": "It is natural and beautiful that a man should love his sister.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "boost",
+     "t": "all",
+     "tag": "soldier",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_foltest_lord",
+   "bild": "images/sm/realms_foltest_lord.jpg",
+   "name": "Foltest - Lord Commander of the North",
+   "deck": "realms",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "foltest_lord",
+   "count": "1",
+   "quote": "Sod advisors and their schemes. I place my trust in my soldiers' blades.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "clearWeather"
+    },
+    {
+     "on": "use",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_foltest_siegemaster",
+   "bild": "images/sm/realms_foltest_siegemaster.jpg",
+   "name": "Foltest - The Siegemaster",
+   "deck": "realms",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "foltest_siegemaster",
+   "count": "1",
+   "quote": "A well-aimed ballista razes not just the enemy's wall, but his morale as well.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "horn",
+     "r": 2
+    }
+   ]
+  },
+  {
+   "key": "nr_foltest_steelforged",
+   "bild": "images/sm/realms_foltest_steelforged.jpg",
+   "name": "Foltest - The Steel-Forged",
+   "deck": "realms",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "foltest_steelforged",
+   "count": "1",
+   "quote": "A beautiful day for battle",
+   "px": [
+    {
+     "on": "use",
+     "fx": "armor",
+     "t": "all",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "nr_foltest_son_of_medell",
+   "bild": "images/sm/realms_foltest_son_of_medell.jpg",
+   "name": "Foltest - Son of Medell",
+   "deck": "realms",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "foltest_son_of_medell",
+   "count": "1",
+   "quote": "Dammit, I rule this land and I refuse to creep around its corners.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "reload",
+     "t": "all"
+    }
+   ]
+  },
+  {
+   "key": "nr_ballista",
+   "bild": "images/sm/realms_ballista.jpg",
+   "name": "Ballista",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "ballista",
+   "count": "3",
+   "quote": "'Usually we give 'em female names.' 'Like Jenny?' 'More like Bertha.'",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "pick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "nr_catapult",
+   "bild": "images/sm/realms_catapult_1.jpg",
+   "name": "Catapult",
+   "id": 1,
+   "deck": "realms",
+   "row": "siege",
+   "strength": "7",
+   "ability": "bond",
+   "filename": "catapult_1",
+   "count": "2",
+   "target": "",
+   "quote": "The gods help those who have better catapults.",
+   "tags": "machine"
+  },
+  {
+   "key": "nr_trebuchet",
+   "bild": "images/sm/realms_trebuchet.jpg",
+   "name": "Trebuchet",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "trebuchet",
+   "count": "2",
+   "quote": "Castle won't batter itself down, now will it? Get them trebuchets rollin'!",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "rand",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "nr_siege_tower",
+   "bild": "images/sm/realms_siege_tower.jpg",
+   "name": "Siege Tower",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "siege_tower",
+   "count": "2",
+   "quote": "I love the clamor of siege towers in the morning. Sounds like victory.",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "machine",
+     "scope": "board",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_kaedwen_siege",
+   "bild": "images/sm/realms_kaedwen_siege.jpg",
+   "name": "Kaedweni Siege Expert",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "1",
+   "ability": "morale",
+   "filename": "kaedwen_siege",
+   "count": "3",
+   "quote": "'You gotta recalibrate the arm by five degrees.' 'Do what by the what now?'",
+   "tags": "crew",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "reload",
+     "t": "pick"
+    }
+   ]
+  },
+  {
+   "key": "nr_banner_nurse",
+   "bild": "images/sm/realms_banner_nurse.jpg",
+   "name": "Dun Banner Medic",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "medic",
+   "filename": "banner_nurse",
+   "count": "1",
+   "quote": "Stitch red to red, white to white, and everything will be all right.",
+   "tags": "crew"
+  },
+  {
+   "key": "nr_blue_stripes",
+   "bild": "images/sm/realms_blue_stripes_1.jpg",
+   "name": "Blue Stripes Commando",
+   "id": 1,
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "blue_stripes_1",
+   "count": "3",
+   "target": "",
+   "quote": "I'd do anything for Temeria. Mostly, though, I kill for her.",
+   "tags": "soldier"
+  },
+  {
+   "key": "nr_poor_infantry",
+   "bild": "images/sm/realms_poor_infantry_1.jpg",
+   "name": "Poor Fucking Infantry",
+   "id": 1,
+   "deck": "realms",
+   "row": "close",
+   "strength": "2",
+   "ability": "muster bond",
+   "filename": "poor_infantry_1",
+   "count": "3",
+   "target": "",
+   "quote": "I's a war veteran! ... spare me a crown?",
+   "tags": "soldier"
+  },
+  {
+   "key": "nr_redania",
+   "bild": "images/sm/realms_redania.jpg",
+   "name": "Redanian Foot Soldier",
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "redania",
+   "count": "3",
+   "quote": "I've bled for Redania! I've killed for Redania... Dammit, I've even raped for Redania!",
+   "armor": 2,
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "row",
+     "tag": "soldier",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_crinfrid",
+   "bild": "images/sm/realms_crinfrid_1.jpg",
+   "name": "Crinfrid Reavers Dragon Hunter",
+   "id": 1,
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "crinfrid_1",
+   "count": "3",
+   "target": "",
+   "quote": "Haven't had much luck with monsters of late, so we enlisted."
+  },
+  {
+   "key": "nr_dethmold",
+   "bild": "images/sm/realms_dethmold.jpg",
+   "name": "Dethmold",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "dethmold",
+   "count": "1",
+   "quote": "I conce made a prisoner vomit his own entrails... Ah, good times...",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "nr_keira",
+   "bild": "images/sm/realms_keira.jpg",
+   "name": "Keira Metz",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "keira",
+   "count": "1",
+   "quote": "If I'm to die today, I wish to look smashing for the occasion.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "pick",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "nr_sabrina",
+   "bild": "images/sm/realms_sabrina.jpg",
+   "name": "Sabrina Glevissig",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "sabrina",
+   "count": "1",
+   "quote": "The Daughter of the Kaedweni Wilderness.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "pick",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "nr_sheala",
+   "bild": "images/sm/realms_sheala.jpg",
+   "name": "Síle de Tansarville",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "sheala",
+   "count": "1",
+   "quote": "The Lodge lacks humility. Our lust for power may yet be our undoing.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "row",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "nr_sheldon",
+   "bild": "images/sm/realms_sheldon.jpg",
+   "name": "Sheldon Skaggs",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "sheldon",
+   "count": "1",
+   "quote": "I was there, on the front lines! Right where the fightin' was the thickest!",
+   "armor": 3
+  },
+  {
+   "key": "nr_siegfried",
+   "bild": "images/sm/realms_siegfried.jpg",
+   "name": "Siegfried of Denesle",
+   "deck": "realms",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "siegfried",
+   "count": "1",
+   "quote": "We're on the same side, witcher. You'll realize this one day.",
+   "armor": 3,
+   "tags": "knight",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "all",
+     "tag": "knight",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_ves",
+   "bild": "images/sm/realms_ves.jpg",
+   "name": "Ves",
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "ves",
+   "count": "1",
+   "quote": "Better to live one day as a king than a whole life as a beggar.",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "soldier",
+     "n": 1,
+     "max": 5
+    }
+   ]
+  },
+  {
+   "key": "nr_yarpen",
+   "bild": "images/sm/realms_yarpen.jpg",
+   "name": "Yarpen Zigrin",
+   "deck": "realms",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "yarpen",
+   "count": "1",
+   "quote": "The world belongs to whoever's best at crackin' skulls and impregnatin' lasses.",
+   "armor": 3,
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "row",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_stennis",
+   "bild": "images/sm/realms_stennis.jpg",
+   "name": "Prince Stennis",
+   "deck": "realms",
+   "row": "close",
+   "strength": "5",
+   "ability": "spy",
+   "filename": "stennis",
+   "count": "1",
+   "quote": "He ploughin' wears the golden armor. Golden. 'Course he's an arsehole."
+  },
+  {
+   "key": "nr_dijkstra",
+   "bild": "images/sm/realms_dijkstra.jpg",
+   "name": "Sigismund Dijkstra",
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "spy",
+   "filename": "dijkstra",
+   "count": "1",
+   "quote": "Gwent's like politics, just more honest."
+  },
+  {
+   "key": "nr_thaler",
+   "bild": "images/sm/realms_thaler.jpg",
+   "name": "Thaler",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "1",
+   "ability": "spy",
+   "filename": "thaler",
+   "count": "1",
+   "quote": "Fuck off! We aren't all ploughin' philanderers. Some of us have depth..."
+  },
+  {
+   "key": "nr_esterad",
+   "bild": "images/sm/realms_esterad.jpg",
+   "name": "Esterad Thyssen",
+   "deck": "realms",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "esterad",
+   "count": "1",
+   "quote": "Like all Thyssen men, he was tall, powerfully built and criminally handsome"
+  },
+  {
+   "key": "nr_philippa",
+   "bild": "images/sm/realms_philippa.jpg",
+   "name": "Philippa Eilhart",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "philippa",
+   "count": "1",
+   "quote": "Soon the power of kings will wither, and the Lodge shall seize its rightful place.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_natalis",
+   "bild": "images/sm/realms_natalis.jpg",
+   "name": "John Natalis",
+   "deck": "realms",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "natalis",
+   "count": "1",
+   "quote": "That square should bear the names of my soldiers, of the dead. Not mine.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "soldier",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nr_vernon",
+   "bild": "images/sm/realms_vernon.jpg",
+   "name": "Vernon Roche",
+   "deck": "realms",
+   "row": "close",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "vernon",
+   "count": "1",
+   "quote": "A partiot... and a real son of a bitch.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "armorBonus",
+     "scope": "board"
+    }
+   ]
+  },
+  {
+   "key": "pr_trebuchet",
+   "bild": "images/sm/realms_reinforced_trebuchet_1.jpg",
+   "name": "Reinforced Trebuchet",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "realms_reinforced_trebuchet_1",
+   "count": "2",
+   "quote": "",
+   "armor": 2,
+   "tags": "machine",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "damage",
+     "t": "rand",
+     "k": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pr_battering_ram",
+   "bild": "images/sm/realms_battering_ram.jpg",
+   "name": "Battering Ram",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "realms_battering_ram",
+   "count": "2",
+   "quote": "",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "pick",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "pr_carroballista",
+   "bild": "images/sm/realms_reinforced_ballista_1.jpg",
+   "name": "Reinforced Ballista",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "realms_reinforced_ballista_1",
+   "count": "2",
+   "quote": "",
+   "armor": 2,
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "pick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pr_sapper",
+   "bild": "images/sm/realms_kaedweni_siege_support_1.jpg",
+   "name": "Kaedweni Siege Support",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "realms_kaedweni_siege_support_1",
+   "count": "2",
+   "quote": "",
+   "tags": "crew",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "reload",
+     "t": "pick"
+    }
+   ]
+  },
+  {
+   "key": "pr_winch",
+   "bild": "images/sm/lyria_rivia_winch.jpg",
+   "name": "Siege Winch",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "2",
+   "ability": "",
+   "filename": "",
+   "img": "lyria_rivia_winch",
+   "count": "2",
+   "quote": "",
+   "tags": "crew",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "machine",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pr_redanian_knight",
+   "bild": "images/sm/realms_redanian_knight.jpg",
+   "name": "Redanian Knight",
+   "deck": "realms",
+   "row": "close",
+   "strength": "6",
+   "ability": "muster",
+   "filename": "",
+   "img": "realms_redanian_knight",
+   "count": "3",
+   "quote": "",
+   "armor": 3,
+   "tags": "knight"
+  },
+  {
+   "key": "pr_redanian_elite",
+   "bild": "images/sm/realms_redanian_elite.jpg",
+   "name": "Redanian Elite",
+   "deck": "realms",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "realms_redanian_elite",
+   "count": "2",
+   "quote": "",
+   "armor": 2,
+   "tags": "knight",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "all",
+     "tag": "knight",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pr_blacksmith",
+   "bild": "images/sm/lyria_rivia_blacksmith.jpg",
+   "name": "Smith of Vizima",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "lyria_rivia_blacksmith",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "pick",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "pr_drummer",
+   "bild": "images/sm/realms_temerian_drummer.jpg",
+   "name": "Temerian Drummer",
+   "deck": "realms",
+   "row": "close",
+   "strength": "2",
+   "ability": "",
+   "filename": "",
+   "img": "realms_temerian_drummer",
+   "count": "2",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "soldier",
+     "scope": "board",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pr_temerian_infantry",
+   "bild": "images/sm/realms_temerian_soldier_1.jpg",
+   "name": "Temerian Infantry",
+   "deck": "realms",
+   "row": "close",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "",
+   "img": "realms_temerian_soldier_1",
+   "count": "3",
+   "quote": "",
+   "tags": "soldier"
+  },
+  {
+   "key": "pr_redanian_archer",
+   "bild": "images/sm/realms_redanian_archer.jpg",
+   "name": "Redanian Archer",
+   "deck": "realms",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "realms_redanian_archer",
+   "count": "3",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "row",
+     "tag": "soldier",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pr_heavy_cavalry",
+   "bild": "images/sm/realms_dun_banner_heavy_cavalry_1.jpg",
+   "name": "Dun Banner Heavy Cavalry",
+   "deck": "realms",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "realms_dun_banner_heavy_cavalry_1",
+   "count": "2",
+   "quote": "",
+   "armor": 1,
+   "tags": "knight",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "armorBonus",
+     "scope": "row"
+    }
+   ]
+  },
+  {
+   "key": "pr_kaedweni_knight",
+   "bild": "images/sm/realms_kaedweni_knight.jpg",
+   "name": "Kaedweni Knight",
+   "deck": "realms",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "",
+   "img": "realms_kaedweni_knight",
+   "count": "2",
+   "quote": "",
+   "armor": 2,
+   "tags": "knight",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "knight",
+     "n": 1,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "pr_mantlet",
+   "bild": "images/sm/special_mantlet.jpg",
+   "name": "Mantlet",
+   "deck": "special realms",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_mantlet",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "armor",
+     "t": "all",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "spe_royal_guards",
+   "bild": "images/sm/special_royal_guards.jpg",
+   "name": "Radovid's Royal Guards",
+   "deck": "special realms",
+   "row": "",
+   "strength": "",
+   "ability": "shield",
+   "filename": "royal_guards",
+   "count": "1",
+   "quote": "They'll do anything for their king. They know what he'll do to them if they refuse."
+  },
+  {
+   "key": "spe_royal_decree",
+   "bild": "images/sm/special_royal_decree.jpg",
+   "name": "Royal Decree",
+   "deck": "special realms",
+   "row": "",
+   "strength": "",
+   "ability": "royal_decree",
+   "filename": "royal_decree",
+   "count": "1",
+   "quote": "...do hereby decree the following..."
+  },
+  {
+   "key": "ne_emhyr_imperial",
+   "bild": "images/sm/nilfgaard_emhyr_imperial.jpg",
+   "name": "Emhyr var Emreis - His Imperial Majesty",
+   "deck": "nilfgaard",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "emhyr_imperial",
+   "count": "1",
+   "quote": "The skies wept when my Pavetta died. They will not weep for me.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "weather",
+     "type": "pick"
+    }
+   ]
+  },
+  {
+   "key": "ne_emhyr_emperor",
+   "bild": "images/sm/nilfgaard_emhyr_emperor.jpg",
+   "name": "Emhyr var Emreis - Emperor of Nilfgaard",
+   "deck": "nilfgaard",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "emhyr_emperor",
+   "count": "1",
+   "quote": "Your motives do not interest me. Only results.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "drawPer",
+     "what": "spies",
+     "max": 2
+    }
+   ]
+  },
+  {
+   "key": "ne_emhyr_whiteflame",
+   "bild": "images/sm/nilfgaard_emhyr_whiteflame.jpg",
+   "name": "Emhyr var Emreis - the White Flame",
+   "deck": "nilfgaard",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "emhyr_whiteflame",
+   "count": "1",
+   "quote": "A sword is but one of many tools at a ruler's disposal.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "poison",
+     "t": "rand",
+     "k": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ne_emhyr_relentless",
+   "bild": "images/sm/nilfgaard_emhyr_relentless.jpg",
+   "name": "Emhyr var Emreis - The Relentless",
+   "deck": "nilfgaard",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "emhyr_relentless",
+   "count": "1",
+   "quote": "They do not call me the Patient. Take care they do not call you the Headless.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "stealGrave"
+    }
+   ]
+  },
+  {
+   "key": "ne_emhyr_invader_of_the_north",
+   "bild": "images/sm/nilfgaard_emhyr_invader_of_the_north.jpg",
+   "name": "Emhyr var Emreis - Invader of the North",
+   "deck": "nilfgaard",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "emhyr_invader_of_the_north",
+   "count": "1",
+   "quote": "Emperors command multitudes, yet cannot control two things: their time and their hearts.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "k": 2,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_impera_brigade",
+   "bild": "images/sm/nilfgaard_impera_brigade_1.jpg",
+   "name": "Impera Brigade Guard",
+   "id": 1,
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "impera_brigade_1",
+   "count": "3",
+   "target": "",
+   "quote": "The Impera Brigade never surrenders. Ever.",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "spies",
+     "n": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_nauzicaa",
+   "bild": "images/sm/nilfgaard_nauzicaa_1.jpg",
+   "name": "Nausicaa Cavalry Rider",
+   "id": 1,
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "nauzicaa_1",
+   "count": "3",
+   "target": "",
+   "quote": "The Emperor will teach the North discipline.",
+   "tags": "soldier"
+  },
+  {
+   "key": "ne_young_emissary",
+   "bild": "images/sm/nilfgaard_young_emissary_1.jpg",
+   "name": "Young Emissary",
+   "id": 1,
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "1",
+   "ability": "emissary",
+   "filename": "young_emissary_1",
+   "count": "3",
+   "target": "",
+   "quote": "If I acquit myself well, perhaps next they'll post me somewhere more civilized."
+  },
+  {
+   "key": "ne_black_archer",
+   "bild": "images/sm/nilfgaard_black_archer_1.jpg",
+   "name": "Black Infantry Archer",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "",
+   "filename": "black_archer_1",
+   "count": "2",
+   "quote": "I aim for the knee. Always.",
+   "tags": "soldier",
+   "target": "",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "damage",
+     "t": "rand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ne_archer_support",
+   "bild": "images/sm/nilfgaard_archer_support.jpg",
+   "name": "Etolian Auxiliary Archers",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "1",
+   "ability": "medic",
+   "filename": "archer_support",
+   "count": "2",
+   "quote": "Double or nothing, aim for his cock"
+  },
+  {
+   "key": "ne_albrich",
+   "bild": "images/sm/nilfgaard_albrich.jpg",
+   "name": "Albrich",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "albrich",
+   "count": "1",
+   "quote": "A fireball? Of course. Whatever Your Imperial Majesty whishes.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "k": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ne_assire",
+   "bild": "images/sm/nilfgaard_assire.jpg",
+   "name": "Assire var Anahid",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "assire",
+   "count": "1",
+   "quote": "Nilfgaardian mages do have a choice, servile submission, or the gallows.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "z": "hand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ne_cahir",
+   "bild": "images/sm/nilfgaard_cahir.jpg",
+   "name": "Cahir Mawr Dyffryn aep Ceallach",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "cahir",
+   "count": "1",
+   "quote": "His eyes flashed under his winged helmet. Fire gleamed from his sword's blade.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "soldier",
+     "n": 1,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "ne_cynthia",
+   "bild": "images/sm/nilfgaard_cynthia.jpg",
+   "name": "Cynthia",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "cynthia",
+   "count": "1",
+   "quote": "Cynthia's talents can be deadly. She needs a tight leash.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "spies",
+     "n": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_fringilla",
+   "bild": "images/sm/nilfgaard_fringilla.jpg",
+   "name": "Fringilla Vigo",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "fringilla",
+   "count": "1",
+   "quote": "Magic is the highest good. It transcends all borders and divisions.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "ne_heavy_zerri",
+   "bild": "images/sm/nilfgaard_heavy_zerri.jpg",
+   "name": "Heavy Zerrikanian Fire Scorpion",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "10",
+   "ability": "",
+   "filename": "heavy_zerri",
+   "count": "1",
+   "quote": "Not the best for taking cities, but great for razing them to the ground.",
+   "tags": "machine"
+  },
+  {
+   "key": "ne_zerri",
+   "bild": "images/sm/nilfgaard_zerri.jpg",
+   "name": "Zerrikanian Fire Scorpion",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "zerri",
+   "count": "2",
+   "quote": "The Zerrikanian Desert used to be a lush garden. Then these came along.",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "rand",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ne_rotten",
+   "bild": "images/sm/nilfgaard_rotten.jpg",
+   "name": "Rotten Mangonel",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "3",
+   "ability": "",
+   "filename": "rotten",
+   "count": "1",
+   "quote": "The rotten smell brings back childhood memories.",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "rand",
+     "k": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ne_letho",
+   "bild": "images/sm/nilfgaard_letho.jpg",
+   "name": "Letho of Gulet",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "letho",
+   "count": "1",
+   "quote": "Witchers never die in the beds.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "regicide",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_menno",
+   "bild": "images/sm/nilfgaard_menno.jpg",
+   "name": "Menno Coehoorn",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero medic",
+   "filename": "menno",
+   "count": "1",
+   "quote": "I'll take an attentive reconnaissance unit over a fine cavalry brigade any day."
+  },
+  {
+   "key": "ne_tibor",
+   "bild": "images/sm/nilfgaard_tibor.jpg",
+   "name": "Tibor Eggebracht",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "tibor",
+   "count": "1",
+   "quote": "Albaaaa! Forward!! Alba! Long live the Emperor!"
+  },
+  {
+   "key": "ne_moorvran",
+   "bild": "images/sm/nilfgaard_moorvran.jpg",
+   "name": "Morvran Voorhis",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "moorvran",
+   "count": "1",
+   "quote": "Summer sun reflecting in the quiet waters of Alba - that's Nilfgaard to me.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "k": 2,
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_morteisen",
+   "bild": "images/sm/nilfgaard_morteisen.jpg",
+   "name": "Morteisen",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "2",
+   "ability": "emissary",
+   "filename": "morteisen",
+   "count": "1",
+   "quote": "No Nordling pikemen or dwarven spearbearers can hope to best trained cavalary."
+  },
+  {
+   "key": "ne_puttkammer",
+   "bild": "images/sm/nilfgaard_puttkammer.jpg",
+   "name": "Puttkammer",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "puttkammer",
+   "count": "1",
+   "quote": "Learned a lot at Braibant Military Academy. How to scrub potatoes, for instance.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_rainfarn",
+   "bild": "images/sm/nilfgaard_rainfarn.jpg",
+   "name": "Rainfarn",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "rainfarn",
+   "count": "1",
+   "quote": "You'll die as painfully as the pathetic traitor Windhalm did.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "ne_renuald",
+   "bild": "images/sm/nilfgaard_renuald.jpg",
+   "name": "Renuald aep Matsen",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "5",
+   "ability": "morale",
+   "filename": "renuald",
+   "count": "1",
+   "quote": "They say the Impera fear nothing. Untrue. Renuald scares them shitless.",
+   "tags": "soldier"
+  },
+  {
+   "key": "ne_shilard",
+   "bild": "images/sm/nilfgaard_shilard.jpg",
+   "name": "Shilard Fitz-Oesterlen",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "7",
+   "ability": "spy",
+   "filename": "shilard",
+   "count": "1",
+   "quote": "Warfare is mere sound and fury - diplomacy is what truly shapes history."
+  },
+  {
+   "key": "ne_stefan",
+   "bild": "images/sm/nilfgaard_stefan.jpg",
+   "name": "Stefan Skellen",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "9",
+   "ability": "spy",
+   "filename": "stefan",
+   "count": "1",
+   "quote": "My mark scards the face of our future empress. That is my proudest achievement."
+  },
+  {
+   "key": "ne_vattier",
+   "bild": "images/sm/nilfgaard_vattier.jpg",
+   "name": "Vattier de Rideaux",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "spy",
+   "filename": "vattier",
+   "count": "1",
+   "quote": "There's never been a problem a well-planned assassination couldn't solve.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "ne_siege_engineer",
+   "bild": "images/sm/nilfgaard_siege_engineer.jpg",
+   "name": "Siege Engineer",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "siege_engineer",
+   "count": "1",
+   "quote": "Wielded correctly, a protactor can be a deadly weapon.",
+   "tags": "machine"
+  },
+  {
+   "key": "ne_siege_support",
+   "bild": "images/sm/nilfgaard_siege_support.jpg",
+   "name": "Siege Technician",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "0",
+   "ability": "medic",
+   "filename": "siege_support",
+   "count": "1",
+   "quote": "I never miss twice."
+  },
+  {
+   "key": "ne_sweers",
+   "bild": "images/sm/nilfgaard_sweers.jpg",
+   "name": "Sweers",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "sweers",
+   "count": "1",
+   "quote": "And hands off the girl! Whatever we may be, we're not savages.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "spies",
+     "n": 3,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "ne_vanhemar",
+   "bild": "images/sm/nilfgaard_vanhemar.jpg",
+   "name": "Vanhemar",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "vanhemar",
+   "count": "1",
+   "quote": "For a fire mage, he's not very... flamboyant.",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ne_vreemde",
+   "bild": "images/sm/nilfgaard_vreemde.jpg",
+   "name": "Vreemde",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "vreemde",
+   "count": "1",
+   "quote": "Discipline is the Empire's deadliest weapon.",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "soldier",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_alba_pikeman",
+   "bild": "images/sm/nilfgaard_alba_pikeman_1.jpg",
+   "name": "Alba Pikeman",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "",
+   "img": "nilfgaard_alba_pikeman_1",
+   "count": "3",
+   "quote": "",
+   "tags": "soldier"
+  },
+  {
+   "key": "pn_cataphract",
+   "bild": "images/sm/nilfgaard_ard_feainn_heavy_cavalry.jpg",
+   "name": "Ard Feainn Heavy Cavalry",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_ard_feainn_heavy_cavalry",
+   "count": "2",
+   "quote": "",
+   "tags": "soldier"
+  },
+  {
+   "key": "pn_officer",
+   "bild": "images/sm/nilfgaard_nausicaa_standard_bearer.jpg",
+   "name": "Nausicaa Standard Bearer",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_nausicaa_standard_bearer",
+   "count": "2",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "soldier",
+     "scope": "row",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pn_envoy",
+   "bild": "images/sm/nilfgaard_emissary.jpg",
+   "name": "Imperial Emissary",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "2",
+   "ability": "emissary",
+   "filename": "",
+   "img": "nilfgaard_emissary",
+   "count": "2",
+   "quote": ""
+  },
+  {
+   "key": "pn_rience",
+   "bild": "images/sm/nilfgaard_jan_calveit.jpg",
+   "name": "Jan Calveit",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "hero",
+   "filename": "",
+   "img": "nilfgaard_jan_calveit",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "spies",
+     "n": 2,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "pn_alchemist",
+   "bild": "images/sm/nilfgaard_imperial_practitioner.jpg",
+   "name": "Imperial Practitioner",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_imperial_practitioner",
+   "count": "2",
+   "quote": "",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "z": "hand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_enforcers",
+   "bild": "images/sm/nilfgaard_impera_enforcers.jpg",
+   "name": "Impera Enforcers",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_impera_enforcers",
+   "count": "2",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "rand",
+     "kPer": "spies",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pn_spotter",
+   "bild": "images/sm/nilfgaard_spotter.jpg",
+   "name": "Spotter",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_spotter",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "pn_daerlan",
+   "bild": "images/sm/nilfgaard_daerlan_soldier.jpg",
+   "name": "Daerlan Soldier",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_daerlan_soldier",
+   "count": "3",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "tag": "soldier",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pn_golem",
+   "bild": "images/sm/nilfgaard_imperial_golem.jpg",
+   "name": "Imperial Golem",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_imperial_golem",
+   "count": "1",
+   "quote": "",
+   "armor": 4,
+   "tags": "machine"
+  },
+  {
+   "key": "spe_dimeritium_shackles",
+   "bild": "images/sm/special_dimeritium_shackles.jpg",
+   "name": "Dimeritium Shackles",
+   "deck": "special nilfgaard",
+   "row": "",
+   "strength": "",
+   "ability": "lock",
+   "filename": "dimeritium_shackles",
+   "count": "2",
+   "quote": "Terranova cried out, lurched, bent backwards, bowed forward, then retched and groaned. It was clear of what his manacles were made."
+  },
+  {
+   "key": "mo_eredin_commander",
+   "bild": "images/sm/monsters_eredin_commander.jpg",
+   "name": "Eredin - Commander of the Red Riders",
+   "deck": "monsters",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "eredin_commander",
+   "count": "1",
+   "quote": "Go on. Show me your spins, pirouettes and feints. I want to watch.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "horn",
+     "r": 0
+    }
+   ]
+  },
+  {
+   "key": "mo_eredin_bringer_of_death",
+   "bild": "images/sm/monsters_eredin_bringer_of_death.jpg",
+   "name": "Eredin - Bringer of Death",
+   "deck": "monsters",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "eredin_bringer_of_death",
+   "count": "1",
+   "quote": "It is unavoidable.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "recall"
+    }
+   ]
+  },
+  {
+   "key": "mo_eredin_destroyer",
+   "bild": "images/sm/monsters_eredin_destroyer.jpg",
+   "name": "Eredin - Destroyer of Worlds",
+   "deck": "monsters",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "eredin_destroyer",
+   "count": "1",
+   "quote": "I've long awaited this...",
+   "px": [
+    {
+     "on": "use",
+     "fx": "cycle",
+     "n": 2,
+     "back": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_eredin_king",
+   "bild": "images/sm/monsters_eredin_king.jpg",
+   "name": "Eredin - King of the Wild Hunt",
+   "deck": "monsters",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "eredin_king",
+   "count": "1",
+   "quote": "Have some dignity. You know how this will end.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "weather",
+     "type": "pick"
+    }
+   ]
+  },
+  {
+   "key": "mo_eredin_the_treacherous",
+   "bild": "images/sm/monsters_eredin_the_treacherous.jpg",
+   "name": "Eredin Bréacc Glas - The Treacherous",
+   "deck": "monsters",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "eredin_the_treacherous",
+   "count": "1",
+   "quote": "I'm enjoying this. You are my toy.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "sacrifice"
+    },
+    {
+     "on": "use",
+     "fx": "draw",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "mo_nekker",
+   "bild": "images/sm/monsters_nekker.jpg",
+   "name": "Nekker",
+   "id": 1,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "nekker",
+   "count": "3",
+   "target": "mo_nekker",
+   "quote": "Damn things are almost cute, if you ignore the whole vicious killer aspect.",
+   "tags": "nekker",
+   "px": [
+    {
+     "on": "death",
+     "fx": "boost",
+     "t": "all",
+     "z": "every",
+     "tag": "nekker",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_ghoul",
+   "bild": "images/sm/monsters_ghoul.jpg",
+   "name": "Ghoul",
+   "id": 1,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "ghoul",
+   "count": "3",
+   "target": "mo_ghoul",
+   "quote": "If ghouls are part of the Circle of Life... then it's a damn vicious circle.",
+   "tags": "nekker",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "grave",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_arachas",
+   "bild": "images/sm/monsters_arachas.jpg",
+   "name": "Arachas ",
+   "id": 1,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "arachas",
+   "count": "3",
+   "target": "mo_arachas",
+   "quote": "Ugly - nature's way of saying 'Stay the fuck away'",
+   "tags": "insect"
+  },
+  {
+   "key": "mo_arachas_behemoth",
+   "bild": "images/sm/monsters_arachas_behemoth.jpg",
+   "name": "Arachas- Behemoth",
+   "id": 4,
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "6",
+   "ability": "muster",
+   "filename": "arachas_behemoth",
+   "count": "1",
+   "target": "mo_arachas",
+   "quote": "Like a cross between a crab, a spider... and a ploughin' moutain.",
+   "tags": "insect"
+  },
+  {
+   "key": "mo_botchling",
+   "bild": "images/sm/monsters_botchling.jpg",
+   "name": "Botchling",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "avenger",
+   "filename": "botchling",
+   "count": "1",
+   "target": "mo_lubberkin",
+   "quote": "Admit your mistakes and bury them proper - else they'll come back to haunt you."
+  },
+  {
+   "key": "mo_lubberkin",
+   "bild": "images/sm/monsters_lubberkin.jpg",
+   "name": "Lubberkin",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_lubberkin",
+   "count": "0",
+   "quote": ""
+  },
+  {
+   "key": "mo_celaeno_harpy",
+   "bild": "images/sm/monsters_celaeno_harpy.jpg",
+   "name": "Celaeno Harpy",
+   "deck": "monsters",
+   "row": "agile",
+   "strength": "2",
+   "ability": "",
+   "filename": "celaeno_harpy",
+   "count": "1",
+   "quote": "Common harpies feed on carrion. Calaeno harpies... they feed on dreams.",
+   "px": [
+    {
+     "on": "death",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_harpy",
+   "bild": "images/sm/monsters_harpy.jpg",
+   "name": "Harpy",
+   "deck": "monsters",
+   "row": "agile",
+   "strength": "2",
+   "ability": "",
+   "filename": "harpy",
+   "count": "3",
+   "quote": "There are many species of harpy, and all are klepmaniacs.",
+   "px": [
+    {
+     "on": "death",
+     "fx": "summon",
+     "key": "mo_harpy",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_cockatrice",
+   "bild": "images/sm/monsters_cockatrice.jpg",
+   "name": "Cockatrice",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "cockatrice",
+   "count": "1",
+   "quote": "Born of an egg laid by a cockerel... if you believe such peasant drivel.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_witch_velen",
+   "bild": "images/sm/monsters_witch_velen.jpg",
+   "name": "Crone - Brewess",
+   "id": 1,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "6",
+   "ability": "muster",
+   "filename": "witch_velen",
+   "count": "1",
+   "target": "mo_witch_velen",
+   "quote": "We'll cut you up, boy. A fina broth you will make."
+  },
+  {
+   "key": "mo_witch_velen_1",
+   "bild": "images/sm/monsters_witch_velen_1.jpg",
+   "name": "Crone - Weavess",
+   "id": 2,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "6",
+   "ability": "muster",
+   "filename": "witch_velen_1",
+   "count": "1",
+   "target": "mo_witch_velen",
+   "quote": "I sense your pain. I see your fear..."
+  },
+  {
+   "key": "mo_witch_velen_2",
+   "bild": "images/sm/monsters_witch_velen_2.jpg",
+   "name": "Crone - Whispess",
+   "id": 3,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "6",
+   "ability": "muster",
+   "filename": "witch_velen_2",
+   "count": "1",
+   "target": "mo_witch_velen",
+   "quote": "I'l be your best - and last."
+  },
+  {
+   "key": "mo_draug",
+   "bild": "images/sm/monsters_draug.jpg",
+   "name": "Draug",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "draug",
+   "count": "1",
+   "quote": "Some men cannot admit defeat. Some keep fighting from beyond the grave."
+  },
+  {
+   "key": "mo_imlerith",
+   "bild": "images/sm/monsters_imlerith.jpg",
+   "name": "Imlerith",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "imlerith",
+   "count": "1",
+   "quote": "Ladd nahw! Kill them! Litter the earth with their entrails!",
+   "tags": "wildhunt",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "weather",
+     "type": "frost"
+    }
+   ]
+  },
+  {
+   "key": "mo_kayran",
+   "bild": "images/sm/monsters_kayran.jpg",
+   "name": "Kayran",
+   "deck": "monsters",
+   "row": "agile",
+   "strength": "8",
+   "ability": "hero morale",
+   "filename": "kayran",
+   "count": "1",
+   "quote": "Kill a kayran? Simple. Take your best sword... then sell it and hire a witcher.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_leshen",
+   "bild": "images/sm/monsters_leshen.jpg",
+   "name": "Leshen",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "leshen",
+   "count": "1",
+   "quote": "We never hunt in these woods. Not even if it means the whole village starves.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_earth_elemental",
+   "bild": "images/sm/monsters_earth_elemental.jpg",
+   "name": "Earth Elemental",
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "earth_elemental",
+   "count": "1",
+   "quote": "How to fight an earth elemental? You don't. You run. Fast as you can.",
+   "armor": 3
+  },
+  {
+   "key": "mo_endrega",
+   "bild": "images/sm/monsters_endrega.jpg",
+   "name": "Endrega",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "endrega",
+   "count": "3",
+   "quote": "The nest! Take out the nest, or the bastard'll just keep coming!",
+   "tags": "insect",
+   "px": [
+    {
+     "on": "death",
+     "fx": "boost",
+     "t": "rand",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "mo_fiend",
+   "bild": "images/sm/monsters_fiend.jpg",
+   "name": "Fiend",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "fiend",
+   "count": "1",
+   "quote": "A fiend looks like a deer. An enormous, evil deer.",
+   "tags": "beast",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_fire_elemental",
+   "bild": "images/sm/monsters_fire_elemental.jpg",
+   "name": "Fire Elemental",
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "fire_elemental",
+   "count": "1",
+   "quote": "Fire is so delightful.",
+   "px": [
+    {
+     "on": "death",
+     "fx": "damage",
+     "t": "rand",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "mo_fogling",
+   "bild": "images/sm/monsters_fogling.jpg",
+   "name": "Foglet",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "2",
+   "ability": "",
+   "filename": "fogling",
+   "count": "2",
+   "quote": "Fog creeps on little cat feet. Foglets creep over the bodies of their victims.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "any",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "mo_forktail",
+   "bild": "images/sm/monsters_forktail.jpg",
+   "name": "Forktail",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "forktail",
+   "count": "1",
+   "quote": "Fork tail.. Bah! Fuckers' tails're more like cleavers.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_frightener",
+   "bild": "images/sm/monsters_frightener.jpg",
+   "name": "Frightener",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "frightener",
+   "count": "1",
+   "quote": "'What have I done?' the mage cried out, frightened of his own creation.",
+   "px": [
+    {
+     "on": "death",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_gargoyle",
+   "bild": "images/sm/monsters_gargoyle.jpg",
+   "name": "Gargoyle",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "gargoyle",
+   "count": "1",
+   "quote": "Ancient sculptors' nightmarish fantasies brought to life by bored mages.",
+   "px": [
+    {
+     "on": "death",
+     "fx": "boost",
+     "t": "row",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "mo_gravehag",
+   "bild": "images/sm/monsters_gravehag.jpg",
+   "name": "Grave Hag",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "gravehag",
+   "count": "1",
+   "quote": "Their long tongues're for slurping marrow - and whipping prey.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "grave",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "mo_gryffin",
+   "bild": "images/sm/monsters_gryffin.jpg",
+   "name": "Griffin",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "gryffin",
+   "count": "1",
+   "quote": "Griffins like to toy with their prey. Eat 'em alive, piece by piece.",
+   "tags": "beast",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "beast",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_frost_giant",
+   "bild": "images/sm/monsters_frost_giant.jpg",
+   "name": "Ice Giant",
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "frost_giant",
+   "count": "1",
+   "quote": "Fled one time in my life. From the Ice Giant. And I'm not a bit ashamed.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "any",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "mo_mighty_maiden",
+   "bild": "images/sm/monsters_mighty_maiden.jpg",
+   "name": "Plague Maiden",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "mighty_maiden",
+   "count": "1",
+   "quote": "The sick rave about a boil-pocked woman surrounded by herds of rabid rats...",
+   "px": [
+    {
+     "on": "death",
+     "fx": "boost",
+     "t": "row",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_bruxa",
+   "bild": "images/sm/monsters_bruxa.jpg",
+   "name": "Vampire - Bruxa",
+   "id": 1,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "bruxa",
+   "count": "1",
+   "target": "mo_vampire",
+   "quote": "A vile, bloodthirsty, man-eating hag. Kind of like my mother-in-law.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_ekkima",
+   "bild": "images/sm/monsters_ekkima.jpg",
+   "name": "Vampire - Ekimmara",
+   "id": 2,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "ekkima",
+   "count": "1",
+   "target": "mo_vampire",
+   "quote": "Who would think overgrown bats would have a taste for gaudy jewelry?",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_fleder",
+   "bild": "images/sm/monsters_fleder.jpg",
+   "name": "Vampire - Fleder",
+   "id": 3,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "fleder",
+   "count": "1",
+   "target": "mo_vampire",
+   "quote": "Higher vampieres embrace their victims. Fleders rim them to shreds.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_garkain",
+   "bild": "images/sm/monsters_garkain.jpg",
+   "name": "Vampire - Garkain",
+   "id": 4,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "garkain",
+   "count": "1",
+   "target": "mo_vampire",
+   "quote": "Blood-drinkers and corpse-eaters so foul their very ugliness paralyses foes.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_katakan",
+   "bild": "images/sm/monsters_katakan.jpg",
+   "name": "Vampire - Katakan",
+   "id": 5,
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "muster",
+   "filename": "katakan",
+   "count": "1",
+   "target": "mo_vampire",
+   "quote": "Drinking the blood of the Continent since the Conjunction.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_werewolf",
+   "bild": "images/sm/monsters_werewolf.jpg",
+   "name": "Werewolf",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "werewolf",
+   "count": "2",
+   "quote": "Wolves aren't as bad as they say. Werewolves, though - they're worse.",
+   "tags": "beast"
+  },
+  {
+   "key": "mo_wyvern",
+   "bild": "images/sm/monsters_wyvern.jpg",
+   "name": "Wyvern",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "wyvern",
+   "count": "1",
+   "quote": "Imagine a cross between a winged snake and a nightmare. Wyverns are worse.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "mo_toad",
+   "bild": "images/sm/monsters_toad.jpg",
+   "name": "Toad",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "scorch_r",
+   "filename": "toad",
+   "count": "1",
+   "quote": "Big. Bad. Ugly. Squats in the sewers."
+  },
+  {
+   "key": "mo_caranthir",
+   "bild": "images/sm/monsters_caranthir.jpg",
+   "name": "Caranthir Ar-Feiniel",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "hero frost",
+   "filename": "caranthir",
+   "count": "1",
+   "quote": "Zirael! I await.",
+   "tags": "wildhunt"
+  },
+  {
+   "key": "mo_foglet",
+   "bild": "images/sm/monsters_foglet.jpg",
+   "name": "Foglet",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "fog_summoning",
+   "filename": "foglet",
+   "count": "1",
+   "quote": "Fog creeps on little cat feet. Foglets creep over the bodies of their victims."
+  },
+  {
+   "key": "mo_plague_maiden",
+   "bild": "images/sm/monsters_plague_maiden.jpg",
+   "name": "Plague Maiden",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "medic",
+   "filename": "plague_maiden",
+   "count": "1",
+   "quote": "The sick rave about a boil-pocked woman surrounded by herds of rabid rats..."
+  },
+  {
+   "key": "pm_wh_rider",
+   "bild": "images/sm/monsters_wild_hunt_rider_1.jpg",
+   "name": "Wild Hunt Rider",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_wild_hunt_rider_1",
+   "count": "3",
+   "quote": "",
+   "tags": "wildhunt",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "frost",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pm_wh_warrior",
+   "bild": "images/sm/wild_hunt_wild_hunt_warrior_1.jpg",
+   "name": "Wild Hunt Warrior",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "wild_hunt_wild_hunt_warrior_1",
+   "count": "2",
+   "quote": "",
+   "tags": "wildhunt",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "frost",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pm_wh_hound",
+   "bild": "images/sm/wild_hunt_wild_hunt_hound_1.jpg",
+   "name": "Wild Hunt Hound",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "wild_hunt_wild_hunt_hound_1",
+   "count": "2",
+   "quote": "",
+   "tags": "wildhunt beast",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "weather",
+     "type": "frost"
+    },
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "frost",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pm_nithral",
+   "bild": "images/sm/monsters_nithral.jpg",
+   "name": "Nithral",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "monsters_nithral",
+   "count": "1",
+   "quote": "",
+   "tags": "wildhunt",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "weather",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pm_rotfiend",
+   "bild": "images/sm/velen_drowner.jpg",
+   "name": "Drowner",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "velen_drowner",
+   "count": "3",
+   "quote": "",
+   "px": [
+    {
+     "on": "death",
+     "fx": "damage",
+     "t": "row",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pm_archespore",
+   "bild": "images/sm/monsters_arachas_drone.jpg",
+   "name": "Arachas Drone",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_arachas_drone",
+   "count": "3",
+   "quote": "",
+   "tags": "insect",
+   "px": [
+    {
+     "on": "death",
+     "fx": "damage",
+     "t": "rand",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "pm_nightwraith",
+   "bild": "images/sm/velen_nightwraith.jpg",
+   "name": "Nightwraith",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "velen_nightwraith",
+   "count": "1",
+   "quote": "",
+   "tags": "beast",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "beast",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pm_fullmoon",
+   "bild": "images/sm/monsters_moonlight.jpg",
+   "name": "Moonlight",
+   "deck": "special monsters",
+   "row": "",
+   "strength": "0",
+   "ability": "fullmoon",
+   "filename": "",
+   "img": "monsters_moonlight",
+   "count": "2",
+   "quote": "",
+   "tags": "",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "beast",
+     "scope": "slot",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "pm_arachas_queen",
+   "bild": "images/sm/monsters_arachas_queen.jpg",
+   "name": "Arachas Queen",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "monsters_arachas_queen",
+   "count": "1",
+   "quote": "",
+   "tags": "insect",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    },
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "pm_alghoul",
+   "bild": "images/sm/monsters_alghoul.jpg",
+   "name": "Alghoul",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_alghoul",
+   "count": "2",
+   "quote": "",
+   "tags": "nekker",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "grave",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "pm_ice_troll",
+   "bild": "images/sm/monsters_ice_troll.jpg",
+   "name": "Ice Troll",
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_ice_troll",
+   "count": "2",
+   "quote": "",
+   "tags": "wildhunt",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "any",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "spe_curse",
+   "bild": "images/sm/special_curse.jpg",
+   "name": "Curse",
+   "deck": "special monsters",
+   "row": "",
+   "strength": "",
+   "ability": "curse",
+   "filename": "curse",
+   "count": "2",
+   "quote": "Anyone who comes here will die in terrible agony."
+  },
+  {
+   "key": "sc_francesca_queen",
+   "bild": "images/sm/scoiatael_francesca_queen.jpg",
+   "name": "Francesca Findabair - Queen of Dol Blathanna",
+   "deck": "scoiatael",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francesca_queen",
+   "count": "1",
+   "quote": "Ash shall fertilize the soil. By spring, the valley shall bloom once more.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "scorchRow",
+     "r": 0
+    }
+   ]
+  },
+  {
+   "key": "sc_francesca_beautiful",
+   "bild": "images/sm/scoiatael_francesca_beautiful.jpg",
+   "name": "Francesca Findabair - the Beautiful",
+   "deck": "scoiatael",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francesca_beautiful",
+   "count": "1",
+   "quote": "The Elder Races have forgotten more than humans can ever hope to know.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "horn",
+     "r": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_francesca_daisy",
+   "bild": "images/sm/scoiatael_francesca_daisy.jpg",
+   "name": "Francesca Findabair - Daisy of the Valley",
+   "deck": "scoiatael",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francesca_daisy",
+   "count": "1",
+   "quote": "Do not let my beauty distract your aim.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "tutor",
+     "type": "special"
+    }
+   ]
+  },
+  {
+   "key": "sc_francesca_pureblood",
+   "bild": "images/sm/scoiatael_francesca_pureblood.jpg",
+   "name": "Francesca Findabair - Pureblood Elf",
+   "deck": "scoiatael",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francesca_pureblood",
+   "count": "1",
+   "quote": "To live in peave, we first must kill. This is human oppression's cruel finale.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "special"
+    }
+   ]
+  },
+  {
+   "key": "sc_francesca_hope_of_the_aen_seidhe",
+   "bild": "images/sm/scoiatael_francesca_hope_of_the_aen_seidhe.jpg",
+   "name": "Francesca Findabair - Hope of the Aen Seidhe",
+   "deck": "scoiatael",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francesca_hope_of_the_aen_seidhe",
+   "count": "1",
+   "quote": "Daede sian caente, Aen Seidhe en'allane ael coeden...",
+   "px": [
+    {
+     "on": "use",
+     "fx": "move",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sc_elf_skirmisher",
+   "bild": "images/sm/scoiatael_elf_skirmisher.jpg",
+   "name": "Elven Skirmisher",
+   "id": 1,
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "elf_skirmisher",
+   "count": "3",
+   "target": "sc_elf_skirmisher",
+   "quote": "No matter what you may have heard, elves don't take human scalps. Too much lice.",
+   "tags": "elf"
+  },
+  {
+   "key": "sc_dol_infantry",
+   "bild": "images/sm/scoiatael_dol_infantry.jpg",
+   "name": "Dol Blathanna Scout",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "4",
+   "ability": "",
+   "filename": "dol_infantry",
+   "count": "3",
+   "quote": "They track like hounds, run like deer and kill like cold-hearted bastards.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_vrihedd_brigade",
+   "bild": "images/sm/scoiatael_vrihedd_brigade.jpg",
+   "name": "Vrihedd Brigade Veteran",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "5",
+   "ability": "",
+   "filename": "vrihedd_brigade",
+   "count": "2",
+   "quote": "'Vrihedd? What's that mean?' 'Trouble.'",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_vrihedd_cadet",
+   "bild": "images/sm/scoiatael_vrihedd_cadet.jpg",
+   "name": "Vrihedd Brigade Recruit",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "vrihedd_cadet",
+   "count": "2",
+   "quote": "Hatred burns brighter than any fire, and cuts deeper than any blade.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "elf",
+     "n": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "sc_dol_archer",
+   "bild": "images/sm/scoiatael_dol_archer.jpg",
+   "name": "Dol Blathanna Archer",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "dol_archer",
+   "count": "2",
+   "quote": "Take another step, dh'oine. You'd look better with an arrow between your eyes.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "special",
+     "fx": "boost",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_havekar_support",
+   "bild": "images/sm/scoiatael_havekar_support.jpg",
+   "name": "Havekar Smuggler",
+   "id": 1,
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "5",
+   "ability": "muster",
+   "filename": "havekar_support",
+   "count": "3",
+   "target": "sc_havekar_support",
+   "quote": "I fight for whoever's paying the best. Or whoever's easiest to rob."
+  },
+  {
+   "key": "sc_havekar_nurse",
+   "bild": "images/sm/scoiatael_havekar_nurse.jpg",
+   "name": "Havekar Healer",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "0",
+   "ability": "medic",
+   "filename": "havekar_nurse",
+   "count": "3",
+   "quote": "Sure, I'll patch you up. Gonna cost you, though."
+  },
+  {
+   "key": "sc_mahakam",
+   "bild": "images/sm/scoiatael_mahakam.jpg",
+   "name": "Mahakaman Defender",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "5",
+   "ability": "resilience",
+   "filename": "mahakam",
+   "count": "3",
+   "quote": "I'm telling ye, we're born for battle - we slash straight at their kneed!",
+   "armor": 2,
+   "tags": "dwarf"
+  },
+  {
+   "key": "sc_dwarf",
+   "bild": "images/sm/scoiatael_dwarf.jpg",
+   "name": "Dwarven Skirmisher",
+   "id": 1,
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "dwarf",
+   "count": "3",
+   "target": "sc_dwarf",
+   "quote": "Worked a pickaxe all me life. Battleaxe won't be any trouble.",
+   "armor": 1,
+   "tags": "dwarf"
+  },
+  {
+   "key": "sc_dennis",
+   "bild": "images/sm/scoiatael_dennis.jpg",
+   "name": "Dennis Cranmer",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "dennis",
+   "count": "1",
+   "quote": "I know how to carry out orders, so you can shove you advice up your coal chute.",
+   "tags": "dwarf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "all",
+     "tag": "dwarf",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sc_barclay",
+   "bild": "images/sm/scoiatael_barclay.jpg",
+   "name": "Barclay Els",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "6",
+   "ability": "",
+   "filename": "barclay",
+   "count": "1",
+   "quote": "Our mead smells like piss, do it? Easy to fix - I'll break your fuckin' nose!",
+   "armor": 3,
+   "tags": "dwarf"
+  },
+  {
+   "key": "sc_ciaran",
+   "bild": "images/sm/scoiatael_ciaran.jpg",
+   "name": "Ciaran aep Easnillien",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "3",
+   "ability": "",
+   "filename": "ciaran",
+   "count": "1",
+   "quote": "The path to freedom is paved in blood not ink.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sc_filavandrel",
+   "bild": "images/sm/scoiatael_filavandrel.jpg",
+   "name": "Filavandrel aen Fidhail",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "5",
+   "ability": "",
+   "filename": "filavandrel",
+   "count": "1",
+   "quote": "Though we are now few and scattered, our hearts burn brighter than ever.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "elf",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_ida",
+   "bild": "images/sm/scoiatael_ida.jpg",
+   "name": "Ida Emean aep Sivney",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "ida",
+   "count": "1",
+   "quote": "I am a Sage. My power lies in possessing knowledge. Not sharing it.",
+   "tags": "elf mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "special"
+    }
+   ]
+  },
+  {
+   "key": "sc_milva",
+   "bild": "images/sm/scoiatael_milva.jpg",
+   "name": "Milva",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "morale",
+   "filename": "milva",
+   "count": "1",
+   "quote": "With each arrow I loose, I think of my da. He'd be proud. I think.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "sc_riordain",
+   "bild": "images/sm/scoiatael_riordain.jpg",
+   "name": "Riordain",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "riordain",
+   "count": "1",
+   "quote": "Stare into their eyes, feast on their terror. Then go in for the kill.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "special",
+     "fx": "boost",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_toruviel",
+   "bild": "images/sm/scoiatael_toruviel.jpg",
+   "name": "Toruviel",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "toruviel",
+   "count": "1",
+   "quote": "I'd gladly kill you from up close, stare in your eyese... But you reek, human.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "special",
+     "fx": "boost",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sc_yaevinn",
+   "bild": "images/sm/scoiatael_yaevinn.jpg",
+   "name": "Yaevinn",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "6",
+   "ability": "",
+   "filename": "yaevinn",
+   "count": "1",
+   "quote": "We are drops of rain that together make a ferocious storm.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "tutor",
+     "type": "special"
+    }
+   ]
+  },
+  {
+   "key": "sc_eithne",
+   "bild": "images/sm/scoiatael_eithne.jpg",
+   "name": "Eithné",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "eithne",
+   "count": "1",
+   "quote": "The dryad queen has eyes of molten silver, and a heart of cold-forged steel.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "special"
+    }
+   ]
+  },
+  {
+   "key": "sc_iorveth",
+   "bild": "images/sm/scoiatael_iorveth.jpg",
+   "name": "Iorveth",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "iorveth",
+   "count": "1",
+   "quote": "King or beggar, what's the difference? One dh'oine less.",
+   "tags": "elf"
+  },
+  {
+   "key": "sc_saskia",
+   "bild": "images/sm/scoiatael_saskia.jpg",
+   "name": "Saesenthessis",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "saskia",
+   "count": "1",
+   "quote": "Beautiful, pure, fierce - the perfect icon for a rebellion."
+  },
+  {
+   "key": "sc_isengrim",
+   "bild": "images/sm/scoiatael_isengrim.jpg",
+   "name": "Isengrim Faoiltiarna",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "isengrim",
+   "count": "1",
+   "quote": "It dawns on them once they notice my scar: a realization of imminent death.",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "elf",
+     "scope": "row",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sc_schirru",
+   "bild": "images/sm/scoiatael_schirru.jpg",
+   "name": "Schirrú",
+   "deck": "scoiatael",
+   "row": "siege",
+   "strength": "8",
+   "ability": "scorch_s",
+   "filename": "schirru",
+   "count": "1",
+   "quote": "Time to look death in the face."
+  },
+  {
+   "key": "ps_dol_protector",
+   "bild": "images/sm/scoiatael_dol_blathanna_guard_1.jpg",
+   "name": "Dol Blathanna Protector",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_dol_blathanna_guard_1",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "special",
+     "fx": "boost",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_mahakam_guard",
+   "bild": "images/sm/scoiatael_mahakam_guard_1.jpg",
+   "name": "Mahakam Guard",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "3",
+   "ability": "resilience",
+   "filename": "",
+   "img": "scoiatael_mahakam_guard_1",
+   "count": "3",
+   "quote": "",
+   "armor": 3,
+   "tags": "dwarf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "armor",
+     "t": "all",
+     "tag": "dwarf",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_dwarf_mercenary",
+   "bild": "images/sm/scoiatael_dwarven_mercenary_1.jpg",
+   "name": "Dwarven Mercenary",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "4",
+   "ability": "resilience",
+   "filename": "",
+   "img": "scoiatael_dwarven_mercenary_1",
+   "count": "3",
+   "quote": "",
+   "tags": "dwarf"
+  },
+  {
+   "key": "ps_elven_scout",
+   "bild": "images/sm/scoiatael_elven_scout.jpg",
+   "name": "Elven Scout",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_elven_scout",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "row",
+     "tag": "elf",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_vrihedd_dragoon",
+   "bild": "images/sm/scoiatael_vrihedd_dragoon_1.jpg",
+   "name": "Vrihedd Dragoon",
+   "deck": "scoiatael",
+   "row": "agile",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_vrihedd_dragoon_1",
+   "count": "2",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_brouver",
+   "bild": "images/sm/scoiatael_brouver_hoog.jpg",
+   "name": "Brouver Hoog",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "",
+   "img": "scoiatael_brouver_hoog",
+   "count": "1",
+   "quote": "",
+   "tags": "dwarf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "dwarf",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_aelirenn",
+   "bild": "images/sm/scoiatael_aelirenn.jpg",
+   "name": "Aelirenn",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "scoiatael_aelirenn",
+   "count": "1",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "summon",
+     "key": "sc_elf_skirmisher",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_elven_ward",
+   "bild": "images/sm/special_sign_quen.jpg",
+   "name": "Elven Ward",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "shield",
+   "filename": "",
+   "img": "special_sign_quen",
+   "count": "2",
+   "quote": ""
+  },
+  {
+   "key": "ps_gust",
+   "bild": "images/sm/special_sign_aard.jpg",
+   "name": "Aen Seidhe Gust",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "knockback",
+   "filename": "",
+   "img": "special_sign_aard",
+   "count": "2",
+   "quote": ""
+  },
+  {
+   "key": "ps_glamour",
+   "bild": "images/sm/special_sign_axii.jpg",
+   "name": "Glamour",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "seize",
+   "filename": "",
+   "img": "special_sign_axii",
+   "count": "1",
+   "quote": ""
+  },
+  {
+   "key": "ps_mead",
+   "bild": "images/sm/scoiatael_mahakam_ale.jpg",
+   "name": "Mahakam Ale",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "toussaint_wine",
+   "filename": "",
+   "img": "scoiatael_mahakam_ale",
+   "count": "2",
+   "quote": ""
+  },
+  {
+   "key": "sk_crach_an_craite",
+   "bild": "images/sm/skellige_crach_an_craite.jpg",
+   "name": "Crach an Craite",
+   "deck": "skellige",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "crach_an_craite",
+   "count": "0",
+   "quote": "A king's gotta be wise. A king's gotta command respect. A king's gotta have stones.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "revive"
+    },
+    {
+     "on": "use",
+     "fx": "boost",
+     "t": "all",
+     "tag": "warrior",
+     "z": "hdg",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sk_king_bran",
+   "bild": "images/sm/skellige_king_bran.jpg",
+   "name": "King Bran",
+   "deck": "skellige",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "king_bran",
+   "count": "0",
+   "quote": "No one can replace Bran. Though they're sure to try.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "discard",
+     "t": "pick",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sk_craite_warrior",
+   "bild": "images/sm/skellige_craite_warrior_1.jpg",
+   "name": "Clan an Craite Warrior",
+   "id": 1,
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "craite_warrior_1",
+   "count": "3",
+   "target": "",
+   "quote": "I'll bring the an Craites such glory, bards'll go hoarse singin' me praises!",
+   "tags": "warrior"
+  },
+  {
+   "key": "pk_greatsword",
+   "bild": "images/sm/skellige_an_craite_greatsword.jpg",
+   "name": "An Craite Greatsword",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_an_craite_greatsword",
+   "count": "3",
+   "quote": "",
+   "tags": "warrior",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "self",
+     "perm": true,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sk_war_longship",
+   "bild": "images/sm/skellige_war_longship_1.jpg",
+   "name": "War Longship",
+   "id": 1,
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "3",
+   "ability": "bond",
+   "filename": "war_longship_1",
+   "count": "3",
+   "target": "",
+   "quote": "They say Hemdall's heart swells whenever the longships sail out on a raid.",
+   "tags": "ship",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "weatherLord",
+     "type": "any",
+     "n": 0
+    }
+   ]
+  },
+  {
+   "key": "sk_light_longship",
+   "bild": "images/sm/skellige_light_longship.jpg",
+   "name": "Light Longship",
+   "id": 1,
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "light_longship",
+   "count": "3",
+   "target": "sk_light_longship",
+   "quote": "Escape them? In the waters of Skellige? Good luck.",
+   "tags": "ship"
+  },
+  {
+   "key": "sk_shield_maiden",
+   "bild": "images/sm/skellige_shield_maiden_1.jpg",
+   "name": "Clan Drummond Shield Maiden",
+   "id": 1,
+   "deck": "skellige",
+   "row": "close",
+   "strength": "3",
+   "ability": "bond",
+   "filename": "shield_maiden_1",
+   "count": "3",
+   "target": "",
+   "quote": "They'll shatter on our shields like waves on a rocky shore.",
+   "tags": "warrior"
+  },
+  {
+   "key": "sk_cerys",
+   "bild": "images/sm/skellige_cerys.jpg",
+   "name": "Cerys",
+   "id": 4,
+   "deck": "skellige",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero muster",
+   "filename": "cerys",
+   "count": "1",
+   "target": "sk_shield_maiden",
+   "quote": "They call me Sparrowhawk, know why? Because I eat rats like you for breakfast."
+  },
+  {
+   "key": "sk_brokva_archer",
+   "bild": "images/sm/skellige_brokva_archer.jpg",
+   "name": "Clan Brokvar Archer",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "brokva_archer",
+   "count": "2",
+   "quote": "So ye can hit a movin' target at two hundred paces. Me, too. In a storm.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sk_dimun_pirate",
+   "bild": "images/sm/skellige_dimun_pirate.jpg",
+   "name": "Clan Dimun Pirate",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "scorch",
+   "filename": "dimun_pirate",
+   "count": "1",
+   "quote": "Can see the fear in their eyes. Fear o' me... fer o' Clan Dimun!"
+  },
+  {
+   "key": "sk_heymaey",
+   "bild": "images/sm/skellige_heymaey.jpg",
+   "name": "Clan Heymaey Skald",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "heymaey",
+   "count": "1",
+   "quote": "The deeds of Clan Haymaeu will go down in history.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "discard",
+     "from": "deck",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sk_tordarroch",
+   "bild": "images/sm/skellige_tordarroch.jpg",
+   "name": "Clan Tordarroch Armorsmith",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "tordarroch",
+   "count": "1",
+   "quote": "Ye're in for poundin'.",
+   "tags": "veteran",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "z": "deck",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sk_donar",
+   "bild": "images/sm/skellige_donar.jpg",
+   "name": "Donar an Hindar",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "donar",
+   "count": "1",
+   "quote": "I've gathered all the jarls together. Now make your case.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "sk_draig",
+   "bild": "images/sm/skellige_draig.jpg",
+   "name": "Draig Bon-Dhu",
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "2",
+   "ability": "horn",
+   "filename": "draig",
+   "count": "1",
+   "quote": "Hear ye now the tale of the heroic deeds of Clan an Craite."
+  },
+  {
+   "key": "sk_ermion",
+   "bild": "images/sm/skellige_ermion.jpg",
+   "name": "Ermion",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "8",
+   "ability": "hero mardroeme",
+   "filename": "ermion",
+   "count": "1",
+   "quote": "Only the ignorant dismiss the importance of myths."
+  },
+  {
+   "key": "sk_hemdall",
+   "bild": "images/sm/skellige_hemdall.jpg",
+   "name": "Hemdall",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "11",
+   "ability": "hero",
+   "filename": "hemdall",
+   "count": "1",
+   "quote": "When the time of the White Frost comes, Hemdall will sound the call for battle."
+  },
+  {
+   "key": "sk_hjalmar",
+   "bild": "images/sm/skellige_hjalmar.jpg",
+   "name": "Hjalmar",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "hjalmar",
+   "count": "1",
+   "quote": "Instead of mournin' the fallen, let's drink to their memory!"
+  },
+  {
+   "key": "sk_kambi",
+   "bild": "images/sm/skellige_kambi.jpg",
+   "name": "Kambi",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "0",
+   "ability": "avenger",
+   "filename": "kambi",
+   "count": "1",
+   "target": "sk_hemdall",
+   "quote": "When the time comes, the cockerel Kambi shall crow and awaken Hemdall."
+  },
+  {
+   "key": "sk_olaf",
+   "bild": "images/sm/skellige_olaf.jpg",
+   "name": "Olaf",
+   "deck": "skellige",
+   "row": "agile",
+   "strength": "10",
+   "ability": "morale",
+   "filename": "olaf",
+   "count": "1",
+   "quote": "Many've tried to defeat Olaf. But wont' hear about it from them - they're dead."
+  },
+  {
+   "key": "sk_holger",
+   "bild": "images/sm/skellige_holger.jpg",
+   "name": "Holger Blackhand",
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "holger",
+   "count": "1",
+   "quote": "Now let's drink to Emperor of Nilfgaard - may his prick forever stay limp!",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "discard",
+     "from": "hand",
+     "n": 1
+    },
+    {
+     "on": "deploy",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sk_madman_lugos",
+   "bild": "images/sm/skellige_madman_lugos.jpg",
+   "name": "Madman Lugos",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "madman_lugos",
+   "count": "1",
+   "quote": "WAAAAAAAGH!!!!",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "discard",
+     "from": "deck",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sk_blueboy",
+   "bild": "images/sm/skellige_blueboy.jpg",
+   "name": "Blueboy Lugos",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "blueboy",
+   "count": "1",
+   "quote": "I'm damn near ready to puke from boredom.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "discard",
+     "from": "hand",
+     "n": 1
+    },
+    {
+     "on": "deploy",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sk_svanrige",
+   "bild": "images/sm/skellige_svanrige.jpg",
+   "name": "Svanrige",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "svanrige",
+   "count": "1",
+   "quote": "The emperor also thought him an accidental king. At first.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "revive",
+     "t": "rand"
+    }
+   ]
+  },
+  {
+   "key": "sk_udalryk",
+   "bild": "images/sm/skellige_udalryk.jpg",
+   "name": "Udalryk",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "udalryk",
+   "count": "1",
+   "quote": "Haaaargh! After me, if ye've the bollocks!",
+   "px": [
+    {
+     "on": "discard",
+     "fx": "reviveSelf"
+    }
+   ]
+  },
+  {
+   "key": "sk_berserker",
+   "bild": "images/sm/skellige_berserker.jpg",
+   "name": "Berserker",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "berserker",
+   "filename": "berserker",
+   "count": "1",
+   "target": "sk_vildkaarl",
+   "quote": "Kill, crush, cleave!"
+  },
+  {
+   "key": "sk_young_berserker",
+   "bild": "images/sm/skellige_young_berserker.jpg",
+   "name": "Young Berserker",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "berserker",
+   "filename": "young_berserker",
+   "count": "3",
+   "target": "sk_young_vildkaarl",
+   "quote": "Want some?"
+  },
+  {
+   "key": "sk_vildkaarl",
+   "bild": "images/sm/skellige_vildkaarl.jpg",
+   "name": "Transformed Vildkaarl",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "14",
+   "ability": "morale",
+   "filename": "vildkaarl",
+   "count": "0",
+   "quote": "Saw them fight once in my life... and once was enough."
+  },
+  {
+   "key": "sk_young_vildkaarl",
+   "bild": "images/sm/skellige_young_vildkaarl.jpg",
+   "name": "Transformed Young Vildkaarl",
+   "id": 1,
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "8",
+   "ability": "bond",
+   "filename": "young_vildkaarl",
+   "count": "0",
+   "target": "sk_young_vildkaarl",
+   "quote": "Rooaaar!"
+  },
+  {
+   "key": "sk_birna",
+   "bild": "images/sm/skellige_birna.jpg",
+   "name": "Birna Bran",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "2",
+   "ability": "medic",
+   "filename": "birna",
+   "count": "1",
+   "quote": "Skellige must have a strong king. No matter what it takes."
+  },
+  {
+   "key": "spe_mardroeme",
+   "bild": "images/sm/special_mardroeme.jpg",
+   "name": "Mardroeme",
+   "deck": "special skellige",
+   "row": "",
+   "strength": "",
+   "ability": "mardroeme",
+   "filename": "mardroeme",
+   "count": "3",
+   "quote": "Eat enough of them, and the world will never be the same..."
+  },
+  {
+   "key": "sk_arnvald",
+   "bild": "images/sm/skellige_arnvald.jpg",
+   "name": "Arnvald",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "2",
+   "ability": "mardroeme",
+   "filename": "arnvald",
+   "count": "1",
+   "quote": "His name on the island was synonymous with loyalty. For a time."
+  },
+  {
+   "key": "sk_gremist",
+   "bild": "images/sm/skellige_gremist.jpg",
+   "name": "Gremist",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "medic",
+   "filename": "gremist",
+   "count": "1",
+   "quote": "An archdruid, a master of alchemy, and the grumpiest old fart in the Isles."
+  },
+  {
+   "key": "spe_skellige_fleet",
+   "bild": "images/sm/special_skellige_fleet.jpg",
+   "name": "Skellige Fleet",
+   "deck": "special skellige",
+   "row": "",
+   "strength": "",
+   "ability": "skellige_fleet",
+   "filename": "skellige_fleet",
+   "count": "2",
+   "quote": "Look at the horizon! They are coming!"
+  },
+  {
+   "key": "pk_veteran",
+   "bild": "images/sm/skellige_tuirseach_veteran.jpg",
+   "name": "Tuirseach Veteran",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "2",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_tuirseach_veteran",
+   "count": "3",
+   "quote": "",
+   "tags": "veteran",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "z": "hg",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pk_raider",
+   "bild": "images/sm/skellige_an_craite_raiders.jpg",
+   "name": "An Craite Raiders",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_an_craite_raiders",
+   "count": "3",
+   "quote": "",
+   "tags": "warrior",
+   "px": [
+    {
+     "on": "discard",
+     "fx": "reviveSelf"
+    }
+   ]
+  },
+  {
+   "key": "pk_corsair",
+   "bild": "images/sm/skellige_dimun_pirate_captain.jpg",
+   "name": "Dimun Pirate Captain",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_dimun_pirate_captain",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "discard",
+     "fx": "damage",
+     "t": "rand",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "pk_morkvarg",
+   "bild": "images/sm/skellige_morkvarg.jpg",
+   "name": "Morkvarg",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "9",
+   "ability": "hero",
+   "filename": "",
+   "img": "skellige_morkvarg",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "discard",
+     "fx": "reviveSelf"
+    }
+   ]
+  },
+  {
+   "key": "pk_harald",
+   "bild": "images/sm/skellige_harald_cripple.jpg",
+   "name": "Harald the Cripple",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "",
+   "img": "skellige_harald_cripple",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "damage",
+     "t": "rand",
+     "k": 4,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pk_bearmaster",
+   "bild": "images/sm/skellige_tuirseach_bearmaster.jpg",
+   "name": "Tuirseach Bearmaster",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_tuirseach_bearmaster",
+   "count": "2",
+   "quote": "",
+   "tags": "warrior",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "summon",
+     "key": "sk_berserker",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pk_shieldwall",
+   "bild": "images/sm/skellige_drummond_warmonger.jpg",
+   "name": "Drummond Warmonger",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_drummond_warmonger",
+   "count": "2",
+   "quote": "",
+   "tags": "warrior",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "grave",
+     "tag": "warrior",
+     "n": 1,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "sy_carlo_varese",
+   "bild": "images/sm/syndicate_carlo_varese.jpg",
+   "name": "Carlo Varese: Cleaver",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "carlo_varese",
+   "count": "1",
+   "quote": "Me hogs willnae go hungry th' day thanks to ye.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "scorchRow"
+    }
+   ]
+  },
+  {
+   "key": "sy_francis_bedlam",
+   "bild": "images/sm/syndicate_francis_bedlam.jpg",
+   "name": "Francis Bedlam: King of Beggars",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "francis_bedlam",
+   "count": "1",
+   "quote": "You say tribute, I say taxes.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "coins",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "key": "sy_cyprian_wiley",
+   "bild": "images/sm/syndicate_cyprian_wiley.jpg",
+   "name": "Cyprian Wiley: Whoreson Junior",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "cyprian_wiley",
+   "count": "1",
+   "quote": "A war with Whoreson will see Novigrad's gutters run red with blood.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "steal",
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "sy_gudrun_bjornsdottir",
+   "bild": "images/sm/syndicate_gudrun_bjornsdottir.jpg",
+   "name": "Gudrun Bjornsdottir: Pirate Queen",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "gudrun_bjornsdottir",
+   "count": "1",
+   "quote": "She found her freedom among blue waters and salty wind.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "spawn",
+     "key": "sy_flyndr_crew"
+    }
+   ]
+  },
+  {
+   "key": "sy_cyrus_hemmelfart",
+   "bild": "images/sm/syndicate_cyrus_hemmelfart.jpg",
+   "name": "Cyrus Hemmelfart: Hierarch of Novigrad",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "cyrus_hemmelfart",
+   "count": "1",
+   "quote": "Beneath all that lust, greed, and vanity, stands an honorable man.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "sy_azar_javed",
+   "bild": "images/sm/syndicate_azar_javed.jpg",
+   "name": "Azar Javed: Renegade",
+   "deck": "syndicate",
+   "row": "leader",
+   "strength": "",
+   "ability": "px_leader",
+   "filename": "azar_javed",
+   "count": "1",
+   "quote": "The sorcerer not only deftly manipulates the power of fire, it can be said that fire has become a part of his very being.",
+   "px": [
+    {
+     "on": "use",
+     "fx": "pay",
+     "cost": 4,
+     "then": [
+      {
+       "fx": "kill",
+       "t": "strongest"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_sigi_reuven",
+   "bild": "images/sm/syndicate_sigi_reuven.jpg",
+   "name": "Sigi Reuven",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "7",
+   "ability": "hero morale",
+   "filename": "sigi_reuven",
+   "count": "1",
+   "quote": "You sure he don't look the least bit familar...?",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sy_flyndr_crew",
+   "bild": "images/sm/syndicate_flyndr_crew.jpg",
+   "name": "Flyndr' Crew",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "4",
+   "ability": "horn",
+   "filename": "flyndr_crew",
+   "count": "0",
+   "quote": "Wretches and thieves drunk on grog, bloodshed and booty - could you ever hope for a better crew?"
+  },
+  {
+   "key": "sy_inquisitional_pyres",
+   "bild": "images/sm/syndicate_inquisitional_pyres.jpg",
+   "name": "Inquisitional Pyres",
+   "deck": "syndicate",
+   "row": "agile_cr",
+   "strength": "4",
+   "ability": "witch_hunt",
+   "filename": "inquisitional_pyres",
+   "count": "0",
+   "quote": "Fire cleanses."
+  },
+  {
+   "key": "sy_failed_experiment",
+   "bild": "images/sm/syndicate_failed_experiment.jpg",
+   "name": "Failed Experiment",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "8",
+   "ability": "",
+   "filename": "failed_experiment",
+   "count": "1",
+   "quote": "Even failed experiments can serve a purpose. How else would one be expected to push the boundaries of knowledge?"
+  },
+  {
+   "key": "sy_witch_hunter",
+   "bild": "images/sm/syndicate_witch_hunter.jpg",
+   "name": "Witch Hunter",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "1",
+   "ability": "witch_hunt",
+   "filename": "witch_hunter",
+   "count": "2",
+   "quote": "Long coats, wide-brimmed hats, and crooked grins – witch hunters are hard to miss.",
+   "tags": "fire"
+  },
+  {
+   "key": "sy_witch_hunter_executioner",
+   "bild": "images/sm/syndicate_witch_hunter_executioner.jpg",
+   "name": "Witch Hunter Executioner",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "3",
+   "ability": "witch_hunt",
+   "filename": "witch_hunter_executioner",
+   "count": "2",
+   "quote": "It'd be a right shame if I cut any of your beautiful hair.",
+   "tags": "fire"
+  },
+  {
+   "key": "sy_caleb_menge",
+   "bild": "images/sm/syndicate_caleb_menge.jpg",
+   "name": "Caleb Menge",
+   "deck": "syndicate",
+   "row": "agile_cr",
+   "strength": "7",
+   "ability": "hero witch_hunt",
+   "filename": "caleb_menge",
+   "count": "1",
+   "quote": "Deceivers, heretics, witches! They flood our city, corrupt our virtue, and threaten our very way of life!",
+   "tags": "fire"
+  },
+  {
+   "key": "sy_eternal_fire_inquisitor",
+   "bild": "images/sm/syndicate_eternal_fire_inquisitor.jpg",
+   "name": "Eternal Fire Inquisitor",
+   "deck": "syndicate",
+   "row": "agile_cr",
+   "strength": "2",
+   "ability": "witch_hunt",
+   "filename": "eternal_fire_inquisitor",
+   "count": "1",
+   "quote": "The burning light of the Eternal Fire reveals all!",
+   "tags": "fire"
+  },
+  {
+   "key": "sy_eternal_fire_priest",
+   "bild": "images/sm/syndicate_eternal_fire_priest_1.jpg",
+   "name": "Eternal Fire Priest",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "eternal_fire_priest_1",
+   "count": "3",
+   "target": "",
+   "quote": "Closer, my sheep, gather closer. May the Eternal Fire warm your souls!",
+   "tags": "fire"
+  },
+  {
+   "key": "sy_cleric_flaming_rose",
+   "bild": "images/sm/syndicate_cleric_flaming_rose.jpg",
+   "name": "Cleric of the Flaming Rose",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "cleric_flaming_rose",
+   "count": "1",
+   "target": "sy_eternal_fire_disciple",
+   "quote": "We have two eyes, two ears, but only one tongue, so that we would look and listen twice more than we speak. ",
+   "tags": "fire",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "tagAura",
+     "tag": "fire",
+     "scope": "board",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sy_flaming_rose_footman",
+   "bild": "images/sm/syndicate_flaming_rose_footman.jpg",
+   "name": "Flaming Rose Footman",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "flaming_rose_footman",
+   "count": "2",
+   "quote": "Anyone can join The Order – a knight, a peasant, even a witcher. ",
+   "armor": 2,
+   "tags": "fire"
+  },
+  {
+   "key": "sy_temple_guard",
+   "bild": "images/sm/syndicate_temple_guard.jpg",
+   "name": "Temple Guard",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "temple_guard",
+   "count": "2",
+   "quote": "Halt! Who goes there?! Firesworn or heretic?",
+   "tags": "fire",
+   "armor": 1
+  },
+  {
+   "key": "sy_inquisitor_helveed",
+   "bild": "images/sm/syndicate_inquisitor_helveed.jpg",
+   "name": "Grand Inquisitor Helveed",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "inquisitor_helveed",
+   "count": "1",
+   "quote": "No sinful wretch shall escape his fate in the Fire. Of that, I will make sure.",
+   "tags": "fire",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "spawn",
+     "key": "sy_inquisitional_pyres"
+    }
+   ]
+  },
+  {
+   "key": "sy_cleaver_gang",
+   "bild": "images/sm/syndicate_cleaver_gang_1.jpg",
+   "name": "Cleaver's Gang",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "agile_cr",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "cleaver_gang_1",
+   "count": "3",
+   "target": "",
+   "quote": "With both arms tied behind me back, recall ye said. So feel free to start kickin' me in the arse when the mood strikes ye.",
+   "tags": "gang"
+  },
+  {
+   "key": "sy_robber",
+   "bild": "images/sm/syndicate_robber_1.jpg",
+   "name": "Robber",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "bond",
+   "filename": "robber_1",
+   "count": "3",
+   "target": "",
+   "quote": "I-I already gave ye all me coin!",
+   "tags": "gang"
+  },
+  {
+   "key": "sy_freak_show",
+   "bild": "images/sm/syndicate_freak_show_1.jpg",
+   "name": "Freak Show",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "3",
+   "ability": "muster",
+   "filename": "freak_show_1",
+   "count": "3",
+   "target": "",
+   "quote": "What do ye mean, Why? The game was beginnin' to drag!",
+   "tags": "mutant"
+  },
+  {
+   "key": "sy_mutant",
+   "bild": "images/sm/syndicate_mutant.jpg",
+   "name": "Mutant",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "4",
+   "ability": "muster",
+   "filename": "mutant",
+   "count": "3",
+   "target": "sy_mutant",
+   "quote": "With the right tools you can shape the human body like wet clay.",
+   "tags": "mutant"
+  },
+  {
+   "key": "sy_mutated_hound",
+   "bild": "images/sm/syndicate_mutated_hound_1.jpg",
+   "name": "Mutated Hounds",
+   "id": 1,
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "muster",
+   "filename": "mutated_hound_1",
+   "count": "2",
+   "target": "",
+   "quote": "We couldn't decide what to name him and it just kind of came up...",
+   "tags": "mutant"
+  },
+  {
+   "key": "sy_mutant_maker",
+   "bild": "images/sm/syndicate_mutant_maker.jpg",
+   "name": "Mutant Maker",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "avenger",
+   "filename": "mutant_maker",
+   "count": "1",
+   "target": "sy_failed_experiment",
+   "quote": "I’m a scientist, truly. I can’t help it if the Oxenfurt professors were just too narrow-sighted to appreciate my particular research methods.",
+   "tags": "mutant"
+  },
+  {
+   "key": "sy_sausage_maker",
+   "bild": "images/sm/syndicate_sausage_maker.jpg",
+   "name": "Sausage Maker",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "morale",
+   "filename": "sausage_maker",
+   "count": "1",
+   "quote": "Body disposal and sausage makin', that's what I do.",
+   "tags": "gang"
+  },
+  {
+   "key": "sy_beggar",
+   "bild": "images/sm/syndicate_beggar.jpg",
+   "name": "Beggar",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "3",
+   "ability": "avenger",
+   "filename": "beggar",
+   "count": "1",
+   "target": "sy_beggar",
+   "quote": "Say what you will about his technique, I think he captured your good side.",
+   "tags": "gang"
+  },
+  {
+   "key": "sy_fence",
+   "bild": "images/sm/syndicate_fence.jpg",
+   "name": "Fence",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "fence",
+   "count": "1",
+   "quote": "I prefer the term curator.",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "sy_payroll_specialist",
+   "bild": "images/sm/syndicate_payroll_specialist.jpg",
+   "name": "Payroll Specialist",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "3",
+   "ability": "morale",
+   "filename": "payroll_specialist",
+   "count": "1",
+   "quote": "Guards in Novigrad work for very little money, yet live like kings. Just another paradox of the Free City...",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sy_casino_bouncers",
+   "bild": "images/sm/syndicate_casino_bouncers.jpg",
+   "name": "Casino Bouncers",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "casino_bouncers",
+   "count": "2",
+   "quote": "Junior said our nasty mugs was frightenin' off all the coin. Don't rightly see 'ow this helps any...",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 3,
+     "then": [
+      {
+       "fx": "boost",
+       "t": "self",
+       "n": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_adriano_mink",
+   "bild": "images/sm/syndicate_adriano_mink.jpg",
+   "name": "Adriano the Mink",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "adriano_mink",
+   "count": "1",
+   "quote": "Right here, beautiful. Have a sit on daddy's lap.",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 2,
+     "then": [
+      {
+       "fx": "damage",
+       "t": "pick",
+       "n": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_lonely_champion",
+   "bild": "images/sm/syndicate_lonely_champion.jpg",
+   "name": "Lonely Champion",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "lonely_champion",
+   "count": "1",
+   "quote": "So long as he continues the righteous fight, the Order and its flame endure.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 2,
+     "then": [
+      {
+       "fx": "boost",
+       "t": "self",
+       "n": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_hammond",
+   "bild": "images/sm/syndicate_hammond.jpg",
+   "name": "Hammond",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "hammond",
+   "count": "1",
+   "quote": "Once mistaken for a whale calf and nearly harpooned. He's avoided swimming ever since.",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 3,
+     "then": [
+      {
+       "fx": "boost",
+       "t": "all",
+       "tag": "gang",
+       "n": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_boris",
+   "bild": "images/sm/syndicate_boris.jpg",
+   "name": "Boris",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "boris",
+   "count": "1",
+   "quote": "After getting a taste of human flesh, he won't eat anything else."
+  },
+  {
+   "key": "sy_halfling_safecracker",
+   "bild": "images/sm/syndicate_halfling_safecracker.jpg",
+   "name": "Halfling Safecracker",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "spy",
+   "filename": "halfling_safecracker",
+   "count": "1",
+   "quote": "With ears sharp as his, he could've been a musician. Alas, one cannot get rich as quickly from applause.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sy_imke",
+   "bild": "images/sm/syndicate_imke.jpg",
+   "name": "Imke",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "spy",
+   "filename": "imke",
+   "count": "1",
+   "quote": "No sooner had she caught Gudrun's attention than sought to exploit it."
+  },
+  {
+   "key": "sy_walter_veritas",
+   "bild": "images/sm/syndicate_walter_veritas.jpg",
+   "name": "Walter Veritas",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "spy",
+   "filename": "walter_veritas",
+   "count": "1",
+   "quote": "In a city that feeds on lies, truth can be a weapon."
+  },
+  {
+   "key": "sy_rico_meiersdorf",
+   "bild": "images/sm/syndicate_rico_meiersdorf.jpg",
+   "name": "Rico Meiersdorf",
+   "deck": "syndicate",
+   "row": "agile_cr",
+   "strength": "7",
+   "ability": "spy",
+   "filename": "rico_meiersdorf",
+   "count": "1",
+   "quote": "I never did much like bees."
+  },
+  {
+   "key": "sy_salamandra_assassin",
+   "bild": "images/sm/syndicate_salamandra_assassin.jpg",
+   "name": "Salamandra Assassin",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "scorch_c",
+   "filename": "salamandra_assassin",
+   "count": "2",
+   "quote": "A name and bag full of gold. That's all I need.",
+   "target": ""
+  },
+  {
+   "key": "sy_salamandra_mage",
+   "bild": "images/sm/syndicate_salamandra_mage.jpg",
+   "name": "Salamandra Mage",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "salamandra_mage",
+   "count": "1",
+   "quote": "Building a fire warms people for a day, but setting them on fire...",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sy_mutant_killer",
+   "bild": "images/sm/syndicate_mutant_killer.jpg",
+   "name": "Mutant Killer",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "",
+   "filename": "mutant_killer",
+   "count": "1",
+   "quote": "You have to keep him on a leash, muzzled and with blinders on, otherwise it'll be trouble."
+  },
+  {
+   "key": "sy_graden",
+   "bild": "images/sm/syndicate_graden.jpg",
+   "name": "Graden",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "morale",
+   "filename": "graden",
+   "count": "1",
+   "quote": "Initially, we burned any tomes on black magic we found.Recently we decided it might be wise to read them first."
+  },
+  {
+   "key": "sy_passiflora",
+   "bild": "images/sm/syndicate_passiflora.jpg",
+   "name": "Passiflora",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "horn",
+   "filename": "passiflora",
+   "count": "1",
+   "quote": "More pilgrims come here than to the Temple of the Eternal Fire..."
+  },
+  {
+   "key": "sy_stolen_mutagens",
+   "bild": "images/sm/syndicate_stolen_mutagens.jpg",
+   "name": "Stolen Mutagens",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "1",
+   "ability": "horn",
+   "filename": "stolen_mutagens",
+   "count": "1",
+   "quote": "Like organ harvesting—but far more lucrative."
+  },
+  {
+   "key": "sy_tamara_strenger",
+   "bild": "images/sm/syndicate_tamara_strenger.jpg",
+   "name": "Tamara Strenger",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "tamara_strenger",
+   "count": "1",
+   "quote": "Once the heat of the Fire has set your heart aflame, it gives you strength and leads you down the path of truth for the rest of your life."
+  },
+  {
+   "key": "sy_nathaniel_pastodi",
+   "bild": "images/sm/syndicate_nathaniel_pastodi.jpg",
+   "name": "Nathaniel Pastodi",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "nathaniel_pastodi",
+   "count": "1",
+   "quote": "Novigrad – where the impossible becomes possible. A professional torturer turned reverend, for instance.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "sy_saul_navarette",
+   "bild": "images/sm/syndicate_saul_navarette.jpg",
+   "name": "Saul de Navarette",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "saul_navarette",
+   "count": "1",
+   "quote": "A connoisseur with bottomless pockets and a soul black as tar."
+  },
+  {
+   "key": "sy_madame_luiza",
+   "bild": "images/sm/syndicate_madame_luiza.jpg",
+   "name": "Madame Luiza",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "5",
+   "ability": "hero",
+   "filename": "madame_luiza",
+   "count": "1",
+   "quote": "We've bedded more men than all Redania's army barracks combined.",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "coins",
+     "n": 5
+    }
+   ]
+  },
+  {
+   "key": "sy_whoreson_senior",
+   "bild": "images/sm/syndicate_whoreson_senior.jpg",
+   "name": "Whoreson Senior",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "hero",
+   "filename": "whoreson_senior",
+   "count": "1",
+   "quote": "Like father, like son.",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "coins",
+     "n": 1,
+     "max": 9
+    }
+   ]
+  },
+  {
+   "key": "sy_igor_hook",
+   "bild": "images/sm/syndicate_igor_hook.jpg",
+   "name": "Igor the Hook",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "igor_hook",
+   "count": "1",
+   "quote": "In the left corner, a bloodthirsty shaelmaar, and in the right co--oh bollocks... Fight's over, hold your bets!",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 5,
+     "then": [
+      {
+       "fx": "kill",
+       "t": "strongest"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_bare_knuckle_brawler",
+   "bild": "images/sm/syndicate_bare_knuckle_brawler.jpg",
+   "name": "Bare Knuckle Brawler",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "bare_knuckle_brawler",
+   "count": "1",
+   "quote": "Is tha' all that's left of 'im? Think I'm goin' tae boak..."
+  },
+  {
+   "key": "sy_greater_brothers",
+   "bild": "images/sm/syndicate_greater_brothers.jpg",
+   "name": "Greater Brothers",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "greater_brothers",
+   "count": "1",
+   "quote": "A battering ram? No need, we'll handle it another way."
+  },
+  {
+   "key": "sy_professor",
+   "bild": "images/sm/syndicate_professor.jpg",
+   "name": "Professor",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "professor",
+   "count": "1",
+   "quote": "I fear our conventicle may end disastrously for you."
+  },
+  {
+   "key": "sy_savolla",
+   "bild": "images/sm/syndicate_savolla.jpg",
+   "name": "Savolla",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "6",
+   "ability": "hero scorch",
+   "filename": "savolla",
+   "count": "1",
+   "quote": "Witcher mutagens are a forgotten treasure. It's time the world learned of their potential."
+  },
+  {
+   "key": "sy_jacques_aldersberg",
+   "bild": "images/sm/syndicate_jacques_aldersberg.jpg",
+   "name": "Jacques de Aldersberg",
+   "deck": "syndicate",
+   "row": "siege",
+   "strength": "10",
+   "ability": "hero",
+   "filename": "jacques_aldersberg",
+   "count": "1",
+   "quote": "Knowledge is my burden. Only I can prevent a calamity."
+  },
+  {
+   "key": "sy_frightener",
+   "bild": "images/sm/syndicate_frightener.jpg",
+   "name": "Savolla's Frightener",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "9",
+   "ability": "hero scorch_c",
+   "filename": "frightener",
+   "count": "1",
+   "quote": "The witchers thought the Salamandra thugs wouldn't get through Kaer Morhen's walls. The witchers were wrong."
+  },
+  {
+   "key": "spe_vivaldi_bank",
+   "bild": "images/sm/special_vivaldi_bank.jpg",
+   "name": "Vivaldi Bank",
+   "deck": "special syndicate",
+   "row": "",
+   "strength": "",
+   "ability": "",
+   "filename": "vivaldi_bank",
+   "count": "2",
+   "quote": "We're sorry to lose your business, but we wish ye well!",
+   "px": [
+    {
+     "on": "play",
+     "fx": "coins",
+     "n": 2
+    },
+    {
+     "on": "play",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "py_execution",
+   "bild": "images/sm/special_execution.jpg",
+   "name": "Execution",
+   "deck": "special syndicate",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_execution",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "kill",
+     "t": "pick",
+     "max": 5
+    }
+   ]
+  },
+  {
+   "key": "py_bribe",
+   "bild": "images/sm/special_decoration.jpg",
+   "name": "Bribe",
+   "deck": "special syndicate",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_decoration",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "pay",
+     "cost": 4,
+     "then": [
+      {
+       "fx": "steal",
+       "max": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "py_purge",
+   "bild": "images/sm/special_cull.jpg",
+   "name": "Purge",
+   "deck": "special syndicate",
+   "row": "",
+   "strength": "0",
+   "ability": "cull",
+   "filename": "",
+   "img": "special_cull",
+   "count": "1",
+   "quote": ""
+  },
+  {
+   "key": "pr_reinforced_tower",
+   "bild": "images/sm/realms_reinforced_tower.jpg",
+   "name": "Reinforced Siege Tower",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "realms_reinforced_tower",
+   "count": "1",
+   "quote": "",
+   "armor": 2,
+   "tags": "machine",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pr_foltest_pride",
+   "bild": "images/sm/realms_foltest_pride.jpg",
+   "name": "Foltest's Pride",
+   "deck": "realms",
+   "row": "siege",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "realms_foltest_pride",
+   "count": "1",
+   "quote": "",
+   "tags": "machine",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "pr_henselt",
+   "bild": "images/sm/realms_henselt.jpg",
+   "name": "Henselt of Kaedwen",
+   "deck": "realms",
+   "row": "close",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "realms_henselt",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "reload",
+     "t": "all"
+    }
+   ]
+  },
+  {
+   "key": "pr_kerack_marine",
+   "bild": "images/sm/realms_kerack_fleet_marine_1.jpg",
+   "name": "Kerack Marines",
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "realms_kerack_fleet_marine_1",
+   "count": "3",
+   "quote": "",
+   "armor": 2,
+   "tags": "soldier"
+  },
+  {
+   "key": "pr_tridam_infantry",
+   "bild": "images/sm/realms_tridam_infantry.jpg",
+   "name": "Tridam Infantry",
+   "deck": "realms",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "realms_tridam_infantry",
+   "count": "3",
+   "quote": "",
+   "armor": 4,
+   "tags": "soldier knight"
+  },
+  {
+   "key": "pn_crossbowman",
+   "bild": "images/sm/nilfgaard_ard_feainn_crossbowman.jpg",
+   "name": "Ard Feainn Crossbowman",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_ard_feainn_crossbowman",
+   "count": "3",
+   "quote": "",
+   "tags": "soldier",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "damage",
+     "t": "rand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_rot_tosser",
+   "bild": "images/sm/nilfgaard_rot_tosser.jpg",
+   "name": "Rot Tosser",
+   "deck": "nilfgaard",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_rot_tosser",
+   "count": "3",
+   "quote": "",
+   "tags": "machine alchemy",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_epidemic",
+   "bild": "images/sm/nilfgaard_epidemic.jpg",
+   "name": "Epidemic",
+   "deck": "special nilfgaard",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "nilfgaard_epidemic",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "poison",
+     "t": "rand",
+     "k": 3,
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_auckes",
+   "bild": "images/sm/witcher_universe_auckes.jpg",
+   "name": "Auckes",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_auckes",
+   "count": "1",
+   "quote": "",
+   "tags": "alchemy",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 1
+    },
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "poisoned",
+     "n": 1,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "pn_serrit",
+   "bild": "images/sm/witcher_universe_serrit.jpg",
+   "name": "Serrit",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_serrit",
+   "count": "1",
+   "quote": "",
+   "tags": "alchemy",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "venom",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pn_kolgrim",
+   "bild": "images/sm/witcher_universe_kolgrim.jpg",
+   "name": "Kolgrim",
+   "deck": "nilfgaard",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_kolgrim",
+   "count": "1",
+   "quote": "",
+   "tags": "alchemy",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "kill",
+     "only": "poisoned",
+     "max": 8
+    }
+   ]
+  },
+  {
+   "key": "pn_ivar",
+   "bild": "images/sm/witcher_universe_ivar.jpg",
+   "name": "Ivar Evil-Eye",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_ivar",
+   "count": "1",
+   "quote": "",
+   "tags": "alchemy",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "row",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pn_vicovaro",
+   "bild": "images/sm/nilfgaard_vicovaro_medic.jpg",
+   "name": "Vicovaro Medic",
+   "deck": "nilfgaard",
+   "row": "ranged",
+   "strength": "2",
+   "ability": "medic",
+   "filename": "",
+   "img": "nilfgaard_vicovaro_medic",
+   "count": "2",
+   "quote": ""
+  },
+  {
+   "key": "pm_manticore",
+   "bild": "images/sm/monsters_manticore_venom.jpg",
+   "name": "Manticore",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_manticore_venom",
+   "count": "1",
+   "quote": "",
+   "tags": "beast",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pm_armored_arachas",
+   "bild": "images/sm/monsters_armoured_arachas.jpg",
+   "name": "Armored Arachas",
+   "deck": "monsters",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_armoured_arachas",
+   "count": "2",
+   "quote": "",
+   "armor": 3,
+   "tags": "insect",
+   "px": [
+    {
+     "on": "death",
+     "fx": "poison",
+     "t": "rand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pm_dagon",
+   "bild": "images/sm/monsters_dagon.jpg",
+   "name": "Dagon",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "7",
+   "ability": "hero",
+   "filename": "",
+   "img": "monsters_dagon",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "sacrifice",
+     "opt": true
+    },
+    {
+     "on": "deploy",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pm_alp",
+   "bild": "images/sm/monsters_alp.jpg",
+   "name": "Alp",
+   "deck": "monsters",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_alp",
+   "count": "2",
+   "quote": "",
+   "tags": "beast",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "boost",
+     "t": "rand",
+     "tag": "beast",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pm_cyclops",
+   "bild": "images/sm/monsters_cyclops.jpg",
+   "name": "Cyclops",
+   "deck": "monsters",
+   "row": "close",
+   "strength": "7",
+   "ability": "",
+   "filename": "",
+   "img": "monsters_cyclops",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "sacrifice",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "ps_trapper",
+   "bild": "images/sm/scoiatael_dol_blathanna_trapper.jpg",
+   "name": "Dol Blathanna Trapper",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_dol_blathanna_trapper",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "damage",
+     "t": "rand",
+     "k": 2,
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_deadeye",
+   "bild": "images/sm/scoiatael_elven_deadeye.jpg",
+   "name": "Elven Deadeye",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_elven_deadeye",
+   "count": "2",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "pass",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "ps_dryad",
+   "bild": "images/sm/scoiatael_dryads_1.jpg",
+   "name": "Dryad Ranger",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_dryads_1",
+   "count": "3",
+   "quote": "",
+   "tags": "elf dryad",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "boost",
+     "t": "self",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_saboteur",
+   "bild": "images/sm/scoiatael_vrihedd_saboteur.jpg",
+   "name": "Vrihedd Saboteur",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_vrihedd_saboteur",
+   "count": "2",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "pk_longship",
+   "bild": "images/sm/skellige_longship.jpg",
+   "name": "An Craite Longship",
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_longship",
+   "count": "2",
+   "quote": "",
+   "tags": "ship",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "pk_whale_harpooner",
+   "bild": "images/sm/skellige_whale_harpooner.jpg",
+   "name": "Whale Harpooner",
+   "deck": "skellige",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_whale_harpooner",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "move",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pk_svalblod",
+   "bild": "images/sm/skellige_svalblod_fanatic.jpg",
+   "name": "Svalblod Fanatic",
+   "deck": "skellige",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_svalblod_fanatic",
+   "count": "3",
+   "quote": "",
+   "tags": "warrior",
+   "px": [
+    {
+     "on": "discard",
+     "fx": "boost",
+     "t": "all",
+     "z": "hand",
+     "tag": "warrior",
+     "n": 1
+    },
+    {
+     "on": "hurt",
+     "fx": "boost",
+     "t": "self",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "pk_holger_leader",
+   "bild": "images/sm/skellige_holger_blakhand.jpg",
+   "name": "Holger Blackhand",
+   "deck": "skellige",
+   "row": "leader",
+   "strength": "0",
+   "ability": "px_leader",
+   "filename": "",
+   "img": "skellige_holger_blakhand",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "use",
+     "fx": "boost",
+     "t": "all",
+     "tag": "warrior",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "pk_birna_leader",
+   "bild": "images/sm/skellige_birna.jpg",
+   "name": "Birna Bran",
+   "deck": "skellige",
+   "row": "leader",
+   "strength": "0",
+   "ability": "px_leader",
+   "filename": "",
+   "img": "skellige_birna",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "use",
+     "fx": "weather",
+     "type": "fog"
+    },
+    {
+     "on": "use",
+     "fx": "boost",
+     "t": "all",
+     "tag": "ship",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sy_px_sewer_raider",
+   "bild": "images/sm/syndicate_sewer_raider.jpg",
+   "name": "Sewer Raider",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "syndicate_sewer_raider",
+   "count": "2",
+   "quote": "",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "pass",
+     "fx": "coins",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "sy_px_ransacker",
+   "bild": "images/sm/syndicate_tidecloak_ransacker.jpg",
+   "name": "Tidecloak Ransacker",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "syndicate_tidecloak_ransacker",
+   "count": "3",
+   "quote": "",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "coins",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "sy_px_fisstech",
+   "bild": "images/sm/syndicate_fisstech_trafficker.jpg",
+   "name": "Fisstech Trafficker",
+   "deck": "syndicate",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "syndicate_fisstech_trafficker",
+   "count": "2",
+   "quote": "",
+   "tags": "gang",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "poison",
+     "t": "pick",
+     "n": 1
+    },
+    {
+     "on": "deploy",
+     "fx": "pay",
+     "cost": 2,
+     "then": [
+      {
+       "fx": "venom",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sy_px_sukrus",
+   "bild": "images/sm/syndicate_sukrus.jpg",
+   "name": "Sukrus",
+   "deck": "syndicate",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "syndicate_sukrus",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "pay",
+     "cost": 3,
+     "then": [
+      {
+       "fx": "damage",
+       "t": "strongest",
+       "n": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "pk_drakkar",
+   "bild": "images/sm/realms_skellige_fleet_2.jpg",
+   "name": "Dimun Drakkar",
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "realms_skellige_fleet_2",
+   "count": "2",
+   "quote": "",
+   "tags": "ship",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "damage",
+     "t": "strongest",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nx_eskel",
+   "bild": "images/sm/witcher_universe_eskel.jpg",
+   "name": "Eskel",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "8",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_eskel",
+   "count": "1",
+   "quote": "",
+   "tags": "witcher",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "summon",
+     "key": "nx_lambert",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nx_lambert",
+   "bild": "images/sm/witcher_universe_lambert.jpg",
+   "name": "Lambert",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_lambert",
+   "count": "1",
+   "quote": "",
+   "tags": "witcher",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "all",
+     "tag": "witcher",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "nx_coen",
+   "bild": "images/sm/witcher_universe_coen.jpg",
+   "name": "Coën",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_coen",
+   "count": "1",
+   "quote": "",
+   "armor": 2,
+   "tags": "witcher",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "tag",
+     "tag": "witcher",
+     "n": 1,
+     "max": 3
+    }
+   ]
+  },
+  {
+   "key": "nx_leo_bonhart",
+   "bild": "images/sm/witcher_universe_leo_bonhart.jpg",
+   "name": "Leo Bonhart",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "9",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_leo_bonhart",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "kill",
+     "t": "strongest",
+     "max": 6
+    }
+   ]
+  },
+  {
+   "key": "nx_vilgefortz",
+   "bild": "images/sm/witcher_universe_vilgefortz_sorcerer.jpg",
+   "name": "Vilgefortz",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_vilgefortz_sorcerer",
+   "count": "1",
+   "quote": "",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "sacrificeStrike"
+    }
+   ]
+  },
+  {
+   "key": "nx_dorregaray",
+   "bild": "images/sm/witcher_universe_dorregaray.jpg",
+   "name": "Dorregaray of Vole",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_dorregaray",
+   "count": "1",
+   "quote": "",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "cycle",
+     "n": 2,
+     "back": 1
+    }
+   ]
+  },
+  {
+   "key": "nx_djinn",
+   "bild": "images/sm/witcher_universe_djinn.jpg",
+   "name": "Djinn",
+   "deck": "neutral",
+   "row": "siege",
+   "strength": "4",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_djinn",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "special"
+    }
+   ]
+  },
+  {
+   "key": "nx_iris",
+   "bild": "images/sm/witcher_universe_iris_von_everec.jpg",
+   "name": "Iris von Everec",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_iris_von_everec",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "grave",
+     "n": 1,
+     "max": 8
+    }
+   ]
+  },
+  {
+   "key": "nx_phoenix",
+   "bild": "images/sm/witcher_universe_phoenix.jpg",
+   "name": "Phoenix",
+   "deck": "neutral",
+   "row": "agile",
+   "strength": "6",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_phoenix",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "roundEnd",
+     "fx": "revive",
+     "t": "rand"
+    }
+   ]
+  },
+  {
+   "key": "nx_ortolan",
+   "bild": "images/sm/witcher_universe_ortolan.jpg",
+   "name": "Grandmaster Ortolan",
+   "deck": "neutral",
+   "row": "siege",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_ortolan",
+   "count": "1",
+   "quote": "",
+   "tags": "mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "rand",
+     "z": "hand",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "nx_bloody_baron",
+   "bild": "images/sm/witcher_universe_bloody_baron.jpg",
+   "name": "Bloody Baron",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_bloody_baron",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "consume",
+     "from": "board",
+     "opt": true
+    }
+   ]
+  },
+  {
+   "key": "nx_renfri",
+   "bild": "images/sm/witcher_universe_renfri.jpg",
+   "name": "Renfri",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_renfri",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "pass",
+     "fx": "boost",
+     "t": "self",
+     "n": 4
+    }
+   ]
+  },
+  {
+   "key": "nx_essi",
+   "bild": "images/sm/witcher_universe_essi_daven.jpg",
+   "name": "Essi Daven",
+   "deck": "neutral",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_essi_daven",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "boost",
+     "t": "row",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "nx_myrgtabrakke",
+   "bild": "images/sm/witcher_universe_myrgtabrakke.jpg",
+   "name": "Myrgtabrakke",
+   "deck": "neutral",
+   "row": "siege",
+   "strength": "7",
+   "ability": "",
+   "filename": "",
+   "img": "witcher_universe_myrgtabrakke",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "hurt",
+     "fx": "boost",
+     "t": "self",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "nx_alzur",
+   "bild": "images/sm/special_sign_igni.jpg",
+   "name": "Alzur's Thunder",
+   "deck": "special",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_sign_igni",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "damage",
+     "t": "pick",
+     "n": 6
+    }
+   ]
+  },
+  {
+   "key": "nx_white_gull",
+   "bild": "images/sm/special_toussaint_wine.jpg",
+   "name": "White Gull",
+   "deck": "special",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_toussaint_wine",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "cleanse"
+    },
+    {
+     "on": "play",
+     "fx": "boost",
+     "t": "all",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nx_portal",
+   "bild": "images/sm/special_dimensional_door.jpg",
+   "name": "Portal",
+   "deck": "special",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_dimensional_door",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "tutor"
+    }
+   ]
+  },
+  {
+   "key": "ps_ithlinne",
+   "bild": "images/sm/scoiatael_ithlinne.jpg",
+   "name": "Ithlinne Aegli",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "hero",
+   "filename": "",
+   "img": "scoiatael_ithlinne",
+   "count": "1",
+   "quote": "",
+   "tags": "elf mage",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "specials",
+     "n": 1,
+     "max": 6
+    }
+   ]
+  },
+  {
+   "key": "ps_farseer",
+   "bild": "images/sm/scoiatael_farseer.jpg",
+   "name": "Elven Farseer",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "3",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_farseer",
+   "count": "2",
+   "quote": "",
+   "tags": "elf mage",
+   "px": [
+    {
+     "on": "aura",
+     "fx": "selfPer",
+     "what": "specials",
+     "n": 1,
+     "max": 4
+    }
+   ]
+  },
+  {
+   "key": "ps_aglais",
+   "bild": "images/sm/scoiatael_aglais.jpg",
+   "name": "Aglaïs",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "hero",
+   "filename": "",
+   "img": "scoiatael_aglais",
+   "count": "1",
+   "quote": "",
+   "tags": "elf mage",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "recast"
+    }
+   ]
+  },
+  {
+   "key": "ps_malena",
+   "bild": "images/sm/scoiatael_malena.jpg",
+   "name": "Malena",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_malena",
+   "count": "1",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "ps_vines",
+   "bild": "images/sm/special_sign_yrden.jpg",
+   "name": "Brokilon Vines",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_sign_yrden",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "lock"
+    },
+    {
+     "on": "play",
+     "fx": "lock"
+    }
+   ]
+  },
+  {
+   "key": "ps_dryad_venom",
+   "bild": "images/sm/special_morana.jpg",
+   "name": "Dryad Venom",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_morana",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "poison",
+     "t": "pick",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_westwind",
+   "bild": "images/sm/special_stribog.jpg",
+   "name": "Wind of Dol Blathanna",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_stribog",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "move",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_memory",
+   "bild": "images/sm/special_veles.jpg",
+   "name": "Memory of the Aen Seidhe",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_veles",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "recast"
+    }
+   ]
+  },
+  {
+   "key": "ps_moonsong",
+   "bild": "images/sm/special_devana.jpg",
+   "name": "Moon Song",
+   "deck": "special scoiatael",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "special_devana",
+   "count": "2",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "draw",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "pk_blue_whale",
+   "bild": "images/sm/skellige_blue_whale.jpg",
+   "name": "Blue Whale",
+   "deck": "skellige",
+   "row": "siege",
+   "strength": "6",
+   "ability": "",
+   "filename": "",
+   "img": "skellige_blue_whale",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "pull",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_swordmaster",
+   "bild": "images/sm/scoiatael_elven_swordmaster.jpg",
+   "name": "Elven Swordmaster",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_elven_swordmaster",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "moved",
+     "fx": "boost",
+     "t": "self",
+     "n": 3
+    }
+   ]
+  },
+  {
+   "key": "ps_hr_skirmisher",
+   "bild": "images/sm/scoiatael_elf_skirmisher_1.jpg",
+   "name": "Aen Seidhe Skirmisher",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "4",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_elf_skirmisher_1",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "shift",
+     "n": 1
+    },
+    {
+     "on": "moved",
+     "fx": "damage",
+     "t": "rand",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "ps_sentry",
+   "bild": "images/sm/scoiatael_dol_blathanna_sentry.jpg",
+   "name": "Dol Blathanna Sentry",
+   "deck": "scoiatael",
+   "row": "ranged",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_dol_blathanna_sentry",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "deploy",
+     "fx": "shift",
+     "n": 2
+    }
+   ]
+  },
+  {
+   "key": "ps_vrihedd_officer",
+   "bild": "images/sm/scoiatael_vrihedd_officer.jpg",
+   "name": "Vrihedd Officer",
+   "deck": "scoiatael",
+   "row": "close",
+   "strength": "5",
+   "ability": "",
+   "filename": "",
+   "img": "scoiatael_vrihedd_officer",
+   "count": "3",
+   "quote": "",
+   "tags": "elf",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "shift",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "key": "nx_lebioda",
+   "bild": "images/sm/witcher_universe_prophet_lebioda.jpg",
+   "name": "Prophet Lebioda",
+   "deck": "neutral",
+   "row": "close",
+   "strength": "4",
+   "ability": "hero",
+   "filename": "",
+   "img": "witcher_universe_prophet_lebioda",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "turnEnd",
+     "fx": "wander"
+    },
+    {
+     "on": "journey",
+     "fx": "boost",
+     "t": "self",
+     "n": 10
+    }
+   ]
+  },
+  {
+   "key": "nx_marching_orders",
+   "bild": "images/sm/realms_marching_orders.jpg",
+   "name": "Marching Orders",
+   "deck": "special",
+   "row": "",
+   "strength": "0",
+   "ability": "",
+   "filename": "",
+   "img": "realms_marching_orders",
+   "count": "1",
+   "quote": "",
+   "px": [
+    {
+     "on": "play",
+     "fx": "shift",
+     "n": 3
+    }
+   ]
+  }
+ ],
+ "startdecks": [
+  {
+   "title": "Belagerung & Mannschaft",
+   "faction": "realms",
+   "leader": "nr_foltest_son_of_medell",
+   "description": "Belagerungsmaschinen feuern beim Ausspielen, am Zugende und zum Rundenende – Mannschaften und Henselt laden sie nach.",
+   "cards": [
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_royal_decree",
+     1
+    ],
+    [
+     "nr_ballista",
+     3
+    ],
+    [
+     "nr_trebuchet",
+     2
+    ],
+    [
+     "pr_trebuchet",
+     2
+    ],
+    [
+     "pr_battering_ram",
+     1
+    ],
+    [
+     "pr_carroballista",
+     2
+    ],
+    [
+     "nr_kaedwen_siege",
+     3
+    ],
+    [
+     "pr_sapper",
+     2
+    ],
+    [
+     "pr_winch",
+     2
+    ],
+    [
+     "nr_siege_tower",
+     1
+    ],
+    [
+     "pr_reinforced_tower",
+     1
+    ],
+    [
+     "pr_foltest_pride",
+     1
+    ],
+    [
+     "pr_henselt",
+     1
+    ],
+    [
+     "nr_banner_nurse",
+     1
+    ],
+    [
+     "nr_dethmold",
+     1
+    ],
+    [
+     "nr_sabrina",
+     1
+    ],
+    [
+     "nr_philippa",
+     1
+    ],
+    [
+     "nr_esterad",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Ritter in Rüstung",
+   "faction": "realms",
+   "leader": "nr_foltest_steelforged",
+   "description": "Rüstung schützt vor Schaden – Vernon Roche wandelt sie in pure Stärke um.",
+   "cards": [
+    [
+     "pr_mantlet",
+     2
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_royal_guards",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "pr_redanian_knight",
+     3
+    ],
+    [
+     "pr_redanian_elite",
+     2
+    ],
+    [
+     "pr_kaedweni_knight",
+     2
+    ],
+    [
+     "pr_heavy_cavalry",
+     2
+    ],
+    [
+     "nr_siegfried",
+     1
+    ],
+    [
+     "nr_stennis",
+     1
+    ],
+    [
+     "nr_dijkstra",
+     1
+    ],
+    [
+     "nr_thaler",
+     1
+    ],
+    [
+     "pr_blacksmith",
+     2
+    ],
+    [
+     "nr_redania",
+     3
+    ],
+    [
+     "pr_tridam_infantry",
+     3
+    ],
+    [
+     "pr_kerack_marine",
+     3
+    ],
+    [
+     "nr_vernon",
+     1
+    ],
+    [
+     "nr_esterad",
+     1
+    ],
+    [
+     "ntr_ciri",
+     1
+    ],
+    [
+     "ntr_dandelion",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Temerische Massen",
+   "faction": "realms",
+   "leader": "nr_foltest_king",
+   "description": "Viele Soldaten, Sammeln und Enge Bindung – Trommler und Natalis stärken alle.",
+   "cards": [
+    [
+     "spe_horn",
+     2
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "nr_poor_infantry",
+     3
+    ],
+    [
+     "pr_temerian_infantry",
+     3
+    ],
+    [
+     "nr_blue_stripes",
+     3
+    ],
+    [
+     "pr_drummer",
+     2
+    ],
+    [
+     "nr_ves",
+     1
+    ],
+    [
+     "nr_redania",
+     3
+    ],
+    [
+     "pr_redanian_archer",
+     3
+    ],
+    [
+     "nr_crinfrid",
+     3
+    ],
+    [
+     "nr_natalis",
+     1
+    ],
+    [
+     "nr_vernon",
+     1
+    ],
+    [
+     "ntr_geralt",
+     1
+    ],
+    [
+     "nx_eskel",
+     1
+    ],
+    [
+     "nx_lambert",
+     1
+    ],
+    [
+     "ntr_vesemir",
+     1
+    ],
+    [
+     "nr_stennis",
+     1
+    ],
+    [
+     "nr_dijkstra",
+     1
+    ],
+    [
+     "nr_thaler",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Netz der Spione",
+   "faction": "nilfgaard",
+   "leader": "ne_emhyr_emperor",
+   "description": "Spione und Gesandte füllen die Hand – Impera-Brigaden und Jan Calveit werden mit jedem Spion stärker.",
+   "cards": [
+    [
+     "spe_decoy",
+     3
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_fog",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "ne_young_emissary",
+     3
+    ],
+    [
+     "pn_envoy",
+     2
+    ],
+    [
+     "ne_morteisen",
+     1
+    ],
+    [
+     "ne_stefan",
+     1
+    ],
+    [
+     "ne_shilard",
+     1
+    ],
+    [
+     "ne_vattier",
+     1
+    ],
+    [
+     "ntr_mysterious_elf",
+     1
+    ],
+    [
+     "ne_impera_brigade",
+     3
+    ],
+    [
+     "pn_enforcers",
+     2
+    ],
+    [
+     "ne_cynthia",
+     1
+    ],
+    [
+     "ne_sweers",
+     1
+    ],
+    [
+     "pn_rience",
+     1
+    ],
+    [
+     "ne_black_archer",
+     2
+    ],
+    [
+     "ne_archer_support",
+     2
+    ],
+    [
+     "ne_letho",
+     1
+    ],
+    [
+     "ne_tibor",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Kaiserliche Disziplin",
+   "faction": "nilfgaard",
+   "leader": "ne_emhyr_relentless",
+   "description": "Soldaten stärken sich gegenseitig, Alchemisten machen die Hand immer stärker.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     2
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_dimeritium_shackles",
+     1
+    ],
+    [
+     "pn_alba_pikeman",
+     3
+    ],
+    [
+     "ne_nauzicaa",
+     3
+    ],
+    [
+     "pn_officer",
+     2
+    ],
+    [
+     "pn_daerlan",
+     3
+    ],
+    [
+     "pn_cataphract",
+     2
+    ],
+    [
+     "ne_vreemde",
+     1
+    ],
+    [
+     "ne_renuald",
+     1
+    ],
+    [
+     "ne_albrich",
+     1
+    ],
+    [
+     "ne_assire",
+     1
+    ],
+    [
+     "pn_alchemist",
+     2
+    ],
+    [
+     "pn_spotter",
+     2
+    ],
+    [
+     "ne_puttkammer",
+     1
+    ],
+    [
+     "ne_moorvran",
+     1
+    ],
+    [
+     "ne_letho",
+     1
+    ],
+    [
+     "ne_menno",
+     1
+    ],
+    [
+     "ntr_geralt",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Verschlingen & Todeswunsch",
+   "faction": "monsters",
+   "leader": "mo_eredin_the_treacherous",
+   "description": "Eigene Einheiten verschlingen, ihre Todeswünsche auslösen und Nekker wachsen lassen.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_frost",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_curse",
+     1
+    ],
+    [
+     "mo_nekker",
+     3
+    ],
+    [
+     "mo_ghoul",
+     3
+    ],
+    [
+     "pm_alghoul",
+     2
+    ],
+    [
+     "mo_cockatrice",
+     1
+    ],
+    [
+     "mo_forktail",
+     1
+    ],
+    [
+     "mo_fiend",
+     1
+    ],
+    [
+     "mo_endrega",
+     3
+    ],
+    [
+     "pm_archespore",
+     3
+    ],
+    [
+     "pm_rotfiend",
+     3
+    ],
+    [
+     "mo_gargoyle",
+     1
+    ],
+    [
+     "mo_frightener",
+     1
+    ],
+    [
+     "mo_fire_elemental",
+     1
+    ],
+    [
+     "mo_harpy",
+     3
+    ],
+    [
+     "pm_arachas_queen",
+     1
+    ],
+    [
+     "mo_leshen",
+     1
+    ],
+    [
+     "pm_dagon",
+     1
+    ],
+    [
+     "pm_cyclops",
+     1
+    ],
+    [
+     "pm_armored_arachas",
+     2
+    ],
+    [
+     "nx_vilgefortz",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Wilde Jagd im Mondlicht",
+   "faction": "monsters",
+   "leader": "mo_eredin_king",
+   "description": "Frost trifft nur den Gegner – die Wilde Jagd ist immun und wird stärker. Mondlicht beflügelt Bestien.",
+   "cards": [
+    [
+     "spe_frost",
+     3
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "pm_fullmoon",
+     2
+    ],
+    [
+     "pm_wh_rider",
+     3
+    ],
+    [
+     "pm_wh_warrior",
+     2
+    ],
+    [
+     "pm_wh_hound",
+     2
+    ],
+    [
+     "pm_nithral",
+     1
+    ],
+    [
+     "mo_imlerith",
+     1
+    ],
+    [
+     "mo_caranthir",
+     1
+    ],
+    [
+     "mo_frost_giant",
+     1
+    ],
+    [
+     "pm_ice_troll",
+     2
+    ],
+    [
+     "mo_fogling",
+     2
+    ],
+    [
+     "mo_bruxa",
+     1
+    ],
+    [
+     "mo_ekkima",
+     1
+    ],
+    [
+     "mo_fleder",
+     1
+    ],
+    [
+     "mo_garkain",
+     1
+    ],
+    [
+     "mo_katakan",
+     1
+    ],
+    [
+     "mo_werewolf",
+     2
+    ],
+    [
+     "pm_nightwraith",
+     1
+    ],
+    [
+     "mo_kayran",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Elfen-Schwarm",
+   "faction": "scoiatael",
+   "leader": "sc_francesca_beautiful",
+   "description": "Viele Elfen auf einmal – Isengrim, Filavandrel und Späher stärken sie gemeinsam.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "sc_elf_skirmisher",
+     3
+    ],
+    [
+     "ps_elven_scout",
+     3
+    ],
+    [
+     "sc_dol_infantry",
+     3
+    ],
+    [
+     "sc_vrihedd_brigade",
+     2
+    ],
+    [
+     "sc_vrihedd_cadet",
+     2
+    ],
+    [
+     "sc_dol_archer",
+     2
+    ],
+    [
+     "ps_vrihedd_dragoon",
+     2
+    ],
+    [
+     "sc_filavandrel",
+     1
+    ],
+    [
+     "sc_yaevinn",
+     1
+    ],
+    [
+     "sc_milva",
+     1
+    ],
+    [
+     "sc_isengrim",
+     1
+    ],
+    [
+     "ps_aelirenn",
+     1
+    ],
+    [
+     "sc_iorveth",
+     1
+    ],
+    [
+     "sc_saskia",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Zauber & Zwerge",
+   "faction": "scoiatael",
+   "leader": "sc_francesca_queen",
+   "description": "Spezialkarten lassen die Beschützer auf der Hand wachsen; Zwerge halten mit Rüstung und Widerstandskraft über Runden.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "ps_elven_ward",
+     1
+    ],
+    [
+     "ps_gust",
+     2
+    ],
+    [
+     "ps_glamour",
+     1
+    ],
+    [
+     "ps_mead",
+     2
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "ps_dol_protector",
+     3
+    ],
+    [
+     "sc_toruviel",
+     1
+    ],
+    [
+     "sc_riordain",
+     1
+    ],
+    [
+     "sc_ida",
+     1
+    ],
+    [
+     "sc_eithne",
+     1
+    ],
+    [
+     "ps_mahakam_guard",
+     3
+    ],
+    [
+     "sc_mahakam",
+     3
+    ],
+    [
+     "ps_dwarf_mercenary",
+     3
+    ],
+    [
+     "sc_dwarf",
+     3
+    ],
+    [
+     "sc_dennis",
+     1
+    ],
+    [
+     "sc_barclay",
+     1
+    ],
+    [
+     "ps_brouver",
+     1
+    ],
+    [
+     "sc_havekar_nurse",
+     2
+    ]
+   ]
+  },
+  {
+   "title": "Großschwerter & Veteranen",
+   "faction": "skellige",
+   "leader": "sk_crach_an_craite",
+   "description": "Wiederbeleben, Friedhof und Deck verstärken – Großschwerter wachsen mit jedem Einsatz.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_storm",
+     1
+    ],
+    [
+     "pk_greatsword",
+     3
+    ],
+    [
+     "pk_veteran",
+     3
+    ],
+    [
+     "sk_tordarroch",
+     1
+    ],
+    [
+     "sk_svanrige",
+     1
+    ],
+    [
+     "sk_birna",
+     1
+    ],
+    [
+     "sk_gremist",
+     1
+    ],
+    [
+     "sk_craite_warrior",
+     3
+    ],
+    [
+     "sk_shield_maiden",
+     3
+    ],
+    [
+     "sk_cerys",
+     1
+    ],
+    [
+     "pk_shieldwall",
+     2
+    ],
+    [
+     "sk_brokva_archer",
+     2
+    ],
+    [
+     "sk_hjalmar",
+     1
+    ],
+    [
+     "sk_kambi",
+     1
+    ],
+    [
+     "sk_olaf",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Abwerfen & Berserker",
+   "faction": "skellige",
+   "leader": "sk_king_bran",
+   "description": "Karten abwerfen, um Plünderer und Morkvarg direkt zurückzuholen – Mardroeme verwandelt Berserker.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_mardroeme",
+     2
+    ],
+    [
+     "spe_skellige_fleet",
+     2
+    ],
+    [
+     "spe_storm",
+     1
+    ],
+    [
+     "sk_heymaey",
+     1
+    ],
+    [
+     "sk_madman_lugos",
+     1
+    ],
+    [
+     "sk_holger",
+     1
+    ],
+    [
+     "pk_raider",
+     3
+    ],
+    [
+     "pk_svalblod",
+     3
+    ],
+    [
+     "pk_corsair",
+     2
+    ],
+    [
+     "sk_udalryk",
+     1
+    ],
+    [
+     "pk_morkvarg",
+     1
+    ],
+    [
+     "sk_berserker",
+     1
+    ],
+    [
+     "sk_young_berserker",
+     3
+    ],
+    [
+     "pk_bearmaster",
+     2
+    ],
+    [
+     "sk_arnvald",
+     1
+    ],
+    [
+     "sk_ermion",
+     1
+    ],
+    [
+     "pk_harald",
+     1
+    ],
+    [
+     "sk_dimun_pirate",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Kronen & Kriminelle",
+   "faction": "syndicate",
+   "leader": "sy_francis_bedlam",
+   "description": "Kronen verdienen und für starke Effekte ausgeben – oder als Stärke für Whoreson Senior horten.",
+   "cards": [
+    [
+     "spe_vivaldi_bank",
+     2
+    ],
+    [
+     "py_bribe",
+     1
+    ],
+    [
+     "py_execution",
+     2
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "sy_sigi_reuven",
+     1
+    ],
+    [
+     "nx_leo_bonhart",
+     1
+    ],
+    [
+     "sy_fence",
+     1
+    ],
+    [
+     "sy_payroll_specialist",
+     1
+    ],
+    [
+     "sy_halfling_safecracker",
+     1
+    ],
+    [
+     "sy_madame_luiza",
+     1
+    ],
+    [
+     "sy_whoreson_senior",
+     1
+    ],
+    [
+     "sy_igor_hook",
+     1
+    ],
+    [
+     "sy_casino_bouncers",
+     2
+    ],
+    [
+     "sy_adriano_mink",
+     1
+    ],
+    [
+     "sy_lonely_champion",
+     1
+    ],
+    [
+     "sy_hammond",
+     1
+    ],
+    [
+     "sy_nathaniel_pastodi",
+     1
+    ],
+    [
+     "sy_cleaver_gang",
+     3
+    ],
+    [
+     "sy_px_ransacker",
+     3
+    ],
+    [
+     "sy_px_sewer_raider",
+     2
+    ],
+    [
+     "sy_px_sukrus",
+     1
+    ],
+    [
+     "sy_boris",
+     1
+    ],
+    [
+     "sy_professor",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Ewiges Feuer & Mutanten",
+   "faction": "syndicate",
+   "leader": "sy_cyrus_hemmelfart",
+   "description": "Hexenjäger vernichten die Schwächsten, Mutanten strömen in Massen aufs Feld.",
+   "cards": [
+    [
+     "py_purge",
+     1
+    ],
+    [
+     "py_execution",
+     2
+    ],
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "sy_witch_hunter",
+     2
+    ],
+    [
+     "sy_witch_hunter_executioner",
+     2
+    ],
+    [
+     "sy_caleb_menge",
+     1
+    ],
+    [
+     "sy_eternal_fire_inquisitor",
+     1
+    ],
+    [
+     "sy_eternal_fire_priest",
+     3
+    ],
+    [
+     "sy_cleric_flaming_rose",
+     1
+    ],
+    [
+     "sy_flaming_rose_footman",
+     2
+    ],
+    [
+     "sy_temple_guard",
+     2
+    ],
+    [
+     "sy_inquisitor_helveed",
+     1
+    ],
+    [
+     "sy_mutant",
+     3
+    ],
+    [
+     "sy_freak_show",
+     3
+    ],
+    [
+     "sy_mutated_hound",
+     2
+    ],
+    [
+     "sy_mutant_maker",
+     1
+    ],
+    [
+     "sy_savolla",
+     1
+    ],
+    [
+     "sy_greater_brothers",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Alchemie & Gift",
+   "faction": "nilfgaard",
+   "leader": "ne_emhyr_whiteflame",
+   "description": "Vipernhexer und Fäulniswerfer vergiften den Gegner, Armbrustschützen feuern jeden Zug – Kolgrim richtet Vergiftete hin.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "spe_fog",
+     1
+    ],
+    [
+     "pn_epidemic",
+     1
+    ],
+    [
+     "pn_rot_tosser",
+     3
+    ],
+    [
+     "pn_crossbowman",
+     3
+    ],
+    [
+     "ne_black_archer",
+     2
+    ],
+    [
+     "pn_auckes",
+     1
+    ],
+    [
+     "pn_serrit",
+     1
+    ],
+    [
+     "pn_kolgrim",
+     1
+    ],
+    [
+     "pn_ivar",
+     1
+    ],
+    [
+     "pn_vicovaro",
+     2
+    ],
+    [
+     "ne_fringilla",
+     1
+    ],
+    [
+     "ne_vanhemar",
+     1
+    ],
+    [
+     "ne_cahir",
+     1
+    ],
+    [
+     "ne_rotten",
+     1
+    ],
+    [
+     "ne_zerri",
+     2
+    ],
+    [
+     "pn_alba_pikeman",
+     3
+    ],
+    [
+     "ne_menno",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Fallen & Scharfschützen",
+   "faction": "scoiatael",
+   "leader": "sc_francesca_hope_of_the_aen_seidhe",
+   "description": "Gegner in Wetterreihen schieben, Fallensteller und Scharfschützen schlagen zum Rundenende zu, Dryaden wachsen jeden Zug.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_frost",
+     1
+    ],
+    [
+     "spe_rain",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "ps_trapper",
+     3
+    ],
+    [
+     "ps_deadeye",
+     2
+    ],
+    [
+     "ps_dryad",
+     3
+    ],
+    [
+     "ps_saboteur",
+     2
+    ],
+    [
+     "sc_milva",
+     1
+    ],
+    [
+     "sc_dol_archer",
+     2
+    ],
+    [
+     "sc_yaevinn",
+     1
+    ],
+    [
+     "sc_vrihedd_brigade",
+     2
+    ],
+    [
+     "sc_ciaran",
+     1
+    ],
+    [
+     "sc_dol_infantry",
+     3
+    ],
+    [
+     "sc_elf_skirmisher",
+     3
+    ],
+    [
+     "sc_iorveth",
+     1
+    ],
+    [
+     "sc_eithne",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Langschiffe & Sturm",
+   "faction": "skellige",
+   "leader": "pk_birna_leader",
+   "description": "Langschiffe beschießen jeden Zug den stärksten Gegner, der Sturm trifft nur die anderen – Harpuniere setzen den Schlusspunkt.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "spe_storm",
+     2
+    ],
+    [
+     "spe_skellige_fleet",
+     2
+    ],
+    [
+     "sk_war_longship",
+     3
+    ],
+    [
+     "sk_light_longship",
+     3
+    ],
+    [
+     "pk_drakkar",
+     2
+    ],
+    [
+     "pk_longship",
+     2
+    ],
+    [
+     "pk_whale_harpooner",
+     2
+    ],
+    [
+     "sk_dimun_pirate",
+     1
+    ],
+    [
+     "sk_brokva_archer",
+     1
+    ],
+    [
+     "pk_blue_whale",
+     1
+    ],
+    [
+     "pk_harald",
+     1
+    ],
+    [
+     "sk_ermion",
+     1
+    ],
+    [
+     "sk_craite_warrior",
+     3
+    ],
+    [
+     "sk_shield_maiden",
+     3
+    ],
+    [
+     "sk_cerys",
+     1
+    ],
+    [
+     "sk_hjalmar",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Zauber der Aen Seidhe",
+   "faction": "scoiatael",
+   "leader": "sc_francesca_daisy",
+   "description": "Kontrolle durch Spezialkarten: sperren, vergiften, verschieben – Ithlinne, Seher und Beschützer wachsen mit jeder Spezialkarte, Aglaïs wirkt Zauber erneut.",
+   "cards": [
+    [
+     "ps_vines",
+     2
+    ],
+    [
+     "ps_dryad_venom",
+     2
+    ],
+    [
+     "ps_westwind",
+     1
+    ],
+    [
+     "ps_memory",
+     1
+    ],
+    [
+     "ps_moonsong",
+     2
+    ],
+    [
+     "spe_decoy",
+     1
+    ],
+    [
+     "spe_scorch",
+     1
+    ],
+    [
+     "ps_dol_protector",
+     3
+    ],
+    [
+     "ps_farseer",
+     2
+    ],
+    [
+     "ps_ithlinne",
+     1
+    ],
+    [
+     "ps_aglais",
+     1
+    ],
+    [
+     "ps_malena",
+     1
+    ],
+    [
+     "sc_toruviel",
+     1
+    ],
+    [
+     "sc_riordain",
+     1
+    ],
+    [
+     "sc_dol_archer",
+     2
+    ],
+    [
+     "sc_yaevinn",
+     1
+    ],
+    [
+     "sc_ida",
+     1
+    ],
+    [
+     "sc_eithne",
+     1
+    ],
+    [
+     "ps_elven_scout",
+     3
+    ],
+    [
+     "sc_elf_skirmisher",
+     3
+    ],
+    [
+     "sc_dol_infantry",
+     3
+    ],
+    [
+     "nx_djinn",
+     1
+    ],
+    [
+     "nx_dorregaray",
+     1
+    ]
+   ]
+  },
+  {
+   "title": "Hinterhalt & Manöver",
+   "faction": "scoiatael",
+   "leader": "sc_francesca_pureblood",
+   "description": "Eigene Einheiten wechseln ständig die Reihe: Schwertmeister wachsen, Plänkler schießen bei jeder Bewegung, Prophet Lebioda pilgert durch die Reihen.",
+   "cards": [
+    [
+     "spe_decoy",
+     2
+    ],
+    [
+     "spe_horn",
+     1
+    ],
+    [
+     "nx_marching_orders",
+     1
+    ],
+    [
+     "spe_clear",
+     1
+    ],
+    [
+     "ps_hr_skirmisher",
+     3
+    ],
+    [
+     "ps_swordmaster",
+     3
+    ],
+    [
+     "ps_sentry",
+     3
+    ],
+    [
+     "ps_vrihedd_officer",
+     3
+    ],
+    [
+     "nx_lebioda",
+     1
+    ],
+    [
+     "sc_iorveth",
+     1
+    ],
+    [
+     "sc_eithne",
+     1
+    ],
+    [
+     "sc_dol_infantry",
+     3
+    ],
+    [
+     "sc_ciaran",
+     1
+    ],
+    [
+     "sc_yaevinn",
+     1
+    ],
+    [
+     "sc_milva",
+     1
+    ],
+    [
+     "sc_dol_archer",
+     2
+    ]
+   ]
+  }
+ ]
+}

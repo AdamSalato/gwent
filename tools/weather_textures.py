@@ -64,7 +64,7 @@ def rain():
 def frost():
     n = fbm(H, W, 21)
     y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-    edge = .38 + (smooth(H, W, 1, 24, 22)[0:1, :] - .5) * .35 + (smooth(H, W, 1, 90, 23)[0:1, :] - .5) * .12
+    edge = .62 + (smooth(H, W, 1, 24, 22)[0:1, :] - .5) * .22 + (smooth(H, W, 1, 90, 23)[0:1, :] - .5) * .08
     thick = np.clip((y - edge) / .25, 0, 1)
     hf = smooth(H, W, 60, 300, 24)
     a = thick * (.3 + .45 * n + .25 * hf) + (1 - thick) * .16 * n
@@ -79,7 +79,7 @@ def frost():
         if R.random() < .8: branch(x2, y2, ang + R.choice([-1, 1]) * R.uniform(.6, 1.0), L * .55, w * .7, depth - 2)
     for _ in range(60):
         x = R.uniform(0, W); yy = H - R.uniform(0, 30)
-        branch(x, yy, -math.pi / 2 + R.uniform(-.7, .7), R.uniform(10, 22), 2, 6)
+        branch(x, yy, -math.pi / 2 + R.uniform(-.7, .7), R.uniform(7, 14), 2, 5)
     for _ in range(40):
         x, yy = R.uniform(0, W), R.uniform(0, H * .55)
         branch(x, yy, R.uniform(0, 2 * math.pi), R.uniform(5, 10), 1, 3)
@@ -198,6 +198,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     rain(); frost()
     fog("fog", (226, 230, 236), 31, 1.0)
+    fog("frostmist", (214, 232, 252), 91, .55)
     fog("dream", (150, 210, 120), 51, .9)
     fog("bloodmoon", (170, 30, 30), 61, .75)
     storm(); pit()

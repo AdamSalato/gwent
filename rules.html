@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><a href="index.html" class="back">← Zum Spiel</a><h1>Gwent – Regeln</h1>
-	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="plus">Classic Plus</button><button type="button" data-tab="beta">Gwent Beta</button></div></header>
+	<div class="tabs" role="tablist"><button type="button" data-tab="classic">Klassisch</button><button type="button" data-tab="beta">Gwent Beta</button></div></header>
 <nav id="toc"></nav>
 <main>
 	<section id="modus"><h2 id="modus-title"></h2><div id="modus-text"></div></section>
@@ -49,7 +49,6 @@
 </main>
 <script src="javascript/cards.js"></script>
 <script src="javascript/cards_nt.js"></script>
-<script src="javascript/cards_plus.js"></script>
 <script src="javascript/cards_beta.js"></script>
 <script src="javascript/abilities.js"></script>
 <script>
@@ -77,39 +76,11 @@
 			"<li><b>Dimensionstore</b> der Wilden Jagd: Ein Navigator öffnet das Tor seiner Reihe. Am Ende jedes eigenen Zuges wird die oberste Deckkarte aufgedeckt und – wenn sie in diese Reihe passt – sofort gespielt.</li>" +
 			"<li>Einige Anführer (Bran, Wahnsinniger Lugos) lösen zu Beginn einer Runde aus – das Spiel fragt dich dann.</li></ul>"]
 	};
-	TEXT.plus = ["Modus „Classic Plus“", "<p>Klassisches Gwent, erweitert: die fünf Originalfraktionen plus <b>Syndikat</b>, überarbeitete Werte, viele neue Karten und mehrere <b>Archetypen pro Fraktion</b>. Gleiche Karten sind zusammengefasst – <b>Bronze-Einheiten bis zu 3×</b>, Helden 1× pro Deck. Ein Deck hat höchstens <b>40 Karten</b> und <b>6 Helden</b>.</p>" +
-		"<h3>Neue Schlüsselwörter</h3><ul>" +
-		"<li><b>Einsatz:</b> wirkt, sobald die Karte aufs Feld kommt (auch durch Sammeln oder Wiederbeleben).</li>" +
-		"<li><b>Todeswunsch:</b> wirkt, wenn die Einheit vernichtet wird (nicht beim Abräumen am Rundenende).</li>" +
-		"<li><b>Schaden</b> senkt die Stärke dauerhaft; fällt sie auf 0, wird die Einheit vernichtet. <b>Rüstung</b> fängt Schaden zuerst ab.</li>" +
-		"<li><b>Verschlingen:</b> zerstört eine eigene Einheit (löst ihren Todeswunsch aus) oder verbannt eine aus dem Friedhof und übernimmt die Stärke.</li>" +
-		"<li><b>Abgeworfen:</b> wirkt, wenn die Karte durch einen eigenen Effekt aus Hand oder Deck abgeworfen wird.</li>" +
-		"<li><b>Zauberkunde:</b> die Karte wird auf der Hand oder im Deck stärker, wann immer du eine Spezial- oder Wetterkarte spielst.</li>" +
-		"<li><b>Nachladen:</b> eine eigene Belagerungsmaschine löst ihren Einsatz erneut aus.</li>" +
-		"<li><b>Zugende:</b> wirkt am Ende jedes deiner Züge, solange die Karte liegt (z. B. Armbrustschützen, Langschiffe).</li>" +
-		"<li><b>Rundenende:</b> wirkt, wenn beide gepasst haben – noch <i>vor</i> der Wertung. Ideal als Finisher.</li>" +
-		"<li><b>Beim Passen:</b> wirkt, sobald du passt.</li>" +
-		"<li><b>Gift:</b> vergiftete Einheiten verlieren am Ende jedes Zuges ihres Besitzers 1 Stärke je Giftstufe (☠ auf der Karte).</li>" +
-		"<li><b>Kronen</b> (Syndikat): manche Karten bringen Kronen, andere lassen dich Kronen zahlen, um starke Effekte auszulösen.</li>" +
-		"<li><b>Wut:</b> wirkt, wenn die Einheit Schaden erleidet und überlebt.</li>" +
-		"<li><b>Bewegt:</b> wirkt, sobald die Einheit in eine andere Reihe verschoben wird – egal ob durch eigene oder gegnerische Effekte.</li>" +
-		"<li><b>Reise:</b> wirkt, wenn eine Einheit von der Nahkampf- in die Belagerungsreihe und wieder zurück in die Nahkampfreihe gelangt ist (z. B. Prophet Lebioda, der jeden Zug eine Reihe weiterwandert).</li>" +
-		"<li><b>Ins Unwetter ziehen:</b> Der Blauwal zieht gegnerische Einheiten in Reihen, auf denen Wetter liegt.</li>" +
-		"<li><b>Keine Fraktionsfähigkeiten:</b> In Classic Plus gibt es keine passiven Fraktionsvorteile (kein Nilfgaard-Gleichstand, keine Scoia'tael-Startwahl usw.). Wer beginnt, entscheidet ein Münzwurf.</li>" +
-		"<li>Alle <b>Anführer</b> haben in Classic Plus eigene Fähigkeiten, die zu einem Archetyp passen. Neue neutrale Helden wie Eskel, Leo Bonhart, Vilgefortz, Iris von Everec oder der Phönix ergänzen jedes Deck.</li></ul>" +
-		"<h3>Archetypen</h3><ul>" +
-		"<li><b>Nördliche Königreiche:</b> Belagerungsmaschinen &amp; Mannschaften (feuern beim Einsatz, am Zugende und zum Rundenende) · Ritter in Rüstung · Temerische Massen · Spione</li>" +
-		"<li><b>Nilfgaard:</b> Netz der Spione · Soldaten-Disziplin · Alchemie &amp; Gift (Vipernhexer, Fäulniswerfer, Armbrustschützen) · Handverstärkung</li>" +
-		"<li><b>Monster:</b> Verschlingen (Nekker, Ghule) · Todeswunsch · Wilde Jagd im Frost · Bestien im Mondlicht</li>" +
-		"<li><b>Scoia'tael:</b> Elfen-Schwarm · Zauber (Spezialkarten) · Zwerge mit Rüstung &amp; Widerstandskraft · Fallen &amp; Scharfschützen (Finisher beim Passen und zum Rundenende) · Zauber der Aen Seidhe (Kontrolle mit Spezialkarten) · Hinterhalt &amp; Manöver (eigene Einheiten wechseln die Reihe)</li>" +
-		"<li><b>Skellige:</b> Großschwerter &amp; Veteranen · Abwerfen &amp; Berserker · Langschiffe &amp; Sturm (beschießen jeden Zug den stärksten Gegner, Harpuniere und Blauwal ziehen Gegner in andere Reihen)</li>" +
-		"<li><b>Syndikat:</b> Kronen · Ewiges Feuer (Hexenjagd) · Banden &amp; Mutanten · Informanten</li></ul>"];
-	const DICT = { classic: default_cards, extended: nt_card_dict, plus: plus_card_dict };
+	const DICT = { classic: default_cards, extended: nt_card_dict };
 	function texts(ed) {
 		const A = Object.assign({}, ABILITIES, ed === "extended" ? ABILITIES_NT : {});
 		const F = {};
-		for (const f of Object.keys(FACTIONS).concat(Object.keys(FACTIONS_NT))) F[f] = Object.assign({}, FACTIONS[f] || {}, ed === "extended" ? FACTIONS_NT[f] || {} : {}, ed === "plus" ? FACTIONS_PLUS[f] || {} : {});
-		if (ed === "plus") { for (const [k, v] of Object.entries(ABILITIES_NT)) if (!v.leader) A[k] = v; Object.assign(A, ABILITIES_PLUS); }
+		for (const f of Object.keys(FACTIONS).concat(Object.keys(FACTIONS_NT))) F[f] = Object.assign({}, FACTIONS[f] || {}, ed === "extended" ? FACTIONS_NT[f] || {} : {});
 		return { A, F };
 	}
 	function renderBeta() {
@@ -126,9 +97,9 @@
 		document.getElementById("modus-title").textContent = TEXT[ed][0];
 		document.getElementById("modus-text").innerHTML = TEXT[ed][1];
 		if (ed === "beta") return renderBeta();
-		const { A, F } = texts(ed === "plus" ? "plus" : ed);
+		const { A, F } = texts(ed);
 		const dict = DICT[ed];
-		const facs = ed === "classic" ? CLASSIC : ed === "plus" ? CLASSIC.concat(["syndicate"]) : FACTION_ORDER_NT;
+		const facs = ed === "classic" ? CLASSIC : FACTION_ORDER_NT;
 		document.getElementById("factions").innerHTML = facs.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${F[f].color}">${esc(F[f].name)}</b><p>${esc(F[f].passive)}</p></div></div>`).join("");
 		document.getElementById("leaders").innerHTML = facs.map(f => {
 			const ls = Object.keys(dict).filter(k => dict[k].row === "leader" && dict[k].deck === f);

@@ -40,15 +40,28 @@
 		const C = root.BETA_CARDS || {}, FX = root.BETA_FX || {};
 		const li = LANG === "en" ? 1 : 0;
 		// Korrigierte Kartentexte (Original-Übersetzung missverständlich)
+		// [deutsch, englisch]; null = Originaltext behalten
 		const TEXT_FIX = {
-			142303: ["[[swap|Tausche]] eine Karte aus deiner Hand aus und [[boost|verbessere]] diese Einheit um die Basisstärke der ausgetauschten Karte.", "[[swap|Swap]] a card from your hand and [[boost|boost]] self by the swapped card's base power."]
+			142303: ["[[swap|Tausche]] eine Karte aus deiner Hand aus und [[boost|verbessere]] diese Einheit um die Basisstärke der ausgetauschten Karte.", "[[swap|Swap]] a card from your hand and [[boost|boost]] self by the swapped card's base power."],
+			152209: ["Lass diese Einheit in einer zufällig gewählten Reihe [[resurrect|auferstehen]], wenn sie [[discard|verworfen]] wird, und lass sie in derselben Position [[resurrect|auferstehen]], wenn sie zerstört wird. [[weaken|Schwäche]] dann diese Einheit um die Hälfte.", null],
+			200040: ["[[heal|Heile]] diese Einheit alle 2 Züge zu Beginn des Zugs, wenn sie beschädigt ist, und [[strengthen|kräftige]] sie um 2.", null],
+			200233: ["Setze eine Einheit [[reset|zurück]].", null],
+			201741: ["Setze eine Einheit [[reset|zurück]].", null],
+			201697: ["Wähle: [[create|Erschaffe]] einen Bronze-Nekrophagen oder -Vampir und verbessere ihn um 2 oder zerstöre einen Bronze- oder Silber-Nekrophagen oder -Vampir.", null],
+			112109: ["Wähle: [[spawn|Generiere]] Duda: Feldmarschall, der je 2 Einheiten auf beiden Seiten um 2 verbessert, oder [[spawn|generiere]] Duda: Aufwiegler, der je 2 Einheiten auf beiden Seiten 2 Schaden zufügt.", null],
+			112403: ["Verbessere je 2 Einheiten auf beiden Seiten dieser Einheit um 2.", null],
+			112404: ["Füge je 2 Einheiten auf beiden Seiten dieser Einheit 2 Schaden zu.", null]
 		};
+		// Platzhalter {Boost}/{Damage} in einigen Kartenvarianten durch die Werte der Originalkarte ersetzen
+		const PH = { 200179: { Boost: 3 }, 200188: { Boost: 3 }, 200189: { Boost: 2 }, 200191: { Damage: 5 }, 200198: { Damage: 3, Boost: 2 }, 200207: { Damage: 2 }, 201689: { Boost: 1 }, 201690: { Damage: 5 }, 201692: { Boost: 6 }, 201705: { Boost: 5 }, 201708: { Boost: 10 } };
+		const fill = (t, id) => String(t || "").replace(/\{(Boost|Damage)\}/g, (m, k) => PH[id] && PH[id][k] !== undefined ? PH[id][k] : m).replace(/\[\[(\w+)\|([^\]]*?)\s+\]\]/g, "[[$1|$2]] ").replace(/ {2,}/g, " ");
 		const out = {};
 		for (const id of Object.keys(C)) {
 			const c = C[id];
 			const fx = FX[id] || {};
 			const type = c.ty;
-			const tt = TEXT_FIX[id] || c.t;
+			const fx_ = TEXT_FIX[id] || [];
+			const tt = [fill(fx_[0] || c.t[0], id), fill(fx_[1] || c.t[1], id)];
 			const en = plain(tt[1]);
 			const raw = tt[li] || tt[1] || "";
 			out["b" + id] = {
