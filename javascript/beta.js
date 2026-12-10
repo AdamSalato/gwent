@@ -126,7 +126,7 @@
 		static actionKey(a) { return E.Game.actionKey(a) + "|" + (a && a.pos !== undefined ? a.pos : ""); }
 
 		newCard(key, holder, token = false) {
-			const d = E.def(key);
+			const d = this.def(key);
 			return { uid: ++this.s.uid, key, holder, owner: holder, locked: false, token, power: d.base, base: d.base, armor: d.armor };
 		}
 		resetCard(card) {
@@ -360,7 +360,7 @@
 			if (r < 0 || this.full(side, r)) return null;
 			const c = this.newCard(key, side, true);
 			c.owner = side;
-			if (E.def(key).spy && p !== undefined && p !== side) c.spy = true;
+			if (this.def(key).spy && p !== undefined && p !== side) c.spy = true;
 			if (o.doomed) c.doom = true;
 			const d = this.d(c);
 			if (d.type === "special") { await this.playSpecial(p === undefined ? side : p, c, { from: "spawn" }); return c; }
@@ -370,7 +370,7 @@
 			return c;
 		}
 		async spawnSpecialOrUnit(p, key) {
-			const d = E.def(key);
+			const d = this.def(key);
 			if (d.type === "special") { const c = this.newCard(key, p, true); await this.playSpecial(p, c, { from: "spawn" }); return c; }
 			return this.spawn(key, d.spy ? 1 - p : p, null, null, p);
 		}
@@ -468,7 +468,7 @@
 		}
 		// Erschaffen: 3 zufällige Karten aus dem Pool zeigen, eine wählen und ausspielen
 		async create(p, keys, o = {}) {
-			keys = [...new Set(keys)].filter(k => E.DEFS[k]);
+			keys = [...new Set(keys)].filter(k => this.D[k]);
 			if (!keys.length) return null;
 			const opts = this.randOf(keys, o.n || 3).map(k => { const c = this.newCard(k, p, true); this.s.limbo.push(c); return c; });
 			const pick = (await this.target(p, opts, { any: true, source: "create", purpose: "create", title: o.title || T("Erschaffen: Karte wählen", "Create: choose a card"), score: c => this.cardValue(this.d(c)) }))[0] || opts[0];
@@ -480,7 +480,7 @@
 			await this.playCard(p, pick, { from: "create" });
 			return pick;
 		}
-		pool(f) { return Object.values(E.DEFS).filter(d => d.collectible && d.type !== "leader" && f(d)).map(d => d.key); }
+		pool(f) { return Object.values(this.D).filter(d => d.collectible && d.type !== "leader" && f(d)).map(d => d.key); }
 
 		// ---------- Hand / Deck
 		async draw(p, n = 1, o = {}) {
@@ -543,7 +543,7 @@
 		async transform(c, key) {
 			const l = this.locate(c.uid);
 			if (!l) return;
-			const d = E.def(key);
+			const d = this.def(key);
 			const was = this.cardName(c);
 			c.key = key; c.base = d.base; c.power = d.base; c.armor = d.armor; c.locked = false;
 			await this.log(was + T(" verwandelt sich in ", " transforms into ") + d.name + ".", { kind: "fx" });

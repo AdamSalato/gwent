@@ -6,7 +6,7 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.default_cards, root.nt_card_dict, root.card_aliases, root.plus_card_dict);
+	E.initDefs(root.default_cards, null, root.card_aliases, null);
 	E.useEdition(S.edition);
 
 	const $ = s => document.querySelector(s);
@@ -17,6 +17,8 @@
 			this.board = new root.BoardUI($("#screen-game"));
 			this.builder = new root.DeckBuilder($("#screen-deck"), this);
 			this.bindGlobal();
+			this.bindTouch();
+			this.initPWA();
 			this.renderHome();
 			const join = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
 			if (join) { this.show("play"); this.setMode("online"); $("#join-code").value = join.toUpperCase(); }
@@ -40,6 +42,7 @@
 					root.Sound.play("card");
 					const to = nav.dataset.nav;
 					if (to === "settings") return this.openSettings();
+					if (to === "install") return this.install();
 					if (to === "rules") return root.open("rules.html#" + S.edition, "_blank");
 					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }
 					if (to === "deck") { this.show("deck"); return this.builder.open(null, true); }
@@ -69,10 +72,83 @@
 			$("#qt-sfx").title = S.settings.sfx ? "Soundeffekte ausschalten" : "Soundeffekte einschalten";
 		},
 		toggleFullscreen() {
+			const d = document, el = d.documentElement;
+			const fs = d.fullscreenElement || d.webkitFullscreenElement;
+			const req = el.requestFullscreen || el.webkitRequestFullscreen;
+			const exit = d.exitFullscreen || d.webkitExitFullscreen;
 			try {
-				if (document.fullscreenElement) document.exitFullscreen();
-				else document.documentElement.requestFullscreen();
-			} catch (e) {}
+				const p = fs ? exit && exit.call(d) : req && req.call(el, { navigationUI: "hide" });
+				// Im Vollbild auf Handys gleich ins Querformat drehen (wo der Browser es erlaubt)
+				if (!fs && p && p.then) p.then(() => this.lockLandscape()).catch(() => {});
+				else if (p && p.catch) p.catch(() => {});
+			} catch (e) { /* Vollbild nicht verfügbar (z. B. iPhone-Browser) */ }
+		},
+		lockLandscape() {
+			if (!this.isTouch() || !root.screen || !screen.orientation || !screen.orientation.lock) return;
+			try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+		},
+		isTouch() { return root.matchMedia && root.matchMedia("(pointer: coarse)").matches; },
+
+		// ------------------------------------------------------------ Touch
+		// Langes Drücken = Rechtsklick (Kartendetails, Entfernen …). iOS kennt kein „contextmenu“ bei Berührung,
+		// Android schon – doppelte Auslösung wird verhindert, der Klick nach langem Drücken unterdrückt.
+		bindTouch() {
+			let timer = null, fired = 0, x0 = 0, y0 = 0, target = null;
+			const clear = () => { if (timer) clearTimeout(timer); timer = null; };
+			document.addEventListener("touchstart", e => {
+				clear();
+				if (e.touches.length !== 1) return;
+				const t = e.touches[0];
+				x0 = t.clientX; y0 = t.clientY; target = e.target;
+				if (target.closest && target.closest("input, textarea, select")) return;
+				timer = setTimeout(() => {
+					timer = null;
+					fired = Date.now();
+					if (navigator.vibrate) try { navigator.vibrate(12); } catch (err) {}
+					target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x0, clientY: y0 }));
+				}, 450);
+			}, { passive: true, capture: true });
+			document.addEventListener("touchmove", e => {
+				const t = e.touches[0];
+				if (timer && t && Math.hypot(t.clientX - x0, t.clientY - y0) > 10) clear();
+			}, { passive: true, capture: true });
+			document.addEventListener("touchend", e => {
+				clear();
+				if (Date.now() - fired < 900) { fired = 0; if (e.cancelable) e.preventDefault(); }
+			}, { passive: false, capture: true });
+			document.addEventListener("touchcancel", clear, { passive: true, capture: true });
+			document.addEventListener("contextmenu", e => {
+				if (!e.isTrusted) return;
+				// Echtes Kontextmenü von Android während eines Drucks: eigenes Auslösen überspringen
+				if (timer) { clear(); fired = Date.now(); return; }
+				if (Date.now() - fired < 900) { e.preventDefault(); e.stopImmediatePropagation(); }
+			}, true);
+		},
+
+		// ------------------------------------------------------------ Web-App (PWA)
+		initPWA() {
+			if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+				const reg = () => navigator.serviceWorker.register("sw.js").catch(() => {});
+				if (document.readyState === "complete") reg(); else root.addEventListener("load", reg);
+			}
+			this.installEvt = null;
+			root.addEventListener("beforeinstallprompt", e => { e.preventDefault(); this.installEvt = e; this.renderInstall(); });
+			root.addEventListener("appinstalled", () => { this.installEvt = null; this.renderInstall(); this.toast("Gwent wurde als App installiert."); });
+			const standalone = root.matchMedia && root.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+			document.body.classList.toggle("standalone", !!(standalone || navigator.standalone));
+			// Vollbild-Knopf nur zeigen, wo es Vollbild gibt (nicht auf dem iPhone und nicht in der installierten App)
+			const el = document.documentElement;
+			if (standalone || navigator.standalone || !(el.requestFullscreen || el.webkitRequestFullscreen)) $("#qt-full").classList.add("hidden");
+		},
+		renderInstall() {
+			const b = $("#btn-install");
+			if (b) b.classList.toggle("hidden", !this.installEvt);
+		},
+		async install() {
+			const e = this.installEvt;
+			if (!e) return this.toast("Im Browsermenü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“ wählen.");
+			this.installEvt = null; this.renderInstall();
+			try { await e.prompt(); } catch (err) {}
 		},
 
 		// ------------------------------------------------------------ Dialoge
@@ -443,7 +519,7 @@
 			q("#set-cpass").onchange = e => S.set("confirmPass", e.target.checked);
 			q("#set-lang").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("lang", b.dataset.v); if (root.GwentBeta) root.GwentBeta.setLang(b.dataset.v); E.useEdition(S.edition); q("#set-lang").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
 			q("#set-speed").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("speed", b.dataset.v); q("#set-speed").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
-			q("#set-reset").onclick = () => { S.stats = { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }; localStorage.removeItem("gwent.v4.stats"); this.toast("Statistik zurückgesetzt."); this.renderHome(); };
+			q("#set-reset").onclick = () => { S.stats = { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }; try { localStorage.removeItem("gwent.v4.stats"); } catch (e) {} this.toast("Statistik zurückgesetzt."); this.renderHome(); };
 		}
 	};
 

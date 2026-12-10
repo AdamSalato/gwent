@@ -211,7 +211,8 @@
 			this.sim = !!opts.sim;
 			this._abortRes = null;
 			this._abort = new Promise(res => (this._abortRes = res));
-			if (opts.state) { this.s = opts.state; useEdition(this.s.edition || "classic"); return; }
+			// Simulationen der KI schalten den globalen Modus nicht um (sonst stört ein abgebrochenes Spiel das neue)
+			if (opts.state) { this.s = opts.state; if (!this.sim) useEdition(this.s.edition || "classic"); return; }
 			const seed = (opts.seed >>> 0) || 1;
 			const ed = edition(opts.edition || ACTIVE || "classic");
 			useEdition(ed);
@@ -261,12 +262,18 @@
 		get nt() { return this.s.edition === "extended"; }
 		get px() { return this.s.edition === "plus"; }
 		get ext() { return this.s.edition !== "classic"; }
+		// Kartendaten dieses Spiels (unabhängig davon, welcher Modus gerade im Menü aktiv ist)
+		get D() { return DB[this.s.edition] || DEFS; }
+		def(key) {
+			const d = this.D[key];
+			if (!d) throw new Error("Unbekannte Karte: " + key);
+			return d;
+		}
 		newCard(key, holder, token = false) {
-			def(key);
-			return { uid: ++this.s.uid, key, holder, owner: holder, locked: false, token, noRemove: false, power: def(key).base };
+			return { uid: ++this.s.uid, key, holder, owner: holder, locked: false, token, noRemove: false, power: this.def(key).base };
 		}
 		rand(stream, n) { return Math.floor(rngNext(this.s.rng[stream]) * n); }
-		d(card) { return DEFS[card.key]; }
+		d(card) { return this.D[card.key]; }
 		P(p) { return this.s.players[p]; }
 		row(side, r) { return this.s.rows[side][r]; }
 		name(p) { return this.s.players[p].name; }
@@ -519,7 +526,7 @@
 			row.cards.push(card);
 			card.holder = side;
 			card.pt = this.s.turn;
-			if (this.px && card.armor === undefined && DEFS[card.key].armor) card.armor = DEFS[card.key].armor;
+			if (this.px && card.armor === undefined && this.D[card.key].armor) card.armor = this.D[card.key].armor;
 			const d = this.d(card);
 			if (this.ext && this.isU(card)) {
 				const curse = row.special.find(c => this.has(c, "curse"));
@@ -609,10 +616,10 @@
 		}
 		async transform(card, side, r) {
 			const d = this.d(card);
-			if (!d.target || !DEFS[d.target]) return;
+			if (!d.target || !this.D[d.target]) return;
 			this.detach(card);
 			const bear = this.newCard(d.target, side, false);
-			await this.log(d.name + " verwandelt sich in " + DEFS[d.target].name + ".");
+			await this.log(d.name + " verwandelt sich in " + this.D[d.target].name + ".");
 			await this.placeUnit(bear, side, r, true);
 		}
 		async transformRow(side, r) {
@@ -708,7 +715,7 @@
 		async avenger(card, side, r) {
 			const d = this.d(card);
 			const t = d.target;
-			const td = DEFS[t];
+			const td = this.D[t];
 			if (!td) return;
 			const pl = this.s.players[side];
 			const tr = td.rows && td.rows.length ? (td.rows.includes(r) ? r : td.rows[0]) : r;
@@ -1360,7 +1367,8 @@
 					await this.playRound();
 				}
 			} catch (e) {
-				if (e !== ABORT) throw e;
+				// Nach Aufgabe/Abbruch laufen evtl. noch Reste des alten Zuges – deren Fehler sind egal
+				if (e !== ABORT && !(this.s.over && this.s.forfeit !== null)) throw e;
 			}
 			this.s.phase = "over";
 			await this.fx("gameEnd", { winner: this.s.winner, forfeit: this.s.forfeit });
@@ -1855,7 +1863,7 @@
 					break;
 				}
 				case "spawn": {
-					if (!DEFS[e.key]) break;
+					if (!this.D[e.key]) break;
 					for (let i = 0; i < k; i++) await this.placeAuto(this.newCard(e.key, p, true), p, true);
 					break;
 				}
@@ -2980,7 +2988,7 @@
 		}
 
 		toussaintTargets(p) {
-			return this.boardCards(p).filter(c => this.active(c, "monster_toussaint") && this.d(c).target && DEFS[this.d(c).target] && (c.pt === undefined || c.pt < this.s.turn));
+			return this.boardCards(p).filter(c => this.active(c, "monster_toussaint") && this.d(c).target && this.D[this.d(c).target] && (c.pt === undefined || c.pt < this.s.turn));
 		}
 		async toussaintTransform(p, uid) {
 			const c = this.findCard(uid);
@@ -2991,8 +2999,8 @@
 			this.resetCard(c);
 			c.key = t;
 			this.s.limbo.push(c);
-			await this.fx("notify", { text: d.name + " verwandelt sich in " + DEFS[t].name, icon: "toussaint" });
-			await this.log(this.name(p) + ": " + d.name + " verwandelt sich in " + DEFS[t].name + ".");
+			await this.fx("notify", { text: d.name + " verwandelt sich in " + this.D[t].name, icon: "toussaint" });
+			await this.log(this.name(p) + ": " + d.name + " verwandelt sich in " + this.D[t].name + ".");
 			if (!(await this.playCardNow(p, c))) { if (this.locate(c.uid)) this.detach(c); await this.placeAuto(c, p, true); }
 		}
 	}

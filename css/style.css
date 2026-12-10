@@ -19,7 +19,13 @@
 	--shadow: 0 10px 30px rgba(0, 0, 0, .55);
 	--font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	--title: "Cinzel", Georgia, serif;
-	--u: min(1vh, .5625vw);
+	/* Spielbrett-Einheit: 100u = Bildschirmhöhe, Brett im 16:9-Rahmen (auf Handys breiter, siehe unten) */
+	--aw: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+	--u: min(1vh, calc(var(--aw) * .005625));
+	--bw: calc(var(--u) * 177.7);
+}
+@supports (height: 1dvh) {
+	:root { --aw: calc(100dvw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); --u: min(1dvh, calc(var(--aw) * .005625)); }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
@@ -64,7 +70,7 @@ select option, select optgroup { background: #1c1712; }
 #quickbar button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line2); background: rgba(20, 16, 12, .8); cursor: pointer; font-size: 16px; display: grid; place-items: center; backdrop-filter: blur(6px); transition: .15s; }
 #quickbar button:hover { border-color: var(--gold); color: var(--gold2); }
 #quickbar button.off { opacity: .45; text-decoration: line-through; }
-body[data-screen="game"] #quickbar { top: auto; bottom: calc(var(--u) * 1.2); right: auto; left: calc(50% + var(--u) * 88.9 - var(--u) * 29); }
+body[data-screen="game"] #quickbar { top: auto; bottom: calc(var(--u) * 1.2); right: auto; left: calc(50% + var(--bw) / 2 - var(--u) * 29); }
 body[data-screen="game"] #quickbar button { width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); font-size: calc(var(--u) * 1.6); }
 body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full { display: none; }
 
@@ -215,9 +221,6 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .switch input:checked + span { background: #a5802f; }
 .switch input:checked + span::after { transform: translateX(20px); background: #fff3cf; }
 #rotate-hint { display: none; }
-@media (orientation: portrait) and (max-width: 760px) {
-	body[data-screen="game"] #rotate-hint { display: grid; position: fixed; inset: 0; z-index: 2000; place-items: center; background: var(--bg); color: var(--gold2); font-size: 20px; text-align: center; padding: 30px; }
-}
 
 /* ---------------------------------------------------------------- Deckbuilder */
 #screen-deck { background: radial-gradient(ellipse at top, #221a10 0, var(--bg) 55%); }
@@ -312,20 +315,13 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 	.db-body { grid-template-columns: minmax(0, 1fr) 330px; }
 	.db-detail { display: none; }
 }
-@media (max-width: 860px) {
-	.db-body { grid-template-columns: 1fr; overflow: auto; }
-	.db-deck { min-height: 70vh; }
-	.play-body { grid-template-columns: 1fr; overflow: auto; }
-	.play-head, .db-head { padding-right: 14px; padding-top: 54px; }
-	body { overflow: auto; }
-}
 
 /* ==========================================================================
    Spielbrett
    ========================================================================== */
 #screen-game { background: #070605; overflow: hidden; }
 .game-root { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #2a2016 0%, #0b0907 75%); }
-.board { position: relative; width: calc(var(--u) * 177.7); height: calc(var(--u) * 100); display: grid; grid-template-columns: calc(var(--u) * 30) 1fr calc(var(--u) * 29); gap: calc(var(--u) * .8); padding: calc(var(--u) * .8); font-size: calc(var(--u) * 1.55); }
+.board { position: relative; width: var(--bw); height: calc(var(--u) * 100); display: grid; grid-template-columns: calc(var(--u) * 30) 1fr calc(var(--u) * 29); gap: calc(var(--u) * .8); padding: calc(var(--u) * .8); font-size: calc(var(--u) * 1.55); }
 
 .col-left, .col-right, .field { position: relative; min-height: 0; display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
 
@@ -1115,3 +1111,129 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .vfx-flames::before { content: ""; position: absolute; left: -10%; right: -10%; bottom: -20%; height: 55%; background: radial-gradient(ellipse at 50% 100%, rgba(255, 160, 60, .85), rgba(255, 90, 20, .35) 45%, transparent 70%); mix-blend-mode: screen; animation: flameBase 1s ease-out forwards; }
 @keyframes flameBase { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20%); } }
 .vfx-drop { width: calc(var(--u) * 1.3); height: calc(var(--u) * 1.3); }
+
+
+/* ==========================================================================
+   Handy, Tablet & Web-App
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-action: manipulation; }
+.game-root, .db-grid, .db-list, .deck-grid, .modal { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hand .card, .leader-slot .card { touch-action: none; } /* Ziehen auf die Reihen */
+.game-root { padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+
+/* Hochformat: Bitte drehen */
+#rotate-hint { position: fixed; inset: 0; z-index: 2000; place-items: center; align-content: center; gap: 18px; background: radial-gradient(ellipse at center, #241c12, var(--bg) 70%); color: var(--gold2); font-family: var(--title); font-size: 19px; letter-spacing: .04em; text-align: center; padding: 30px; }
+#rotate-hint::before { content: ""; width: 54px; height: 88px; border: 3px solid var(--gold); border-radius: 10px; box-shadow: inset 0 -8px 0 -5px var(--gold); animation: rotHint 2.4s ease-in-out infinite; }
+@keyframes rotHint { 0%, 20% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) and (max-width: 760px) {
+	body[data-screen="game"] #rotate-hint { display: grid; }
+}
+
+/* Touch: keine „klebenden“ Hover-Effekte, Bedienelemente immer sichtbar */
+@media (hover: none) {
+	.mode-card:hover, .deck-tile:hover, .tile:hover, .lart:hover { transform: none; }
+	.deck-tile:hover .dt-art { transform: none; }
+	.game-root.my-turn .hand .card.playable:hover { transform: none; }
+	.tile .info, .lrow .plus { opacity: 1; }
+	.tile .info { width: 26px; height: 26px; font-size: 14px; }
+	.lrow .plus { width: 26px; height: 26px; }
+	.lrow { grid-template-columns: 34px 26px 1fr 22px 26px 28px; height: 38px; }
+}
+
+/* Spielbrett auf Handys/Tablets: die volle Breite nutzen (Handys sind breiter als 16:9) */
+@media (pointer: coarse), (max-height: 600px) {
+	:root { --bw: min(var(--aw), calc(var(--u) * 216)); }
+}
+/* Kleine Bildschirme im Querformat: Text im Spiel etwas größer, damit er lesbar bleibt */
+@media (max-height: 560px) and (orientation: landscape) {
+	.board { font-size: calc(var(--u) * 1.75); }
+	body[data-screen="game"] #quickbar button { width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); font-size: calc(var(--u) * 2); }
+}
+
+/* Hauptmenü auf flachen Bildschirmen (Handy quer) */
+@media (max-height: 560px) {
+	.home-wrap { justify-content: flex-start; padding: 16px 5vw 40px; gap: 14px; max-width: 560px; }
+	.logo { font-size: 46px; }
+	.logo-sub { font-size: 10px; }
+	.home-hello { margin-top: .6em; font-size: .9em; }
+	.home-modes { gap: 8px; }
+	.mode-card { padding: 9px 14px; gap: 12px; }
+	.mc-icon { width: 40px; height: 40px; font-size: 20px; border-radius: 10px; }
+	.mc-text b { font-size: 1.02em; }
+	.mc-text small { font-size: .82em; }
+	.home-foot { position: static; padding: 0 5vw 12px; }
+	#quickbar button { width: 32px; height: 32px; font-size: 14px; }
+}
+@media (max-width: 600px) {
+	.home-wrap { padding: 64px 22px 30px; justify-content: flex-start; }
+	.home-foot { position: static; padding: 0 22px 14px; }
+}
+
+/* Deckwahl & Deckbuilder: schmale oder flache Bildschirme */
+.db-tabs { display: none; }
+@media (max-width: 860px), (max-height: 560px) {
+	.play-head { flex-wrap: wrap; gap: 10px; padding-top: 8px; padding-bottom: 8px; }
+	.play-head .seg.big button { padding: .45em 1em; font-size: .95em; }
+	.play-body { display: block; overflow: auto; padding: 10px; }
+	.play-decks { min-height: 0; }
+	.deck-grid { overflow: visible; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding-bottom: 14px; }
+	.dt-text b { font-size: .92em; }
+	.play-right { overflow: visible; margin-top: 6px; padding-bottom: 20px; }
+	.dd-head { height: 110px; }
+
+	.db-head { flex-wrap: nowrap; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+	.db-namebox { min-width: 140px; flex: 1 1 140px; gap: 6px; }
+	.db-back { white-space: nowrap; flex: none; }
+	.db-name { font-size: 1em; }
+	.db-namebox .ed-badge { display: none; }
+	.db-actions { flex-wrap: nowrap; overflow-x: auto; min-width: 0; flex: 0 1 auto; scrollbar-width: none; }
+	.db-actions::-webkit-scrollbar { display: none; }
+	.db-actions .btn { flex: none; }
+	.db-factions { flex-wrap: nowrap; padding: 6px 10px; scrollbar-width: none; }
+	.db-factions::-webkit-scrollbar { display: none; }
+	.db-tabs { display: flex; gap: 6px; padding: 6px 10px 0; }
+	.db-tabs button { flex: 1; padding: .5em; border-radius: 10px 10px 0 0; border: 1px solid var(--line); border-bottom: 0; background: rgba(0, 0, 0, .25); color: var(--muted); font-weight: 700; cursor: pointer; }
+	.db-tabs button.on { background: var(--panel); color: var(--gold2); border-color: var(--line2); }
+	.db-tabcount { display: inline-block; min-width: 1.6em; padding: 0 .35em; margin-left: 4px; border-radius: 99px; background: rgba(216, 178, 90, .2); color: var(--gold2); }
+	.db-tabcount.bump { animation: tabBump .4s; }
+	.db-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: hidden; padding: 0 10px 10px; gap: 0; }
+	.db-collection, .db-deck { grid-area: 1 / 1; min-height: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+	.db-collection { background: var(--panel); border: 1px solid var(--line); border-radius: 0 0 14px 14px; padding: 8px; }
+	.db.show-deck .db-collection, .db:not(.show-deck) .db-deck, .db-detail { display: none; }
+	.db-deck { min-height: 0; }
+	.db-filters { flex-wrap: nowrap; overflow-x: auto; gap: 6px; scrollbar-width: none; padding-bottom: 2px; }
+	.db-filters::-webkit-scrollbar { display: none; }
+	.db-filters > * { flex: none; }
+	.db-filters .search { flex: 0 0 190px; }
+	.db-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; padding-bottom: 20px; }
+	.db-leader .lart { width: 70px; }
+}
+@keyframes tabBump { 40% { transform: scale(1.35); background: rgba(121, 212, 106, .45); } }
+@media (max-width: 860px) {
+	.play-head, .db-head { padding-right: 14px; }
+}
+@media (max-width: 600px) {
+	.play-head, .db-head { padding-top: 54px; }
+	.db-head { flex-wrap: wrap; }
+	.db-namebox { flex: 1 1 60%; }
+	.db-actions { flex: 1 1 100%; }
+}
+@media (min-width: 601px) and (max-width: 860px) {
+	.play-head, .db-head { padding-right: 180px; }
+}
+
+/* Dialoge & Detailansicht auf kleinen Bildschirmen */
+@media (max-width: 600px), (max-height: 500px) {
+	.dlg-box { max-height: 94dvh; }
+	.dlg-box h2 { padding: 12px 16px 6px; font-size: 1.1em; }
+	.dlg-body { padding: 4px 16px; }
+	.dlg-btns { padding: 10px 16px 12px; }
+	.settings .set-row > label:first-child { width: 120px; }
+	.detail-box { max-height: 94dvh; padding: 12px; }
+}
+@media (max-width: 520px) {
+	.detail-box .card-detail { flex-direction: column; align-items: center; }
+	.detail-box .card-detail .bigcard { width: 55%; }
+}

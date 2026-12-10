@@ -7,6 +7,12 @@
 	<meta name="description" content="Gwent aus The Witcher 3 im Browser: gegen die KI oder online gegen Freunde. Mit Deckbuilder, 10 Fraktionen und allen DLC-Karten.">
 	<meta name="theme-color" content="#14110d">
 	<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+	<link rel="manifest" href="manifest.webmanifest">
+	<link rel="apple-touch-icon" href="images/app/icon-180.png">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<meta name="apple-mobile-web-app-title" content="Gwent">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,6 +53,7 @@
 					<button type="button" class="btn ghost" data-nav="play:spectate">KI gegen KI zuschauen</button>
 					<button type="button" class="btn ghost" data-nav="rules">Regeln</button>
 					<button type="button" class="btn ghost" data-nav="settings">Einstellungen</button>
+					<button type="button" class="btn ghost hidden" id="btn-install" data-nav="install">⤓ Als App installieren</button>
 				</div>
 				<div class="home-stats" id="home-stats"></div>
 			</div>
@@ -91,7 +98,6 @@
 
 	<script src="javascript/thumbs.js"></script>
 	<script src="javascript/cards.js"></script>
-	<script src="javascript/cards_nt.js"></script>
 	<script src="javascript/decks.js"></script>
 	<script src="javascript/cards_beta.js"></script>
 	<script src="javascript/beta_fx.js"></script>

@@ -45,10 +45,11 @@
 			<li><b>Passen:</b> Button „Passen“ oder <kbd>Leertaste</kbd> (zweimal, solange der Gegner noch spielt).</li>
 			<li><b>Abbrechen / Menü:</b> <kbd>Esc</kbd>. Friedhöfe lassen sich per Klick ansehen.</li>
 			<li>Musik und Soundeffekte lassen sich jederzeit über ♫ und 🔊 abschalten.</li>
+			<li><b>Handy &amp; Tablet:</b> im Querformat spielen. Tippen ersetzt den Klick, <b>langes Drücken</b> den Rechtsklick; Handkarten lassen sich auch auf eine Reihe ziehen. Mit ⛶ wechselst du in den Vollbildmodus.</li>
+			<li><b>Als App installieren:</b> Im Hauptmenü „Als App installieren“ (Chrome/Edge/Android) bzw. in Safari „Teilen → Zum Home-Bildschirm“. Danach startet Gwent im Vollbild und ist gegen die KI auch offline spielbar.</li>
 		</ul></section>
 </main>
 <script src="javascript/cards.js"></script>
-<script src="javascript/cards_nt.js"></script>
 <script src="javascript/cards_beta.js"></script>
 <script src="javascript/abilities.js"></script>
 <script>
@@ -68,21 +69,9 @@
 			"<li><b>Spionage:</b> Spione werden auf die gegnerische Seite gespielt; ihre Stärke zählt für den Gegner. <b>Überfall</b>-Einheiten liegen verdeckt (zählen noch nicht) und werden umgedreht, wenn ihre Bedingung eintritt.</li>" +
 			"<li>Kartensprache Deutsch oder Englisch: in den <b>Einstellungen</b> unter „Kartensprache“.</li></ul>"],
 		classic: ["Modus „Classic“", "<p>Das Original aus <b>The Witcher 3</b>: alle Karten des Grundspiels sowie der Erweiterungen <b>Herzen aus Stein</b> (u. a. Olgierd, Gaunter O'Dimm, die Kuh) und <b>Blood &amp; Wine</b> (Fraktion Skellige). Gespielt wird mit den fünf Fraktionen Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael und Skellige sowie neutralen Karten.</p>"],
-		extended: ["Modus „Novigrad Tavern Version“", "<p>Die große Fan-Version auf Basis von <b>Gwent Classic v5.0</b>: <b>15 Fraktionen</b> – zusätzlich Redanien, Toussaint, Velen, Wilde Jagd, Hexer-Universum, Lyria &amp; Rivia, Syndikat, Zerrikanien, Ofir und die Freie Stadt Novigrad – mit über 700 Karten, neuen Anführern und vielen neuen Fähigkeiten. Die Werte der Karten entsprechen v5.0 (teils anders als im Klassik-Modus).</p>" +
-			"<ul><li><b>Bewegliche Einheiten</b> gibt es in vier Varianten: Nah/Fern, Nah/Belagerung, Fern/Belagerung oder alle drei Reihen.</li>" +
-			"<li><b>Neue Wetter:</b> Skellige-Sturm (du wählst Nah+Fern oder Fern+Belagerung), Weißer Frost, Sandsturm, Spinnennetze, Tsetsefliegen und Drachenzorn. Anpassungsfähige Einheiten fallen unter Wetter nur auf 2.</li>" +
-			"<li><b>Toussaint-Wein</b> gibt +3. Novigrad und Toussaint tauschen zu Beginn bis zu 3 Karten, die Wilde Jagd startet mit 11 Handkarten.</li>" +
-			"<li><b>Fraktionsaktionen</b> (Button neben dem Anführer): Redanien darf einmal pro Partie aussetzen, Ofir einmal pro Partie Wetter aus dem Deck spielen, Toussaint kann statt einer Karte ein Monster verwandeln.</li>" +
-			"<li><b>Dimensionstore</b> der Wilden Jagd: Ein Navigator öffnet das Tor seiner Reihe. Am Ende jedes eigenen Zuges wird die oberste Deckkarte aufgedeckt und – wenn sie in diese Reihe passt – sofort gespielt.</li>" +
-			"<li>Einige Anführer (Bran, Wahnsinniger Lugos) lösen zu Beginn einer Runde aus – das Spiel fragt dich dann.</li></ul>"]
 	};
-	const DICT = { classic: default_cards, extended: nt_card_dict };
-	function texts(ed) {
-		const A = Object.assign({}, ABILITIES, ed === "extended" ? ABILITIES_NT : {});
-		const F = {};
-		for (const f of Object.keys(FACTIONS).concat(Object.keys(FACTIONS_NT))) F[f] = Object.assign({}, FACTIONS[f] || {}, ed === "extended" ? FACTIONS_NT[f] || {} : {});
-		return { A, F };
-	}
+	const DICT = { classic: default_cards };
+	function texts() { return { A: ABILITIES, F: FACTIONS }; }
 	function renderBeta() {
 		const C = window.BETA_CARDS || {}, K = window.BETA_KEYWORDS || {};
 		const facs = { realms: "Nördliche Königreiche", nilfgaard: "Nilfgaard", monsters: "Monster", scoiatael: "Scoia'tael", skellige: "Skellige" };
@@ -99,7 +88,7 @@
 		if (ed === "beta") return renderBeta();
 		const { A, F } = texts(ed);
 		const dict = DICT[ed];
-		const facs = ed === "classic" ? CLASSIC : FACTION_ORDER_NT;
+		const facs = CLASSIC;
 		document.getElementById("factions").innerHTML = facs.map(f => `<div class="item"><img src="images/icons/deck_shield_${f}.png" alt=""><div><b style="color:${F[f].color}">${esc(F[f].name)}</b><p>${esc(F[f].passive)}</p></div></div>`).join("");
 		document.getElementById("leaders").innerHTML = facs.map(f => {
 			const ls = Object.keys(dict).filter(k => dict[k].row === "leader" && dict[k].deck === f);

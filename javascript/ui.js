@@ -154,16 +154,6 @@
 				const c = e.target.closest(".card");
 				if (c && (!e.relatedTarget || !c.contains(e.relatedTarget))) this.inspect(null);
 			});
-			// Langes Drücken auf Touch-Geräten -> Detailansicht
-			let lp = null;
-			el.addEventListener("touchstart", e => {
-				const c = e.target.closest(".card");
-				if (!c) return;
-				lp = setTimeout(() => { lp = "fired"; this.showDetailModal(Number(c.dataset.uid)); }, 450);
-			}, { passive: true });
-			el.addEventListener("touchend", e => { if (lp === "fired") e.preventDefault(); clearTimeout(lp); lp = null; });
-			el.addEventListener("touchmove", () => { clearTimeout(lp); lp = null; }, { passive: true });
-
 			this.$(".btn-pass").addEventListener("click", () => this.clickPass());
 			this.$(".btn-play").addEventListener("click", () => this.playSelectedGlobal());
 			this.$(".tb-menu").addEventListener("click", () => this.toggleMenu());
@@ -1506,7 +1496,7 @@
 						const cards = d.uids.map(u => g.findCard(u)).filter(Boolean);
 						this.viewCards(d.title, cards, "Nur du siehst diese Karten.");
 						await new Promise(res => {
-							const iv = setInterval(() => { if (this.$(".modal").classList.contains("hidden")) { clearInterval(iv); res(); } }, 200);
+							const iv = setInterval(() => { if (this.game !== g || this.$(".modal").classList.contains("hidden")) { clearInterval(iv); res(); } }, 200);
 						});
 					}
 					break;

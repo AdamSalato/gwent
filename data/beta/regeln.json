@@ -1,0 +1,239 @@
+{
+  "meta": {
+    "spiel": "GWENT: The Witcher Card Game – Public Beta",
+    "version": "0.9.24.3.432",
+    "hinweis": "Letzte Open-Beta-Version vor Homecoming. Kartentexte gehen immer vor diesen Regeln. Kartendaten: karten_beta.json, Keywords: keywords_beta.json, Reiheneffekte: reiheneffekte_beta.json (alle aus dem Beta-Client).",
+    "sicherheit_legende": {
+      "sicher": "durch mehrere Quellen oder offizielle Patchnotes belegt",
+      "wahrscheinlich": "aus Patch-Historie abgeleitet, nicht direkt für 0.9.24 belegt",
+      "unsicher": "nicht belegt – vor Einbau im Spiel prüfen",
+      "nutzerangabe": "vom Nutzer als verbindlich für 0.9.24 festgelegt"
+    }
+  },
+  "fraktionen": {
+    "liste": [
+      "Monsters",
+      "Nilfgaard",
+      "Northern Realms",
+      "Scoia'tael",
+      "Skellige",
+      "Neutral"
+    ],
+    "regel": "Fünf spielbare Fraktionen. Neutral ist keine eigene Fraktion, neutrale Karten dürfen in jedes Deck.",
+    "sicherheit": "sicher"
+  },
+  "deckbau": {
+    "anfuehrer": {
+      "regel": "Jedes Deck hat genau einen Anführer seiner Fraktion. Der Anführer zählt nicht zu den Deckkarten.",
+      "sicherheit": "sicher"
+    },
+    "kartenanzahl": {
+      "min": 25,
+      "max": 40,
+      "sicherheit": "sicher"
+    },
+    "erlaubte_karten": {
+      "regel": "Nur Karten der Anführer-Fraktion und neutrale Karten.",
+      "sicherheit": "sicher"
+    },
+    "limits_nach_qualitaet": {
+      "gold": {
+        "max_karten_im_deck": 4,
+        "max_kopien_pro_karte": 1
+      },
+      "silber": {
+        "max_karten_im_deck": 6,
+        "max_kopien_pro_karte": 1
+      },
+      "bronze": {
+        "max_karten_im_deck": null,
+        "max_kopien_pro_karte": 3,
+        "hinweis": "Auch bei mehreren Art-Varianten derselben Karte zählen alle zusammen."
+      },
+      "sicherheit": "sicher"
+    },
+    "kein_recruit_cap": {
+      "regel": "Es gibt in der Beta keine Provisions-/Recruit-Cap-Kosten. Dieses System kam erst mit Homecoming.",
+      "sicherheit": "sicher"
+    },
+    "validierung_pseudocode": [
+      "anzahl(deck) >= 25 und anzahl(deck) <= 40",
+      "alle karten: fraktion == anfuehrer.fraktion oder fraktion == 'Neutral'",
+      "anzahl(gold) <= 4 und anzahl(silber) <= 6",
+      "jede gold/silber-karte höchstens 1x",
+      "jede bronze-karte höchstens 3x"
+    ]
+  },
+  "spielfeld": {
+    "reihen": {
+      "liste": [
+        "Nahkampf",
+        "Fernkampf",
+        "Belagerung"
+      ],
+      "regel": "Jeder Spieler hat drei Reihen. Die Nahkampfreihen liegen in der Mitte, sich gegenüber.",
+      "sicherheit": "sicher"
+    },
+    "reihenwahl": {
+      "regel": "Seit dem Midwinter-Update (Dez. 2017) gibt es keine Reihen-Icons mehr. Fast jede Einheit darf in jede Reihe gelegt werden. Manche Fähigkeiten hängen von der Reihe oder der Position ab.",
+      "sicherheit": "sicher"
+    },
+    "reihenlimit": {
+      "wert": 9,
+      "regel": "Maximal 9 Einheiten pro Reihe (seit Midwinter-Update Dez. 2017). Ist eine Reihe voll, kann dort keine Einheit mehr ausgespielt, hinbewegt, gerufen (Summon) oder erzeugt (Spawn) werden.",
+      "ueberlauf": "Erzeugt ein Effekt mehrere Einheiten in einer Reihe (z. B. Kopien von sich selbst) und reicht der Platz nicht, werden die überzähligen Einheiten nicht ausgespielt. Sie verfallen.",
+      "sicherheit": "nutzerangabe"
+    },
+    "zonen": [
+      "Deck",
+      "Hand",
+      "Spielfeld (3 Reihen je Spieler)",
+      "Friedhof",
+      "Verbannt (Banish)"
+    ]
+  },
+  "spielablauf": {
+    "match": {
+      "regel": "Best of 3: Wer zuerst 2 Runden gewinnt, gewinnt das Match.",
+      "sicherheit": "sicher"
+    },
+    "startspieler": {
+      "regel": "Wer in Runde 1 beginnt, wird per Münzwurf entschieden. In Runde 2 und 3 beginnt der Gewinner der Vorrunde.",
+      "sicherheit": "wahrscheinlich"
+    },
+    "karten_ziehen": {
+      "runde_1": 10,
+      "runde_2": 2,
+      "runde_3": 1,
+      "regel": "Zu Beginn 10 Karten, vor Runde 2 zusätzlich 2, vor Runde 3 zusätzlich 1. Sonst wird nur durch Karteneffekte gezogen.",
+      "sicherheit": "sicher"
+    },
+    "mulligan": {
+      "runde_1": 3,
+      "runde_2": 1,
+      "runde_3": 1,
+      "regel": "Vor jeder Runde darf man Karten aus der Hand zurück ins Deck legen und neu ziehen. Eine zurückgelegte Karte kann in derselben Mulligan-Phase nicht erneut gezogen werden (Blacklist).",
+      "hinweis": "Die Regel 2/2/2 mit Handlimit 10 kam erst im Januar 2019, also nach der Beta.",
+      "sicherheit": "wahrscheinlich"
+    },
+    "handlimit": {
+      "wert": null,
+      "regel": "In der Beta gab es kein festes Handlimit. Das 10-Karten-Limit kam mit Homecoming.",
+      "sicherheit": "wahrscheinlich"
+    }
+  },
+  "zug": {
+    "optionen": [
+      "Genau eine Karte aus der Hand spielen (Einheit auf eine Reihe oder Spezialkarte)",
+      "Die Anführer-Fähigkeit nutzen (statt einer Karte)",
+      "Passen"
+    ],
+    "passen": "Wer passt, spielt in dieser Runde keine Karte mehr. Der Gegner spielt weiter, bis auch er passt.",
+    "keine_karten": "Wer keine Karten mehr auf der Hand hat, passt automatisch.",
+    "zeitlimit": "Läuft der Zug-Timer ab, wird eine zufällige Handkarte abgeworfen (Online-Regel, für ein Browserspiel optional).",
+    "keine_ressourcen": "Es gibt kein Mana und keine Kosten. Pro Zug wird genau eine Karte gespielt.",
+    "zugbeginn_effekte": "Zu Beginn des eigenen Zuges lösen Effekte wie Hazards und zählende Einheiten aus.",
+    "sicherheit": "sicher"
+  },
+  "wertung": {
+    "punkte": "Die Stärke aller eigenen Einheiten über alle drei Reihen wird addiert.",
+    "rundenende": "Haben beide gepasst, gewinnt die höhere Summe die Runde. Danach kommen alle Einheiten auf den Friedhof, außer resilienten Einheiten. Auch Reiheneffekte und Hazards werden entfernt.",
+    "einheit_tot": "Eine Einheit mit Stärke 0 wird zerstört und kommt auf den Friedhof. Doomed-Karten werden stattdessen verbannt.",
+    "gleichstand": {
+      "regel": "Bei Gleichstand bekommen beide Spieler einen Rundensieg (Kronenhälfte). In Witcher 3 war es umgekehrt: Dort verloren beide.",
+      "folgen": [
+        "Gleichstand in Runde 1 (1:1): Runde 2 entscheidet das Match.",
+        "Gleichstand auch in Runde 2 (2:2): Das Match endet sofort unentschieden, eine dritte Runde gibt es nicht.",
+        "Allgemein: Erreichen beide gleichzeitig 2 Rundensiege, ist das Match unentschieden."
+      ],
+      "startspieler_danach": "Nach einer unentschiedenen Runde beginnt der Spieler, der in Runde 1 als Zweiter am Zug war ('Red Coin').",
+      "sicherheit": "nutzerangabe"
+    },
+    "sicherheit": "sicher"
+  },
+  "anfuehrer": {
+    "regel": "Der Anführer ist eine Gold-Einheit. Er wird einmal pro Match als Zug gespielt und löst dabei seine Deploy-Fähigkeit aus. Danach liegt er wie eine normale Einheit auf dem Feld.",
+    "anzahl_in_beta": 21,
+    "daten": "Die Anführer-Fähigkeiten stehen in karten.json (typ = Leader).",
+    "sicherheit": "wahrscheinlich"
+  },
+  "kartenqualitaeten": {
+    "bronze": "Grundkarten, bis zu 3 Kopien pro Deck.",
+    "silber": "Stärker, Einzelstück, max. 6 pro Deck.",
+    "gold": "Stärkste Karten, Einzelstück, max. 4 pro Deck. KEINE generelle Immunität: Gold-Karten können ganz normal beschädigt, gebufft, verschoben, gelockt und zerstört werden, auch durch Bronzekarten, Scorch oder Hazards.",
+    "gold_immunitaet": {
+      "regel": "Die generelle Gold-Immunität wurde mit dem Gold Immunity Update (2017) entfernt.",
+      "ausnahme_immune": "Nur Karten mit dem Keyword 'Immune' im Text (z. B. Werewolf, Saesenthessis) können nicht gezielt anvisiert werden. Effekte ohne Ziel treffen sie trotzdem, z. B. Scorch, Igni oder Hazards.",
+      "implementierung": "Zielauswahl: Karten mit Immune herausfiltern. Flächen- und Reiheneffekte: nicht filtern.",
+      "sicherheit": "nutzerangabe"
+    },
+    "farbe_feld": "Steht in karten.json im Feld 'farbe' (Gold / Silver / Bronze)."
+  },
+  "kartentypen": {
+    "einheit": "Bleibt auf dem Feld und hat eine Stärke, die zur Rundenwertung zählt.",
+    "spezial": "Wird ausgespielt, löst den Effekt aus und kommt dann auf den Friedhof.",
+    "artefakt": "Falls vorhanden: liegt ohne Stärke auf dem Feld und wirkt dauerhaft (Kartentext beachten).",
+    "anfuehrer": "Siehe Abschnitt anfuehrer.",
+    "loyal_illoyal": "Loyale Karten spielt man auf die eigene Seite. Illoyale Karten (Spying) spielt man auf die Seite des Gegners. Ihre Stärke zählt dann für den Gegner.",
+    "sicherheit": "wahrscheinlich"
+  },
+  "hazards_wetter": {
+    "grundregel": "Hazard = negativer, Boon = positiver Reiheneffekt. Ein neuer Reiheneffekt ersetzt den alten; am Rundenende werden alle entfernt (Client-Text). Es gibt kein Zuglimit.",
+    "liste": {
+      "Biting Frost": "Hazard auf eine gegnerische Reihe: zu Zugbeginn 2 Schaden an die schwächste Einheit.",
+      "Impenetrable Fog": "Hazard auf eine gegnerische Reihe: zu Zugbeginn 2 Schaden an die stärkste Einheit.",
+      "Torrential Rain": "Hazard auf eine gegnerische Reihe: zu Zugbeginn je 1 Schaden an 2 zufällige Einheiten.",
+      "Skellige Storm": "Hazard auf eine gegnerische Reihe: zu Zugbeginn 2, 1 und 1 Schaden an die Einheiten ganz links.",
+      "Korathi Heatwave": "Hazard auf jede gegnerische Reihe: zu Zugbeginn 2 Schaden an die schwächste Einheit.",
+      "Ragh Nar Roog": "Hazard auf jede gegnerische Reihe: zu Zugbeginn 2 Schaden an die stärkste Einheit.",
+      "Dragon's Dream": "Hazard auf eine gegnerische Reihe: explodiert mit 4 Schaden an alle Einheiten der Reihe, sobald eine andere Spezialkarte gespielt wird.",
+      "Pit Trap": "Hazard auf eine gegnerische Reihe: 3 Schaden an jede Einheit, die in die Reihe kommt.",
+      "Blood Moon": "Hazard (über Moonlight u. a.), Wert 2 laut Client.",
+      "Golden Froth": "Boon auf eine eigene Reihe: zu Zugbeginn +1 Boost für 2 zufällige Einheiten.",
+      "Full Moon": "Boon (über Moonlight, Werewolf), Wert 2 laut Client.",
+      "First Light": "Wahl: alle beschädigten eigenen Einheiten unter Hazards um 2 boosten und alle Hazards der eigenen Seite entfernen; oder eine zufällige Bronze-Einheit aus dem Deck spielen."
+    },
+    "quelle": "Original-Client 0.9.24.3.432 (GwentBetaClassic data/beta924/normalized/catalog.json), Details in reiheneffekte_beta.json",
+    "sicherheit": "sicher"
+  },
+  "grundmechaniken": {
+    "_hinweis": "Kurzfassung. Die offiziellen Beta-Erklärtexte aller 79 Keywords stehen in keywords_beta.json und gehen vor.",
+    "Deploy": "Löst aus, wenn die Karte aus der Hand gespielt wird.",
+    "Deathwish": "Löst aus, wenn die Einheit zerstört wird.",
+    "Damage": "Senkt die aktuelle Stärke. Rüstung fängt Schaden zuerst ab.",
+    "Boost": "Erhöht die aktuelle Stärke über die Basis hinaus (temporär).",
+    "Strengthen": "Erhöht die Basisstärke dauerhaft.",
+    "Weaken": "Senkt die Basisstärke dauerhaft. Fällt sie auf 0, wird die Einheit verbannt.",
+    "Heal": "Entfernt Schaden bis zur Basisstärke, Boosts bleiben.",
+    "Reset": "Setzt die Einheit auf ihre Basisstärke zurück und entfernt Boost und Schaden.",
+    "Armor": "Absorbiert Schaden, bis die Rüstung verbraucht ist.",
+    "Destroy": "Zerstört eine Einheit direkt; sie kommt auf den Friedhof.",
+    "Banish": "Entfernt eine Karte komplett aus dem Spiel.",
+    "Lock": "Hebt die Fähigkeiten einer Einheit auf (Toggle: erneutes Lock entfernt es).",
+    "Resilient": "Bleibt am Rundenende auf dem Feld.",
+    "Spying": "Illoyal: wird auf die gegnerische Seite gespielt.",
+    "Doomed": "Wird verbannt statt auf den Friedhof gelegt.",
+    "Spawn": "Erzeugt eine neue Karte (Token), die nicht aus dem Deck kommt.",
+    "Summon": "Holt eine Karte aus dem Deck direkt auf das Feld, ohne dass Deploy auslöst.",
+    "Resurrect": "Spielt eine Einheit aus dem Friedhof erneut.",
+    "Create": "Zeigt 3 zufällige passende Karten; eine davon wird erzeugt und gespielt.",
+    "Consume": "Zerstört eine Einheit und erhöht die eigene Stärke um deren Stärke.",
+    "Reveal": "Deckt eine Handkarte auf.",
+    "Move": "Verschiebt eine Einheit in eine andere Reihe derselben Seite.",
+    "Ambush": "Wird verdeckt gespielt und später unter einer Bedingung aufgedeckt.",
+    "Immune": "Kann nicht gezielt anvisiert werden. Effekte ohne Ziel (Scorch, Hazards, Reiheneffekte) wirken trotzdem.",
+    "sicherheit": "wahrscheinlich"
+  },
+  "offene_punkte": [
+    "Mulligan 3/1/1: aus der Patch-Historie abgeleitet (Mai 2017 bis Jan. 2019). Nicht in den Client-Daten enthalten."
+  ],
+  "quellen": [
+    "CD Projekt Red Forum: 'Taking your first steps in Gwent' (Deckbau-Regeln)",
+    "gwent.fandom.com/wiki/Rules inkl. Patch-Historie (Mulligan Mai 2017, Reihen Dez. 2017)",
+    "playgwent.com Patchnotes 10.01.2019 (Mulligan 2/2/2 + Handlimit erst ab dann)",
+    "CDPR Forum Patchnotes Juli 2017 (Hazard-Werte), gwent.fandom.com Torrential Rain/Impenetrable Fog",
+    "Game Developer / game-wisdom: Ziehen 10/2/1",
+    "gwent.one/en/beta: Datenstand Open Beta v0.9.24.3.432",
+    "GwentBetaClassic: data/beta924/normalized/catalog.json (aus dem Original-Client 0.9.24.3.432 extrahiert)"
+  ]
+}

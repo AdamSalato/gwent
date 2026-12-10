@@ -15,6 +15,14 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 - **Lesbare Effekte**: deutsche Beschreibungen aller Fähigkeiten, Karteninspektor beim Überfahren, Detailansicht per Rechtsklick/langem Drücken, Spielverlauf
 - **Musik und Soundeffekte** getrennt abschaltbar (♫ / 🔊 oben rechts bzw. im Spiel unten rechts), Lautstärke in den Einstellungen
 - Statistik (Siege, Niederlagen, beste Serie), Emotes im Online-Modus, Revanche
+- **Handy, Tablet und Web-App**: Touch-Bedienung, angepasste Menüs und Deckbuilder, installierbar als App (Vollbild, offline gegen die KI)
+
+## Auf dem Handy spielen / als App installieren
+
+- Im **Querformat** spielen (im Hochformat erscheint ein Hinweis). Das Spielbrett nutzt auf Handys die volle Bildschirmbreite.
+- **Tippen** ersetzt den Klick, **langes Drücken** den Rechtsklick (Kartendetails). Handkarten lassen sich auch auf eine Reihe **ziehen**.
+- **Installieren:** In Chrome/Edge (Android, PC) erscheint im Hauptmenü „⤓ Als App installieren“; auf dem iPhone/iPad in Safari **Teilen → Zum Home-Bildschirm**. Die App startet dann im Vollbild und im Querformat.
+- **Offline:** Nach dem ersten Besuch funktioniert das Spiel gegen die KI auch ohne Internet (Service Worker `sw.js`). Programmcode wird immer zuerst frisch aus dem Netz geladen, Bilder und Sounds kommen aus dem Speicher. Für Online-Partien und Musik ist weiterhin Internet nötig.
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -56,8 +64,8 @@ Jeder Zug wird per Prüfsumme abgeglichen; bei Abweichungen erscheint ein Hinwei
 }
 ```
 
-Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige` – in der Novigrad Tavern Version zusätzlich `redania`, `toussaint`, `velen`, `wild_hunt`, `witcher_universe`, `lyria_rivia`, `syndicate`, `zerrikania`, `ofir`, `novigrad`.
-Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/cards_nt.js` (Novigrad Tavern Version). Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
+Fraktionen: `realms`, `nilfgaard`, `monsters`, `scoiatael`, `skellige`.
+Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/cards_beta.js` (Gwent Beta). Eine Liste mehrerer Decks (`[ {...}, {...} ]`) wird ebenfalls importiert.
 
 ## Projektstruktur
 
@@ -68,7 +76,6 @@ Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/card
 | `css/style.css` | Gestaltung |
 | `javascript/cards.js`, `decks.js` | Classic-Karten und Starterdecks |
 | `javascript/beta.js`, `beta_fx.js`, `cards_beta.js`, `decks_beta.js` | Gwent Beta: Regel-Engine, Karteneffekte, Kartendaten, Starterdecks |
-| `javascript/cards_nt.js`, `decks_nt.js` | Karten und Starterdecks der Novigrad Tavern Version (aus Gwent Classic v5.0) |
 | `javascript/abilities.js` | Deutsche Texte für Fähigkeiten, Anführer und Fraktionen |
 | `javascript/gwent.js` | Spiel-Engine (ohne DOM, deterministisch) |
 | `javascript/ai.js` | KI-Gegner |
@@ -76,13 +83,14 @@ Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/card
 | `javascript/deckbuilder.js` | Deckbuilder |
 | `javascript/net.js` | Online-Modus |
 | `javascript/app.js`, `store.js`, `audio.js`, `cardview.js` | Navigation, Speicher, Sound, Kartendarstellung |
+| `manifest.webmanifest`, `sw.js`, `images/app/` | Web-App: Name, Symbole, Offline-Speicher |
 | `tools/make_thumbs.py` | Erzeugt WebP-Vorschaubilder |
 
 Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
 
 ## Legacy: Classic Plus und Novigrad Tavern Version
 
-Beide Modi sind nicht mehr wählbar. Karten, Startdecks und die nur dort genutzten Artworks liegen unter `legacy/classic-plus/` und `legacy/novigrad-tavern/` (jeweils mit README und JSON).
+Beide Modi sind nicht mehr wählbar. Karten, Startdecks und die nur dort genutzten Artworks liegen unter `legacy/classic-plus/` und `legacy/novigrad-tavern/` (jeweils mit README und JSON). Der zugehörige Regelcode in `javascript/gwent.js` ist noch enthalten, wird aber nicht mehr geladen bzw. ausgeführt.
 
 ## Bilder für Gwent Beta
 

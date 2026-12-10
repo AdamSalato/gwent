@@ -1,0 +1,4596 @@
+{
+  "version": "0.9.24.3.432",
+  "anzahl": 79,
+  "keywords": [
+    {
+      "code": "friendly",
+      "keyword": "Ally",
+      "erklaerung": "A Unit on your side of the Board.",
+      "anzahl_karten": 10,
+      "karten": [
+        {
+          "card_id": 121104,
+          "name": "King Henselt",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200244,
+          "name": "Ale of the Ancestors",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200503,
+          "name": "Peasant Militia",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200509,
+          "name": "Crossbowman",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200513,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200546,
+          "name": "Peasant Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200579,
+          "name": "Beauclair Bovine",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200580,
+          "name": "Combat Tinkerer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200584,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200585,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "ambush",
+      "keyword": "Ambush",
+      "erklaerung": "Played face down. Can be disabled and flipped over if Locked.",
+      "anzahl_karten": 8,
+      "karten": [
+        {
+          "card_id": 142102,
+          "name": "Isengrim Faoiltiarna",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142204,
+          "name": "Toruviel",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142208,
+          "name": "Morenn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142209,
+          "name": "Braenn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142210,
+          "name": "Malena",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142307,
+          "name": "Vrihedd Sappers",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201777,
+          "name": "Roche: Merciless",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201779,
+          "name": "Morenn: Forest Child",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "armor",
+      "keyword": "Armor",
+      "erklaerung": "Absorbs a given amount of damage, then is removed.",
+      "anzahl_karten": 31,
+      "karten": [
+        {
+          "card_id": 112101,
+          "name": "Ciri",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112107,
+          "name": "Villentretenmerth",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113311,
+          "name": "Thunderbolt",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122106,
+          "name": "Shani",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122208,
+          "name": "Prince Stennis",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122209,
+          "name": "Trollololo",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122214,
+          "name": "Kaedweni Sergeant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122308,
+          "name": "Redanian Knight",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122309,
+          "name": "Siege Support",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122314,
+          "name": "Kaedweni Cavalry",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122317,
+          "name": "Redanian Elite",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 123301,
+          "name": "Redanian Knight-Elect",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152109,
+          "name": "Wild Boar of the Sea",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152311,
+          "name": "An Craite Blacksmith",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152312,
+          "name": "Tuirseach Axeman",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152317,
+          "name": "An Craite Armorsmith",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162318,
+          "name": "Nilfgaardian Knight",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200098,
+          "name": "Vincent Meis",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200171,
+          "name": "Tridam Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200503,
+          "name": "Peasant Militia",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201618,
+          "name": "Seltkirk of Gulet",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201622,
+          "name": "Kaedweni Knight",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201624,
+          "name": "Kaedweni Revenant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201625,
+          "name": "Cursed Knight",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201686,
+          "name": "Trollololo",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201687,
+          "name": "Tridam Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201751,
+          "name": "Tridam Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201767,
+          "name": "Northern Wind",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201781,
+          "name": "Imlerith: Sabbath",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "aura",
+      "keyword": "Aura",
+      "erklaerung": "Passive ability that is undone when the unit is destroyed or Locked.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "banish",
+      "keyword": "Banish",
+      "erklaerung": "Remove from the game. Does not trigger Deathwish abilities.",
+      "anzahl_karten": 8,
+      "karten": [
+        {
+          "card_id": 142106,
+          "name": "Aglaïs",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 143301,
+          "name": "Incinerating Trap",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 162402,
+          "name": "Cow Carcass",
+          "fraktion": "Nilfgaard",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200020,
+          "name": "Necromancy",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200138,
+          "name": "Sage",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201613,
+          "name": "Saesenthessis: Blaze",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201648,
+          "name": "Vandergrift's Blade",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201712,
+          "name": "Brutal Blow",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "bond",
+      "keyword": "Bond",
+      "erklaerung": "Trigger this ability each time a copy of this Unit is played on the same side.",
+      "anzahl_karten": 1,
+      "karten": [
+        {
+          "card_id": 200184,
+          "name": "Blue Stripe Commando",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "boon",
+      "keyword": "Boon",
+      "erklaerung": "Positive row effect. Replaced by other row effects and removed on round end.",
+      "anzahl_karten": 6,
+      "karten": [
+        {
+          "card_id": 142107,
+          "name": "Ithlinne Aegli",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152402,
+          "name": "Hemdall",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200067,
+          "name": "Moonlight",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201744,
+          "name": "Spores",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201746,
+          "name": "Full Moon",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201749,
+          "name": "Golden Froth",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "boost",
+      "keyword": "Boost",
+      "erklaerung": "Increase a Unit's current Power.",
+      "anzahl_karten": 12,
+      "karten": [
+        {
+          "card_id": 200184,
+          "name": "Blue Stripe Commando",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200503,
+          "name": "Peasant Militia",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200504,
+          "name": "Peasant Agitator",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200505,
+          "name": "Farmhand",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200508,
+          "name": "Cook",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200513,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200517,
+          "name": "Beauclair Bovine",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200582,
+          "name": "Tesham Mutna Ghoul",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200584,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200585,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200592,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "boosted",
+      "keyword": "Boosted",
+      "erklaerung": "A Boosted Unit's current Power is more than its base Power.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "brave",
+      "keyword": "Brave",
+      "erklaerung": "Trigger this ability if your opponent is winning the current Round (calculated after placing this Unit and any Units it Spawns).",
+      "anzahl_karten": 1,
+      "karten": [
+        {
+          "card_id": 200206,
+          "name": "Chort",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "charm",
+      "keyword": "Charm",
+      "erklaerung": "Move an enemy to the opposite row.",
+      "anzahl_karten": 7,
+      "karten": [
+        {
+          "card_id": 132108,
+          "name": "Miruna",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142210,
+          "name": "Malena",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200062,
+          "name": "Aguara",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200225,
+          "name": "Muzzle",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201609,
+          "name": "Slave Hunter",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201671,
+          "name": "Abduction",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201727,
+          "name": "Shupe: Mage",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "deadlock",
+      "keyword": "Clash",
+      "erklaerung": "Trigger this ability only if neither player has passed.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "clone",
+      "keyword": "Clone",
+      "erklaerung": "An exact copy of a card, with the same current Power and abilities.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "conceal",
+      "keyword": "Conceal",
+      "erklaerung": "Turn over a face-up card in hand.",
+      "anzahl_karten": 2,
+      "karten": [
+        {
+          "card_id": 200227,
+          "name": "Henry var Attre",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201616,
+          "name": "Master of Disguise",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "consume",
+      "keyword": "Consume",
+      "erklaerung": "Destroy a unit by eating it. If it's in the graveyard, remove it from the game instead.",
+      "anzahl_karten": 18,
+      "karten": [
+        {
+          "card_id": 112105,
+          "name": "Regis: Higher Vampire",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132107,
+          "name": "Kayran",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132201,
+          "name": "Arachas Behemoth",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132202,
+          "name": "Mourntart",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132216,
+          "name": "Toad Prince",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132305,
+          "name": "Nekker",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132306,
+          "name": "Ghoul",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132308,
+          "name": "Vran Warrior",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132316,
+          "name": "Harpy Egg",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200534,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200539,
+          "name": "Slyzard",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200568,
+          "name": "Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200582,
+          "name": "Tesham Mutna Ghoul",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201606,
+          "name": "Forktail",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201698,
+          "name": "Ozzrel",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201701,
+          "name": "Barbegazi",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201743,
+          "name": "Arachas Queen",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "counter",
+      "keyword": "Counter",
+      "erklaerung": "Reduce the Counter whenever the given condition is met. Reset the Counter when the Unit leaves the Board.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "craven",
+      "keyword": "Craven",
+      "erklaerung": "Trigger this ability if your opponent is losing the current Round.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "create",
+      "keyword": "Create",
+      "erklaerung": "Spawn one of three randomly chosen cards, excluding Agents, from the card's faction and from neutral cards, unless otherwise specified.",
+      "anzahl_karten": 26,
+      "karten": [
+        {
+          "card_id": 200050,
+          "name": "Vreemde",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200056,
+          "name": "Aguara: True Form",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200058,
+          "name": "Uma's Curse",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200087,
+          "name": "Dorregaray of Vole",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200102,
+          "name": "Hym",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201580,
+          "name": "Usurper",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201581,
+          "name": "Stribog Runestone",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201582,
+          "name": "Zoria Runestone",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201583,
+          "name": "Dazhbog Runestone",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201584,
+          "name": "Devana Runestone",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201585,
+          "name": "Morana Runestone",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201587,
+          "name": "Whispering Hillock",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201589,
+          "name": "Filavandrel",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201595,
+          "name": "Princess Adda",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201615,
+          "name": "Isengrim: Outlaw",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201621,
+          "name": "Kiyan",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201639,
+          "name": "Garrison",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201642,
+          "name": "Ornamental Sword",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201653,
+          "name": "Mahakam Horn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201672,
+          "name": "Warning",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201697,
+          "name": "Black Blood",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201716,
+          "name": "Support",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201718,
+          "name": "Whispers",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201719,
+          "name": "Forbidden Knowledge",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201721,
+          "name": "Provocation",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201773,
+          "name": "Triss: Telekinesis",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "crew",
+      "keyword": "Crew",
+      "erklaerung": "This unit triggers the ability of Crewed units played adjacent to it.",
+      "anzahl_karten": 10,
+      "karten": [
+        {
+          "card_id": 122214,
+          "name": "Kaedweni Sergeant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122309,
+          "name": "Siege Support",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122310,
+          "name": "Blue Stripe Scout",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122318,
+          "name": "Siege Master",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162313,
+          "name": "Combat Engineer",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200168,
+          "name": "King Foltest",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200169,
+          "name": "King Radovid V",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200170,
+          "name": "King Henselt",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200529,
+          "name": "Ronvid the Incessant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201689,
+          "name": "King Foltest",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "crewed",
+      "keyword": "Crewed",
+      "erklaerung": "When played, trigger this ability once for each adjacent Crew unit.",
+      "anzahl_karten": 6,
+      "karten": [
+        {
+          "card_id": 122301,
+          "name": "Ballista",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122302,
+          "name": "Reinforced Ballista",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122303,
+          "name": "Trebuchet",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122304,
+          "name": "Siege Tower",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200049,
+          "name": "Battering Ram",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201748,
+          "name": "Foltest's Pride",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "damage",
+      "keyword": "Damage",
+      "erklaerung": "Decrease a Unit's current Power.",
+      "anzahl_karten": 15,
+      "karten": [
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200509,
+          "name": "Crossbowman",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200546,
+          "name": "Peasant Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200553,
+          "name": "Ravenous Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200559,
+          "name": "Battering Ram",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200561,
+          "name": "Vesemir",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200562,
+          "name": "Makeshift Ballista",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200563,
+          "name": "Garkain",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200569,
+          "name": "Ravenous Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200571,
+          "name": "Yeoman Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200576,
+          "name": "Ekimmara Swarm",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200577,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200578,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200581,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "damaged",
+      "keyword": "Damaged",
+      "erklaerung": "A Damaged Unit's current Power is less than its base Power.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "deathwish",
+      "keyword": "Deathwish",
+      "erklaerung": "Trigger this ability when moved from board to graveyard. Note: Units that are Banished or Weakened to 0 are not sent to the graveyard.",
+      "anzahl_karten": 27,
+      "karten": [
+        {
+          "card_id": 112207,
+          "name": "Olgierd von Everec",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112209,
+          "name": "Prize-Winning Cow",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112215,
+          "name": "Iris von Everec",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122206,
+          "name": "Sabrina Glevissig",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132213,
+          "name": "D'ao",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132305,
+          "name": "Nekker",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132312,
+          "name": "Griffin",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132316,
+          "name": "Harpy Egg",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 132406,
+          "name": "Maerolorn",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152104,
+          "name": "Kambi",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152401,
+          "name": "Lord of Undvik",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 162212,
+          "name": "False Ciri",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200038,
+          "name": "Archespore",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200221,
+          "name": "Brewess: Ritual",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200295,
+          "name": "Rotfiend",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200517,
+          "name": "Beauclair Bovine",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200556,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200564,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200565,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200566,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200567,
+          "name": "Raven",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200583,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200586,
+          "name": "Lesser Raven",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200599,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201572,
+          "name": "Wilmar",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201573,
+          "name": "Wilfred",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201574,
+          "name": "Wilhelm",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "demote",
+      "keyword": "Demote",
+      "erklaerung": "Convert a Gold card to Silver (or Bronze, if Bronze was the card's original color).",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "deploy",
+      "keyword": "Deploy",
+      "erklaerung": "Trigger this ability when the card is placed on the Board.",
+      "anzahl_karten": 35,
+      "karten": [
+        {
+          "card_id": 121104,
+          "name": "King Henselt",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200184,
+          "name": "Blue Stripe Commando",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200206,
+          "name": "Chort",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200240,
+          "name": "Gabor Zigrin",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200244,
+          "name": "Ale of the Ancestors",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200448,
+          "name": "Mahakam Ale",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200449,
+          "name": "Mahakam Ale",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200503,
+          "name": "Peasant Militia",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200504,
+          "name": "Peasant Agitator",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200505,
+          "name": "Farmhand",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200508,
+          "name": "Cook",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200509,
+          "name": "Crossbowman",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200517,
+          "name": "Beauclair Bovine",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200546,
+          "name": "Peasant Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200553,
+          "name": "Ravenous Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200561,
+          "name": "Vesemir",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200563,
+          "name": "Garkain",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200564,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200565,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200566,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200568,
+          "name": "Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200569,
+          "name": "Ravenous Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200570,
+          "name": "Tesham Mutna Ghoul",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200571,
+          "name": "Yeoman Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200576,
+          "name": "Ekimmara Swarm",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200579,
+          "name": "Beauclair Bovine",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200580,
+          "name": "Combat Tinkerer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200581,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200582,
+          "name": "Tesham Mutna Ghoul",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200583,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200584,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200585,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "destroy",
+      "keyword": "Destroy",
+      "erklaerung": "Move the card to the Graveyard.",
+      "anzahl_karten": 6,
+      "karten": [
+        {
+          "card_id": 200541,
+          "name": "Palisade",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200551,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200552,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200559,
+          "name": "Battering Ram",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200569,
+          "name": "Ravenous Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200600,
+          "name": "Palisade",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "discard",
+      "keyword": "Discard",
+      "erklaerung": "Move a card to the graveyard from hand or deck. Note: Related abilities are not triggered when discarding manually.",
+      "anzahl_karten": 14,
+      "karten": [
+        {
+          "card_id": 112110,
+          "name": "Ciri: Dash",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112211,
+          "name": "Johnny",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152103,
+          "name": "Ermion",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152106,
+          "name": "Madman Lugos",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152209,
+          "name": "Morkvarg",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152213,
+          "name": "Svanrige Tuirseach",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152214,
+          "name": "Udalryk",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152305,
+          "name": "Dimun Pirate",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152314,
+          "name": "An Craite Longship",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152316,
+          "name": "An Craite Raider",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200036,
+          "name": "Drummond Warmonger",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200083,
+          "name": "Iris' Companions",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200159,
+          "name": "Bran Tuirseach",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201778,
+          "name": "Cerys: Fearless",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "banish_in_graveyard",
+      "keyword": "Doomed",
+      "erklaerung": "Units: Remove from the game when moved from the Board to the Graveyard.\nSpecial Cards: Remove from the game after triggering the card's ability.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "doomed",
+      "keyword": "Doomed",
+      "erklaerung": "Removed from the game when sent to the graveyard.",
+      "anzahl_karten": 18,
+      "karten": [
+        {
+          "card_id": 153201,
+          "name": "Restore",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200448,
+          "name": "Mahakam Ale",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200449,
+          "name": "Mahakam Ale",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200551,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200552,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200556,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200564,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200565,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200566,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200577,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200578,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200583,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200584,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200585,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200599,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201610,
+          "name": "Slave Infantry",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201624,
+          "name": "Kaedweni Revenant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201636,
+          "name": "Half-Elf Hunter",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "drain",
+      "keyword": "Drain",
+      "erklaerung": "Deal damage and boost self by the same amount.",
+      "anzahl_karten": 5,
+      "karten": [
+        {
+          "card_id": 112104,
+          "name": "Regis",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132313,
+          "name": "Ekimmara",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162101,
+          "name": "Letho of Gulet",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200055,
+          "name": "Unseen Elder",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200088,
+          "name": "Hubert Rejk",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "draw",
+      "keyword": "Draw",
+      "erklaerung": "Move the top card or cards from your Deck to your Hand.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "duel",
+      "keyword": "Duel",
+      "erklaerung": "Units take turns dealing damage equal to their power until one of them is destroyed.",
+      "anzahl_karten": 7,
+      "karten": [
+        {
+          "card_id": 152202,
+          "name": "Champion of Hov",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 163201,
+          "name": "Treason",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200502,
+          "name": "Ice Troll",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201611,
+          "name": "Iorveth: Meditation",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201618,
+          "name": "Seltkirk of Gulet",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201740,
+          "name": "Shupe: Knight",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201781,
+          "name": "Imlerith: Sabbath",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "overstrain",
+      "keyword": "Effort",
+      "erklaerung": "Perform the specified action for every card targeted by the preceding ability.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "enemy",
+      "keyword": "Enemy",
+      "erklaerung": "A Unit on your opponent's side of the Board.",
+      "anzahl_karten": 14,
+      "karten": [
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200509,
+          "name": "Crossbowman",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200538,
+          "name": "Cry in the Dark",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200546,
+          "name": "Peasant Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200561,
+          "name": "Vesemir",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200563,
+          "name": "Garkain",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200569,
+          "name": "Ravenous Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200571,
+          "name": "Yeoman Archer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200572,
+          "name": "Condemnation",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200576,
+          "name": "Ekimmara Swarm",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200577,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200578,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "gamble",
+      "keyword": "Gamble",
+      "erklaerung": "Play a game of chance.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "hazard",
+      "keyword": "Hazard",
+      "erklaerung": "Negative row effect. Replaced by other row effects and removed on round end.",
+      "anzahl_karten": 30,
+      "karten": [
+        {
+          "card_id": 113101,
+          "name": "Ragh Nar Roog",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113203,
+          "name": "Skellige Storm",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113302,
+          "name": "Biting Frost",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113303,
+          "name": "First Light",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113305,
+          "name": "Impenetrable Fog",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113312,
+          "name": "Torrential Rain",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113401,
+          "name": "Clear Skies",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 122214,
+          "name": "Kaedweni Sergeant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132307,
+          "name": "Archgriffin",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132314,
+          "name": "Drowner",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142107,
+          "name": "Ithlinne Aegli",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142302,
+          "name": "Vrihedd Brigade",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152402,
+          "name": "Hemdall",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 162309,
+          "name": "Nauzicaa Sergeant",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200018,
+          "name": "Korathi Heatwave",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200033,
+          "name": "Aretuza Adept",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200067,
+          "name": "Moonlight",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200081,
+          "name": "Heymaey Herbalist",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200147,
+          "name": "Heymaey Flaminica",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200189,
+          "name": "First Light",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200207,
+          "name": "Biting Frost",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200228,
+          "name": "Pit Trap",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200508,
+          "name": "Cook",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200564,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200565,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201637,
+          "name": "Dragon's Dream",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201700,
+          "name": "Bridge Troll",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201728,
+          "name": "Shupe: Mage",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201735,
+          "name": "Shupe: Hunter",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201747,
+          "name": "Blood Moon",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "heal",
+      "keyword": "Heal",
+      "erklaerung": "If a unit's current power is lower than its base power, restore it either to base power or by the amount specified.",
+      "anzahl_karten": 11,
+      "karten": [
+        {
+          "card_id": 122318,
+          "name": "Siege Master",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152317,
+          "name": "An Craite Armorsmith",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200040,
+          "name": "An Craite Greatsword",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200223,
+          "name": "Mandrake",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200580,
+          "name": "Combat Tinkerer",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201562,
+          "name": "Cordial",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201598,
+          "name": "Bone Talisman",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201644,
+          "name": "Yoana",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201703,
+          "name": "Regeneration",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201705,
+          "name": "Cure",
+          "fraktion": "Nilfgaard",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201781,
+          "name": "Imlerith: Sabbath",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "highest",
+      "keyword": "Highest",
+      "erklaerung": "Highest power, ties are resolved randomly.",
+      "anzahl_karten": 23,
+      "karten": [
+        {
+          "card_id": 112102,
+          "name": "Geralt: Igni",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112107,
+          "name": "Villentretenmerth",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112113,
+          "name": "Yennefer: Conjurer",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113101,
+          "name": "Ragh Nar Roog",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113209,
+          "name": "Alzur's Double–Cross",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113305,
+          "name": "Impenetrable Fog",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113309,
+          "name": "Scorch",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113315,
+          "name": "Bekker's Dark Mirror",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132108,
+          "name": "Miruna",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142104,
+          "name": "Milva",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142210,
+          "name": "Malena",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152207,
+          "name": "Holger Blackhand",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162203,
+          "name": "Cynthia",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200062,
+          "name": "Aguara",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200160,
+          "name": "Crach an Craite",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200194,
+          "name": "Scorch",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200224,
+          "name": "Crow's Eye",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200226,
+          "name": "Wolfsbane",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200530,
+          "name": "Expired Ale",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200592,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201669,
+          "name": "Frenzied Attack",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201693,
+          "name": "Geralt: Igni",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201781,
+          "name": "Imlerith: Sabbath",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "gold",
+      "keyword": "Immune",
+      "erklaerung": "Cannot be targeted.",
+      "anzahl_karten": 1,
+      "karten": [
+        {
+          "card_id": 200244,
+          "name": "Ale of the Ancestors",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "immune",
+      "keyword": "Immune",
+      "erklaerung": "Cannot be targeted.",
+      "anzahl_karten": 2,
+      "karten": [
+        {
+          "card_id": 201600,
+          "name": "Werewolf",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201743,
+          "name": "Arachas Queen",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "leadership",
+      "keyword": "Leadership",
+      "erklaerung": "Trigger this ability when either Leader card is played (but before the Leader's ability is resolved).",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "lock",
+      "keyword": "Lock",
+      "erklaerung": "Status that disables a card’s abilities and removes other statuses. Disables and flips over face-down units.",
+      "anzahl_karten": 8,
+      "karten": [
+        {
+          "card_id": 113319,
+          "name": "Dimeritium Shackles",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122211,
+          "name": "Margarita of Aretuza",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132205,
+          "name": "Morvudd",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142206,
+          "name": "Ciaran aep Easnillen",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152204,
+          "name": "Donar an Hindar",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162101,
+          "name": "Letho of Gulet",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162208,
+          "name": "Auckes",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200169,
+          "name": "King Radovid V",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "lowest",
+      "keyword": "Lowest",
+      "erklaerung": "Lowest power, ties are resolved randomly.",
+      "anzahl_karten": 17,
+      "karten": [
+        {
+          "card_id": 113302,
+          "name": "Biting Frost",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113308,
+          "name": "Epidemic",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113315,
+          "name": "Bekker's Dark Mirror",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122107,
+          "name": "Triss: Butterflies",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122206,
+          "name": "Sabrina Glevissig",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122210,
+          "name": "Princess Pavetta",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162212,
+          "name": "False Ciri",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162402,
+          "name": "Cow Carcass",
+          "fraktion": "Nilfgaard",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200018,
+          "name": "Korathi Heatwave",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200019,
+          "name": "Marching Orders",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200062,
+          "name": "Aguara",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200207,
+          "name": "Biting Frost",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200226,
+          "name": "Wolfsbane",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200591,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201668,
+          "name": "Unnatural Force",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "mulligan",
+      "keyword": "Mulligan",
+      "erklaerung": "Shuffle a card from your Hand into your Deck and draw the top card from your Deck.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "order",
+      "keyword": "Orders",
+      "erklaerung": "Trigger this ability when your Leader card is played (but before its ability is resolved).",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "pair",
+      "keyword": "Pair",
+      "erklaerung": "Trigger this ability when 2 copies of this card are present on the Board.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "promote",
+      "keyword": "Promote",
+      "erklaerung": "Convert the card to Gold until the Round ends.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "regress",
+      "keyword": "Regress",
+      "erklaerung": "Return the card to its original state.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "regressing",
+      "keyword": "Regressing",
+      "erklaerung": "When this Unit is removed from the Board, its base Power is returned to the value it has in the Collection. Not disabled by Lock.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "reset",
+      "keyword": "Reset",
+      "erklaerung": "Restore a unit to its base power.",
+      "anzahl_karten": 13,
+      "karten": [
+        {
+          "card_id": 113205,
+          "name": "Dimeritium Bomb",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113320,
+          "name": "Mardroeme",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113403,
+          "name": "Mutagen",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 113404,
+          "name": "Toxicant",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 122211,
+          "name": "Margarita of Aretuza",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162204,
+          "name": "Peter Saar Gwynleve",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200042,
+          "name": "Mahakam Marauder",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200132,
+          "name": "Witch Hunter",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200223,
+          "name": "Mandrake",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200233,
+          "name": "Cockatrice",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201523,
+          "name": "Geralt: Yrden",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201563,
+          "name": "Extract",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201741,
+          "name": "Shupe: Knight",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "resilient",
+      "keyword": "Resilience",
+      "erklaerung": "Status that allows a unit to remain on the board at round end, then restores it to base power if boosted.",
+      "anzahl_karten": 13,
+      "karten": [
+        {
+          "card_id": 113307,
+          "name": "Adrenaline Rush",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142213,
+          "name": "Yarpen Zigrin",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142306,
+          "name": "Mahakam Defender",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200556,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200559,
+          "name": "Battering Ram",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200561,
+          "name": "Vesemir",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200562,
+          "name": "Makeshift Ballista",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200577,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200578,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200599,
+          "name": "Castle Gate",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201701,
+          "name": "Barbegazi",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201739,
+          "name": "Shupe: Knight",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "resistant",
+      "keyword": "Resistant",
+      "erklaerung": "A Resistant Unit is not affected by the specified Hazard effect.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "resurrect",
+      "keyword": "Resurrect",
+      "erklaerung": "Play from your graveyard.",
+      "anzahl_karten": 31,
+      "karten": [
+        {
+          "card_id": 112207,
+          "name": "Olgierd von Everec",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113316,
+          "name": "Renew",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122106,
+          "name": "Shani",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132101,
+          "name": "Draug",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132106,
+          "name": "Caretaker",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142106,
+          "name": "Aglaïs",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152209,
+          "name": "Morkvarg",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152211,
+          "name": "Sigrdrifa",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152307,
+          "name": "Drummond Queensguard",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152310,
+          "name": "Priestess of Freya",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152313,
+          "name": "Tuirseach Skirmisher",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152316,
+          "name": "An Craite Raider",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162104,
+          "name": "Cahir Dyffryn",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162304,
+          "name": "Vicovaro Medic",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200138,
+          "name": "Sage",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200145,
+          "name": "Dimun Corsair",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200166,
+          "name": "Eithné",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200177,
+          "name": "Cerys an Craite",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200221,
+          "name": "Brewess: Ritual",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200520,
+          "name": "Éibhear Hattori",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200529,
+          "name": "Ronvid the Incessant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201578,
+          "name": "An Craite Marauder",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201579,
+          "name": "Phoenix",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201598,
+          "name": "Bone Talisman",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201619,
+          "name": "Ointment",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201650,
+          "name": "Sabrina's Specter",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201696,
+          "name": "Paulie Dahlberg",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201702,
+          "name": "Beast",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201706,
+          "name": "Remedy",
+          "fraktion": "Nilfgaard",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201778,
+          "name": "Cerys: Fearless",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201780,
+          "name": "Yennefer: Necromancer",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "retaliation",
+      "keyword": "Retaliation",
+      "erklaerung": "Trigger this ability whenever this Unit is Damaged but not sent to the Graveyard.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "reveal",
+      "keyword": "Reveal",
+      "erklaerung": "Turn a card in the hand over.",
+      "anzahl_karten": 11,
+      "karten": [
+        {
+          "card_id": 132407,
+          "name": "Imperial Golem",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162103,
+          "name": "Vattier de Rideaux",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162105,
+          "name": "Vilgefortz",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162203,
+          "name": "Cynthia",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162301,
+          "name": "Daerlan Soldier",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162306,
+          "name": "Fire Scorpion",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162316,
+          "name": "Alchemist",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162317,
+          "name": "Mangonel",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162318,
+          "name": "Nilfgaardian Knight",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200031,
+          "name": "Leo Bonhart",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200163,
+          "name": "Morvran Voorhis",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "revealed",
+      "keyword": "Revealed",
+      "erklaerung": "A card in the hand that has been turned over.",
+      "anzahl_karten": 8,
+      "karten": [
+        {
+          "card_id": 162107,
+          "name": "Tibor Eggebracht",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162201,
+          "name": "Albrich",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162206,
+          "name": "Sweers",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162209,
+          "name": "Serrit",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162303,
+          "name": "Spotter",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162309,
+          "name": "Nauzicaa Sergeant",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200041,
+          "name": "Hefty Helge",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200518,
+          "name": "Venendal Elite",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "revenge",
+      "keyword": "Revenge",
+      "erklaerung": "Trigger this ability when the card is moved from the Board to the Graveyard during your opponent's turn.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "round_end",
+      "keyword": "Round End",
+      "erklaerung": "Trigger this ability when the Round ends.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "shield",
+      "keyword": "Shield",
+      "erklaerung": "A Shield token protects a Unit from the next effect that Damages, Weakens or sets this Unit to a lower Power.",
+      "anzahl_karten": 1,
+      "karten": [
+        {
+          "card_id": 200593,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "fatigue",
+      "keyword": "Single-Use",
+      "erklaerung": "This card's ability can be used only once per game.",
+      "anzahl_karten": 7,
+      "karten": [
+        {
+          "card_id": 112206,
+          "name": "Ocvist",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112208,
+          "name": "Operator",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122203,
+          "name": "Thaler",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132204,
+          "name": "Frightener",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142203,
+          "name": "Yaevinn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152214,
+          "name": "Udalryk",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162210,
+          "name": "Cantarella",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "solitary",
+      "keyword": "Solitary",
+      "erklaerung": "Trigger this ability if there is only 1 copy of this card on the Board.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "spawn",
+      "keyword": "Spawn",
+      "erklaerung": "Add a card to the game and play it.",
+      "anzahl_karten": 61,
+      "karten": [
+        {
+          "card_id": 112108,
+          "name": "Yennefer",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112109,
+          "name": "Zoltan: Scoundrel",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112112,
+          "name": "Avallac'h: Sage",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112209,
+          "name": "Prize-Winning Cow",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113208,
+          "name": "Vaedermakar",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 121104,
+          "name": "King Henselt",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 122108,
+          "name": "Keira Metz",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122207,
+          "name": "Dethmold",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 131101,
+          "name": "Eredin Bréacc Glas",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132103,
+          "name": "Woodland Spirit",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132201,
+          "name": "Arachas Behemoth",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132203,
+          "name": "Abaya",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132210,
+          "name": "Ifrit",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132213,
+          "name": "D'ao",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132217,
+          "name": "Celaeno Harpy",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132220,
+          "name": "Nekurat",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132316,
+          "name": "Harpy Egg",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 133302,
+          "name": "Monster Nest",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142108,
+          "name": "Schirrú",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142202,
+          "name": "Ida Emean aep Sivney",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142304,
+          "name": "Dol Blathanna Bomber",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152101,
+          "name": "Hjalmar an Craite",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152104,
+          "name": "Kambi",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152201,
+          "name": "Blueboy Lugos",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152206,
+          "name": "Gremist",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162207,
+          "name": "Vanhemar",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162213,
+          "name": "Ceallach Dyffryn",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162302,
+          "name": "Rot Tosser",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200021,
+          "name": "Bloodcurdling Roar",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200022,
+          "name": "Summoning Circle",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200043,
+          "name": "Harald Houndsnout",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200079,
+          "name": "Hanmarvyn's Dream",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200114,
+          "name": "Alpha Werewolf",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200144,
+          "name": "Tuirseach Bearmaster",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200158,
+          "name": "Dagon",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200181,
+          "name": "Poor F'ing Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200201,
+          "name": "Eredin Bréacc Glas",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200234,
+          "name": "Poor F'ing Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200240,
+          "name": "Gabor Zigrin",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200293,
+          "name": "Dwarven Agitator",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200448,
+          "name": "Mahakam Ale",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200449,
+          "name": "Mahakam Ale",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200507,
+          "name": "Mass Levy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200511,
+          "name": "Protect the Fields!",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200567,
+          "name": "Raven",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200569,
+          "name": "Ravenous Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200576,
+          "name": "Ekimmara Swarm",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200586,
+          "name": "Lesser Raven",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200590,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200593,
+          "name": "Late Harvest",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201572,
+          "name": "Wilmar",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201597,
+          "name": "Eist Tuirseach",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201601,
+          "name": "Yennefer: Enchantress",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201610,
+          "name": "Slave Infantry",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201624,
+          "name": "Kaedweni Revenant",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201631,
+          "name": "Doppler",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201633,
+          "name": "Bloody Flail",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201635,
+          "name": "Glorious Hunt",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201636,
+          "name": "Half-Elf Hunter",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201728,
+          "name": "Shupe: Mage",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201753,
+          "name": "Peasant Militia",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "spring",
+      "keyword": "Spring",
+      "erklaerung": "Turn over a face down Ambush card and trigger its ability.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "spying",
+      "keyword": "Spying",
+      "erklaerung": "Status for a unit played on the opposite side of the board.",
+      "anzahl_karten": 35,
+      "karten": [
+        {
+          "card_id": 112215,
+          "name": "Iris von Everec",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122105,
+          "name": "Sigismund Dijkstra",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122203,
+          "name": "Thaler",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122206,
+          "name": "Sabrina Glevissig",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122208,
+          "name": "Prince Stennis",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122310,
+          "name": "Blue Stripe Scout",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132204,
+          "name": "Frightener",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142203,
+          "name": "Yaevinn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142205,
+          "name": "Vrihedd Dragoon",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 143301,
+          "name": "Incinerating Trap",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 152104,
+          "name": "Kambi",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152214,
+          "name": "Udalryk",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152401,
+          "name": "Lord of Undvik",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 152403,
+          "name": "Spectral Whale",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 162101,
+          "name": "Letho of Gulet",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162102,
+          "name": "Menno Coehoorn",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162106,
+          "name": "Stefan Skellen",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162205,
+          "name": "Fringilla Vigo",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162210,
+          "name": "Cantarella",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162211,
+          "name": "Joachim de Wett",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162212,
+          "name": "False Ciri",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162305,
+          "name": "Deithwen Arbalest",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162307,
+          "name": "Impera Brigade",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162308,
+          "name": "Impera Enforcers",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162310,
+          "name": "Nauzicaa Brigade",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162314,
+          "name": "Emissary",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162315,
+          "name": "Ambassador",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162402,
+          "name": "Cow Carcass",
+          "fraktion": "Nilfgaard",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200032,
+          "name": "Rainfarn of Attre",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200115,
+          "name": "Assassin",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200118,
+          "name": "Infiltrator",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200160,
+          "name": "Crach an Craite",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200168,
+          "name": "King Foltest",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201572,
+          "name": "Wilmar",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201580,
+          "name": "Usurper",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "strengthen",
+      "keyword": "Strengthen",
+      "erklaerung": "Increase the base power of a unit.",
+      "anzahl_karten": 39,
+      "karten": [
+        {
+          "card_id": 112110,
+          "name": "Ciri: Dash",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112213,
+          "name": "King of Beggars",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113320,
+          "name": "Mardroeme",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113403,
+          "name": "Mutagen",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 132218,
+          "name": "Old Speartip: Asleep",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142105,
+          "name": "Zoltan Chivay",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142201,
+          "name": "Dennis Cranmer",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142207,
+          "name": "Barclay Els",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152109,
+          "name": "Wild Boar of the Sea",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152203,
+          "name": "Djenge Frett",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152205,
+          "name": "Draig Bon-Dhu",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152207,
+          "name": "Holger Blackhand",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152311,
+          "name": "An Craite Blacksmith",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152313,
+          "name": "Tuirseach Skirmisher",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162204,
+          "name": "Peter Saar Gwynleve",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162310,
+          "name": "Nauzicaa Brigade",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200040,
+          "name": "An Craite Greatsword",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200046,
+          "name": "Tuirseach Veteran",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200159,
+          "name": "Bran Tuirseach",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200160,
+          "name": "Crach an Craite",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200206,
+          "name": "Chort",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200222,
+          "name": "Weavess: Incantation",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200223,
+          "name": "Mandrake",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200244,
+          "name": "Ale of the Ancestors",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200448,
+          "name": "Mahakam Ale",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200449,
+          "name": "Mahakam Ale",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200482,
+          "name": "She-Troll of Vergen",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200570,
+          "name": "Tesham Mutna Ghoul",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201562,
+          "name": "Cordial",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201573,
+          "name": "Wilfred",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201598,
+          "name": "Bone Talisman",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201642,
+          "name": "Ornamental Sword",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201653,
+          "name": "Mahakam Horn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201660,
+          "name": "Ruehin",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201666,
+          "name": "Ungodly Power",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201667,
+          "name": "Wicked Summons",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201673,
+          "name": "Call to Battle",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201703,
+          "name": "Regeneration",
+          "fraktion": "Skellige",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "non_decoyable",
+      "keyword": "Stubborn",
+      "erklaerung": "Cannot be moved back to the hand.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "stubborn",
+      "keyword": "Stubborn",
+      "erklaerung": "Cannot be replayed or returned to the hand.",
+      "anzahl_karten": 10,
+      "karten": [
+        {
+          "card_id": 200551,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200552,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200564,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200565,
+          "name": "Regis: Blood Thirsty",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200566,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200577,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200578,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200583,
+          "name": "Regis: Blood Tipsy",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200584,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200585,
+          "name": "Regis: Blood Drunk",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "muster",
+      "keyword": "Summon",
+      "erklaerung": "Play automatically from the deck.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "summon",
+      "keyword": "Summon",
+      "erklaerung": "Move automatically from deck to board.",
+      "anzahl_karten": 29,
+      "karten": [
+        {
+          "card_id": 112202,
+          "name": "Eskel",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112203,
+          "name": "Vesemir",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112204,
+          "name": "Lambert",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 112210,
+          "name": "Roach",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122311,
+          "name": "Blue Stripe Commando",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122313,
+          "name": "Dun Banner",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122316,
+          "name": "Temerian Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122401,
+          "name": "Botchling",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122402,
+          "name": "Lubberkin",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132206,
+          "name": "Whispess",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132207,
+          "name": "Brewess",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132208,
+          "name": "Weavess",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132301,
+          "name": "Foglet",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132304,
+          "name": "Arachas Drone",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132305,
+          "name": "Nekker",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132315,
+          "name": "Harpy",
+          "fraktion": "Monsters",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132407,
+          "name": "Imperial Golem",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142211,
+          "name": "Aelirenn",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142316,
+          "name": "Blue Mountain Elite",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152318,
+          "name": "Drummond Shieldmaid",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162311,
+          "name": "Alba Pikeman",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200174,
+          "name": "Arachas Hatchling",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200192,
+          "name": "Arachas",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200551,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200552,
+          "name": "Queen of the Night",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200553,
+          "name": "Ravenous Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 201559,
+          "name": "Mahakam Volunteers",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201763,
+          "name": "Temerian Infantry",
+          "fraktion": "Northern Realms",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "swap",
+      "keyword": "Swap",
+      "erklaerung": "Move a card from hand to deck and draw another in its place during your turn.",
+      "anzahl_karten": 9,
+      "karten": [
+        {
+          "card_id": 112212,
+          "name": "Sarah",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 122204,
+          "name": "Ves",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142303,
+          "name": "Vrihedd Officer",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142309,
+          "name": "Vrihedd Vanguard",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 142313,
+          "name": "Wardancer",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200048,
+          "name": "Ban Ard Tutor",
+          "fraktion": "Northern Realms",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200165,
+          "name": "Francesca Findabair",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200209,
+          "name": "Saskia",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201638,
+          "name": "Elven Scout",
+          "fraktion": "Scoia'tael",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "timer",
+      "keyword": "Timer",
+      "erklaerung": "Reduce the Timer by 1 every turn while this Unit is on the Board. Trigger the ability when it reaches 0 (at the start or end of the turn). Reset the Timer when the Unit leaves the Board.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "token",
+      "keyword": "Token",
+      "erklaerung": "A unit that is removed from the game on round end.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "transform",
+      "keyword": "Transform",
+      "erklaerung": "Convert into a different card.",
+      "anzahl_karten": 1,
+      "karten": [
+        {
+          "card_id": 200232,
+          "name": "Foul Ale",
+          "fraktion": "Scoia'tael",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "trio",
+      "keyword": "Trio",
+      "erklaerung": "Exactly 3 Unlocked copies of a Unit on a row.",
+      "anzahl_karten": 3,
+      "karten": [
+        {
+          "card_id": 200481,
+          "name": "Thirsty Troll",
+          "fraktion": "Monsters",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200553,
+          "name": "Ravenous Ekimmara",
+          "fraktion": "0",
+          "sammelbar": false
+        },
+        {
+          "card_id": 200554,
+          "name": "Enraged Katakan",
+          "fraktion": "0",
+          "sammelbar": false
+        }
+      ]
+    },
+    {
+      "code": "truce",
+      "keyword": "Truce",
+      "erklaerung": "If neither player has passed.",
+      "anzahl_karten": 7,
+      "karten": [
+        {
+          "card_id": 112208,
+          "name": "Operator",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 132105,
+          "name": "Avallac'h",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162105,
+          "name": "Vilgefortz",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162107,
+          "name": "Tibor Eggebracht",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162201,
+          "name": "Albrich",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200071,
+          "name": "Shilard",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200091,
+          "name": "Stregobor",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        }
+      ]
+    },
+    {
+      "code": "turn_end",
+      "keyword": "Turn End",
+      "erklaerung": "Trigger this ability at the end of your turn.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "turn_start",
+      "keyword": "Turn Start",
+      "erklaerung": "Trigger this ability at the start of your turn.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "veteran",
+      "keyword": "Veteran X",
+      "erklaerung": "At the start of Rounds 2 and 3, Strengthen this Unit by X, wherever it is.",
+      "anzahl_karten": 0,
+      "karten": []
+    },
+    {
+      "code": "weaken",
+      "keyword": "Weaken",
+      "erklaerung": "Decrease the base power of a unit. If it falls below 1, remove it from the game. Does not trigger Deathwish abilities.",
+      "anzahl_karten": 8,
+      "karten": [
+        {
+          "card_id": 112214,
+          "name": "Cyprian Wiley",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113320,
+          "name": "Mardroeme",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 113404,
+          "name": "Toxicant",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        },
+        {
+          "card_id": 152209,
+          "name": "Morkvarg",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 152301,
+          "name": "Raging Berserker",
+          "fraktion": "Skellige",
+          "sammelbar": true
+        },
+        {
+          "card_id": 162204,
+          "name": "Peter Saar Gwynleve",
+          "fraktion": "Nilfgaard",
+          "sammelbar": true
+        },
+        {
+          "card_id": 200223,
+          "name": "Mandrake",
+          "fraktion": "Neutral",
+          "sammelbar": true
+        },
+        {
+          "card_id": 201563,
+          "name": "Extract",
+          "fraktion": "Neutral",
+          "sammelbar": false
+        }
+      ]
+    }
+  ]
+}

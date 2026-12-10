@@ -57,6 +57,7 @@
 					</div>
 				</header>
 				<nav class="db-factions"></nav>
+				<div class="db-tabs" role="tablist"><button type="button" data-tab="coll" class="on">Sammlung</button><button type="button" data-tab="deck">Dein Deck <b class="db-tabcount">0</b></button></div>
 				<div class="db-body">
 					<section class="db-collection">
 						<div class="db-filters">
@@ -78,7 +79,7 @@
 						<div class="db-stats"></div>
 						<div class="db-list"></div>
 					</aside>
-					<aside class="db-detail"><div class="db-detail-inner"><p class="muted">Bewege die Maus über eine Karte, um ihre Effekte zu lesen.<br><br><b>Klick</b> in der Sammlung: Karte hinzufügen<br><b>Klick</b> in der Deckliste: Karte entfernen<br><b>Rechtsklick</b>: Details</p></div></aside>
+					<aside class="db-detail"><div class="db-detail-inner"><p class="muted">Bewege die Maus über eine Karte, um ihre Effekte zu lesen.<br><br><b>Klick</b> in der Sammlung: Karte hinzufügen<br><b>Klick</b> in der Deckliste: Karte entfernen<br><b>Rechtsklick</b> bzw. <b>lange drücken</b>: Details</p></div></aside>
 				</div>
 				<input type="file" class="db-file" accept=".json,application/json" hidden>`;
 			host.appendChild(this.el);
@@ -166,6 +167,12 @@
 				if (a === "import") this.openImport();
 				if (a === "export") this.openExport();
 				if (a === "delete") this.remove();
+			});
+			this.$(".db-tabs").addEventListener("click", e => {
+				const b = e.target.closest("button[data-tab]");
+				if (!b) return;
+				this.el.classList.toggle("show-deck", b.dataset.tab === "deck");
+				this.$(".db-tabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
 			});
 			this.$(".db-grid").addEventListener("click", e => {
 				const c = e.target.closest(".tile");
@@ -267,6 +274,8 @@
 			this.dirty = true;
 			root.Sound.play("menu_buy");
 			this.renderAfterChange(key);
+			const tc = this.$(".db-tabcount");
+			if (tc) { tc.classList.remove("bump"); void tc.offsetWidth; tc.classList.add("bump"); }
 		}
 		removeCard(key) {
 			const n = this.deck.cards.get(key) || 0;
@@ -331,6 +340,8 @@
 				</div>`;
 		}
 		renderStats() {
+			const tc = this.$(".db-tabcount");
+			if (tc) tc.textContent = this.stats().total;
 			const s = this.stats();
 			if (this.deck.edition === "beta") {
 				this.$(".db-stats").innerHTML = `

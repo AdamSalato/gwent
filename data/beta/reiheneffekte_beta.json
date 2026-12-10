@@ -1,0 +1,186 @@
+{
+  "version": "0.9.24.3.432",
+  "regel": "<b><#BDBDBD>Hazard:</color></b> Negative row effect. Replaced by other row effects and removed on round end.",
+  "effekte": [
+    {
+      "bit": 1,
+      "name": "Biting Frost",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 2
+      },
+      "ausgeloest_von": [
+        "Biting Frost",
+        "Bridge Troll",
+        "Caranthir Ar-Feiniel",
+        "Ice Giant",
+        "Ice Troll",
+        "Imlerith",
+        "Jotunn",
+        "White Frost",
+        "Wild Hunt Warrior"
+      ]
+    },
+    {
+      "bit": 2,
+      "name": "Impenetrable Fog",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 2
+      },
+      "ausgeloest_von": [
+        "Ancient Foglet",
+        "Impenetrable Fog",
+        "Woodland Spirit"
+      ]
+    },
+    {
+      "bit": 4,
+      "name": "Torrential Rain",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 1
+      },
+      "ausgeloest_von": [
+        "Torrential Rain"
+      ]
+    },
+    {
+      "bit": 8,
+      "name": "unbenutzt (8)",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 3
+      },
+      "ausgeloest_von": []
+    },
+    {
+      "bit": 16,
+      "name": "Korathi Heatwave",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 2
+      },
+      "ausgeloest_von": [
+        "Korathi Heatwave"
+      ]
+    },
+    {
+      "bit": 32,
+      "name": "Ragh Nar Roog",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 2
+      },
+      "ausgeloest_von": [
+        "Ragh Nar Roog",
+        "Shupe: Mage",
+        "Vandergrift"
+      ]
+    },
+    {
+      "bit": 64,
+      "name": "Skellige Storm",
+      "art": "Hazard",
+      "werte": {
+        "Damage2": 2,
+        "Damage1": 1
+      },
+      "ausgeloest_von": [
+        "Birna Bran",
+        "Skellige Storm"
+      ]
+    },
+    {
+      "bit": 128,
+      "name": "Golden Froth",
+      "art": "Boon",
+      "werte": {
+        "Boost": 1
+      },
+      "ausgeloest_von": [
+        "Ale of the Ancestors",
+        "Golden Froth"
+      ]
+    },
+    {
+      "bit": 256,
+      "name": "Full Moon",
+      "art": "Boon",
+      "werte": {
+        "Boost": 2
+      },
+      "ausgeloest_von": [
+        "Alpha Werewolf",
+        "Moonlight",
+        "Werewolf"
+      ]
+    },
+    {
+      "bit": 512,
+      "name": "Pit Trap",
+      "art": "Hazard",
+      "werte": {
+        "Change": 3
+      },
+      "ausgeloest_von": [
+        "Pit Trap"
+      ]
+    },
+    {
+      "bit": 1024,
+      "name": "Dragon's Dream",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 4
+      },
+      "ausgeloest_von": [
+        "Dragon's Dream"
+      ]
+    },
+    {
+      "bit": 2048,
+      "name": "Blood Moon",
+      "art": "Hazard",
+      "werte": {
+        "Change": 2
+      },
+      "ausgeloest_von": [
+        "Lamia",
+        "Moonlight",
+        "Werecat"
+      ]
+    },
+    {
+      "bit": 4096,
+      "name": "unbenutzt (4096)",
+      "art": "Hazard",
+      "werte": {
+        "Damage": 2
+      },
+      "ausgeloest_von": []
+    }
+  ],
+  "masken_entfernen": {
+    "2687": [
+      "Clear Skies",
+      "First Light"
+    ],
+    "3711": [
+      "Archgriffin",
+      "Heymaey Flaminica",
+      "Kaedweni Sergeant",
+      "Nauzicaa Sergeant",
+      "Vrihedd Brigade"
+    ],
+    "4095": [
+      "Hemdall"
+    ],
+    "3703": [
+      "Shupe: Mage"
+    ],
+    "384": [
+      "Spores"
+    ]
+  }
+}
