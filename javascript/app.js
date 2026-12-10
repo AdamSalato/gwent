@@ -20,10 +20,26 @@
 			this.bindTouch();
 			this.initPWA();
 			this.renderHome();
-			const join = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
-			if (join) { this.show("play"); this.setMode("online"); $("#join-code").value = join.toUpperCase(); }
-			else this.show("home");
+			if (!this.openInvite()) this.show("home");
+			root.addEventListener("hashchange", () => this.openInvite());
 			document.body.classList.add("ready");
+		},
+
+		// Einladungslink (#join=CODE&ed=beta|classic): Spielmodus des Einladenden übernehmen und Online-Lobby öffnen
+		openInvite() {
+			const join = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
+			if (!join) return false;
+			const ed = (location.hash.match(/[&?#]ed=(beta|classic)\b/) || [])[1];
+			if (ed && ed !== S.edition) {
+				S.setEdition(ed);
+				this.renderEdition();
+				this.toast("Einladung zu „" + E.EDITIONS[ed].name + "“ – Modus wurde umgestellt.");
+			}
+			this.show("play");
+			this.setMode("online");
+			const jc = $("#join-code");
+			if (jc) jc.value = join.toUpperCase();
+			return true;
 		},
 
 		// ------------------------------------------------------------ Navigation
@@ -413,7 +429,7 @@
 			el.className = "lobby-status " + (kind || "");
 		},
 		lobbyWaiting(code) {
-			const url = location.origin + location.pathname + "#join=" + code;
+			const url = location.origin + location.pathname + "#join=" + code + "&ed=" + S.edition;
 			$("#lobby").innerHTML = `<div class="room-code"><span>Raumcode</span><b>${code}</b></div>
 				<button type="button" class="btn" id="btn-copy">Einladungslink kopieren</button>
 				<button type="button" class="btn ghost" id="btn-cancel">Abbrechen</button>`;

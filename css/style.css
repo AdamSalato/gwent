@@ -529,11 +529,11 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .ed-badge[data-ed="beta"] { color: #b9f0c8; border-color: rgba(110, 210, 140, .5); background: rgba(110, 210, 140, .1); }
 
 /* ==========================================================================
-   Nilfgaard: Einheiten (keine Helden) mit schwarz-gold kariertem Rand
+   Nilfgaard (Classic): Einheiten (keine Helden) mit schwarz-grau kariertem Rand
    ========================================================================== */
 .card.f-nilfgaard:not(.hero):not(.leader):not(.beta), .bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) {
 	border: 0;
-	background: repeating-conic-gradient(#111 0 25%, #d4a82a 0 50%) 0 0 / 6px 6px;
+	background: repeating-conic-gradient(#111 0 25%, #8a8a90 0 50%) 0 0 / 6px 6px;
 }
 .card.f-nilfgaard:not(.hero):not(.leader):not(.beta) .art { inset: 2px; border-radius: calc(var(--u) * .5); }
 .bigcard.f-nilfgaard:not(.hero):not(.t-leader):not(.beta) { padding: 0; }
