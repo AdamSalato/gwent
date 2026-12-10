@@ -1,4 +1,4 @@
-# Gwent – Browser-Edition
+# Gwent - Fanmade Project
 
 Das Kartenspiel Gwent aus *The Witcher 3* im Browser – gegen die KI oder online gegen Freunde.
 Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.1 bzw. 5.0), wurde aber komplett neu aufgebaut.
