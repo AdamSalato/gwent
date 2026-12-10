@@ -1592,12 +1592,13 @@
 			end.className = "endscreen " + cls;
 			end.innerHTML = `<div class="end-box"><div class="end-title">${title}</div><div class="end-sub">${sub}</div>
 				<table class="end-table"><tr><th></th><th>Runde 1</th><th>Runde 2</th><th>Runde 3</th></tr>${rows}</table>
-				<div class="end-btns">${this.opts.rematch !== false ? '<button type="button" class="primary" data-act="rematch">Revanche</button>' : ""}
+				<div class="end-btns">${this.opts.rematch !== false ? '<button type="button" class="primary" data-act="rematch">Revanche</button>' : ""}${this.opts.onRematchDeck ? '<button type="button" data-act="rematchdeck">Revanche mit anderem Deck</button>' : ""}
 				<button type="button" data-act="menu">Hauptmenü</button><button type="button" data-act="mini" title="Fenster verkleinern, um Brett und Verlauf anzusehen">Brett ansehen</button></div><div class="end-note"></div></div>
 				<div class="end-mini"><span class="em-title">${title}</span><button type="button" data-act="maxi">Ergebnis anzeigen</button><button type="button" data-act="menu">Hauptmenü</button></div>`;
 			end.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
 				const a = b.dataset.act;
 				if (a === "rematch" && this.opts.onRematch) this.opts.onRematch(b);
+				if (a === "rematchdeck" && this.opts.onRematchDeck) this.opts.onRematchDeck(end.querySelectorAll('[data-act="rematch"], [data-act="rematchdeck"]'));
 				if (a === "menu" && this.opts.onExit) this.opts.onExit();
 				if (a === "mini") end.classList.add("mini");
 				if (a === "maxi") end.classList.remove("mini");

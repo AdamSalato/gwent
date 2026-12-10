@@ -390,7 +390,8 @@
 				spectate,
 				onExit: () => { g.forfeit(0); this.show("play"); },
 				onForfeit: () => g.forfeit(0),
-				onRematch: () => this.startAI(myDeck, opDeck, spectate)
+				onRematch: () => this.startAI(myDeck, opDeck, spectate),
+				onRematchDeck: spectate ? null : () => this.pickRematchDeck(myDeck, d => this.startAI(d, opDeck, false))
 			});
 			this.current = g;
 			g.run().then(w => {
@@ -453,7 +454,12 @@
 				onPeer: r => this.lobbyStatus("Gegner: " + r.name + " (" + root.FACTIONS[r.deck.faction].name + ")", "ok"),
 				onStart: info => this.startOnline(sess, info),
 				onEmote: id => this.board.showEmote("op", id),
-				onRematchRequest: () => { this.board.endNote("Dein Gegner möchte eine Revanche!"); },
+				onRematchRequest: () => {
+					const d = this.opNewDeck;
+					this.opNewDeck = null;
+					this.board.endNote(d ? "Dein Gegner möchte eine Revanche – mit einem anderen Deck (" + ((root.FACTIONS[d.faction] || {}).name || d.faction) + ")!" : "Dein Gegner möchte eine Revanche!");
+				},
+				onOpDeck: d => { this.opNewDeck = d; },
 				onDesync: () => this.board.toast("Warnung: Spielstände weichen voneinander ab (Desync)."),
 				onClose: () => {
 					if (this.current && this.current.online && !this.current.s.over) {
@@ -503,12 +509,44 @@
 					btn.disabled = true;
 					btn.textContent = "Warte auf Gegner …";
 					sess.requestRematch();
+				},
+				onRematchDeck: btns => {
+					if (sess.closed) return this.board.endNote("Der Gegner ist nicht mehr verbunden.");
+					this.pickRematchDeck(S.getDeck(S.lastDeck), d => {
+						btns.forEach(b => { b.disabled = true; });
+						btns[0].textContent = "Warte auf Gegner …";
+						sess.requestRematch({ faction: d.faction, leader: d.leader, cards: d.cards, title: d.fullTitle || d.title });
+						this.board.endNote("Revanche mit „" + (d.fullTitle || d.title) + "“ angefragt.");
+					});
 				}
 			});
 			g.run().then(w => {
 				if (this.current !== g) return;
 				S.addResult("online", w === null || w === undefined ? 2 : w === info.local ? 0 : 1);
 			}).catch(e => { console.error(e); this.board.toast("Fehler: " + e.message); });
+		},
+
+		// Deckwahl für die Revanche: alle spielbereiten Decks des aktuellen Modus, nach Fraktion
+		pickRematchDeck(current, done) {
+			const decks = S.allDecks().filter(d => E.validateDeck(d, S.edition).ok);
+			const body = document.createElement("div");
+			body.className = "rm-pick";
+			body.innerHTML = E.EDITIONS[S.edition].factions.map(f => {
+				const ds = decks.filter(d => d.faction === f);
+				if (!ds.length) return "";
+				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b>${d.starter ? "<small>Starterdeck</small>" : "<small>Eigenes Deck ★</small>"}</button>`).join("") + "</div>";
+			}).join("") || '<p class="muted">Keine spielbereiten Decks in diesem Modus.</p>';
+			body.addEventListener("click", e => {
+				const b = e.target.closest(".rm-deck");
+				if (!b) return;
+				const d = S.getDeck(b.dataset.ref);
+				if (!d) return;
+				S.setLastDeck(d.ref);
+				this.closeDialog();
+				root.Sound.play("menu_buy");
+				done(d);
+			});
+			this.dialog("Deck für die Revanche", body, [{ label: "Abbrechen" }], "wide");
 		},
 
 		// ------------------------------------------------------------ Einstellungen

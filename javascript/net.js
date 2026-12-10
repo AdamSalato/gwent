@@ -261,7 +261,10 @@
 					break;
 				case "deck":
 					// Gegner hat für die Revanche das Deck gewechselt
-					if (E.validateDeck(m.deck, this.opts.edition).ok && this.remote) this.remote.deck = m.deck;
+					if (E.validateDeck(m.deck, this.opts.edition).ok && this.remote) {
+						this.remote.deck = m.deck;
+						this.opts.onOpDeck && this.opts.onOpDeck(m.deck);
+					}
 					break;
 			}
 		}
