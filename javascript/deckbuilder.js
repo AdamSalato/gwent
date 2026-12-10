@@ -32,6 +32,8 @@
 		return a.name.localeCompare(b.name);
 	}
 	function slug(s) { return (s || "deck").replace(/[^\wäöüÄÖÜß -]+/g, "").trim().replace(/\s+/g, "_") || "deck"; }
+	// Dateiname beim Export: NAME_GwentBeta.json bzw. NAME_Classic.json
+	function exportName(title, ed) { return slug(title) + "_" + (ed === "beta" ? "GwentBeta" : "Classic") + ".json"; }
 
 	class DeckBuilder {
 		constructor(host, app) {
@@ -523,7 +525,7 @@
 			section("Eigene Decks", own);
 			section("Starterdecks (werden als Kopie geöffnet)", st);
 			const btns = [{ label: "Schließen" }];
-			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download("gwent-decks.json", JSON.stringify(own.map(d => ({ title: d.title, faction: d.faction, leader: d.leader, cards: d.cards })), null, 1)) });
+			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => ({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards })), null, 1)) });
 			this.app.dialog("Deck laden", body, btns, "wide");
 		}
 		save(asCopy) {
@@ -562,7 +564,7 @@
 			body.querySelector("textarea").value = json;
 			this.app.dialog("Deck exportieren", body, [
 				{ label: "In Zwischenablage", action: () => { navigator.clipboard && navigator.clipboard.writeText(json).then(() => this.app.toast("Kopiert!"), () => this.app.toast("Kopieren nicht möglich – bitte manuell markieren.")); return false; } },
-				{ label: "Als Datei herunterladen", primary: true, action: () => this.download(slug(plain.title) + ".json", json) }
+				{ label: "Als Datei herunterladen", primary: true, action: () => this.download(exportName(plain.title, plain.edition), json) }
 			]);
 		}
 		download(name, text) {
