@@ -269,7 +269,13 @@
 			const n = this.deck.cards.get(key) || 0;
 			if (n >= d.count) { root.Sound.play("warning"); return this.app.toast("Keine weiteren Exemplare verfügbar."); }
 			const st = this.stats();
-			if (d.type !== "unit" && st.specials >= 10) { root.Sound.play("warning"); return this.app.toast("Maximal 10 Spezial- und Wetterkarten."); }
+			const no = msg => { root.Sound.play("warning"); this.app.toast(msg); };
+			if (this.deck.edition === "beta") {
+				// Gwent Beta: 25–40 Karten, max. 4 Gold, 6 Silber – keine Grenze für Spezialkarten
+				if (st.total >= 40) return no("Höchstens 40 Karten im Deck.");
+				if (d.color === "gold" && st.gold >= 4) return no("Höchstens 4 Gold-Karten.");
+				if (d.color === "silver" && st.silver >= 6) return no("Höchstens 6 Silber-Karten.");
+			} else if (d.type !== "unit" && st.specials >= 10) return no("Maximal 10 Spezial- und Wetterkarten.");
 			this.deck.cards.set(key, n + 1);
 			this.dirty = true;
 			root.Sound.play("menu_buy");
