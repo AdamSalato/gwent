@@ -55,7 +55,7 @@
 					<aside class="col-left">
 						${PANEL("op")}
 						${BANNER("op")}
-						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div><div class="wz-emote op"></div><div class="wz-emote me"></div></div>
+						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div><div class="wz-emote op"></div><div class="wz-emote me"></div><div class="spec-float"></div></div>
 						${BANNER("me")}
 						${PANEL("me")}
 					</aside>
@@ -82,7 +82,7 @@
 				<div class="banner"><div class="banner-inner"><img alt=""><span></span></div></div>
 				<div class="turnflash"><span></span></div>
 				<div class="played"></div>
-				<div class="modal hidden"><div class="modal-box"><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
+				<div class="modal hidden"><button type="button" class="modal-restore" title="Auswahl wieder anzeigen">▲ Auswahl anzeigen</button><div class="modal-box"><button type="button" class="modal-min" title="Fenster ausblenden und das Spielfeld ansehen">▼ Spielfeld ansehen</button><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
 				<div class="endscreen hidden"></div>
 				<div class="topbar">
 					<button class="tb-emote hidden" type="button" title="Emote senden">💬</button>
@@ -154,6 +154,9 @@
 				const c = e.target.closest(".card");
 				if (c && (!e.relatedTarget || !c.contains(e.relatedTarget))) this.inspect(null);
 			});
+			// Auswahlfenster ausblenden / wieder zeigen
+			this.$(".modal-min").addEventListener("click", () => { const m = this.$(".modal"); m.classList.add("min"); this.$(".modal-restore").textContent = "▲ " + (this.$(".modal-box h2").textContent || "Auswahl") + " – wieder anzeigen"; });
+			this.$(".modal-restore").addEventListener("click", () => this.$(".modal").classList.remove("min"));
 			this.$(".btn-pass").addEventListener("click", () => this.clickPass());
 			this.$(".btn-play").addEventListener("click", () => this.playSelectedGlobal());
 			this.$(".tb-menu").addEventListener("click", () => this.toggleMenu());
@@ -779,7 +782,7 @@
 			box.querySelector(".modal-detail").innerHTML = "";
 			btns.innerHTML = "";
 			this.modalCancelable = false;
-			modal.classList.remove("hidden");
+			modal.classList.remove("hidden", "min");
 			modal.classList.toggle("redraw", !!req.redraw);
 			if (req.kind === "option") {
 				const shown = (req.show || []).map(u => g.findCard(u)).filter(Boolean);
@@ -877,7 +880,7 @@
 			const b = h('<button type="button" class="primary">Schließen</button>');
 			b.onclick = () => this.closeModal();
 			btns.appendChild(b);
-			modal.classList.remove("hidden", "redraw");
+			modal.classList.remove("hidden", "redraw", "min");
 			this.modalCancelable = true;
 		}
 		closeModal() {
@@ -1472,6 +1475,21 @@
 					this.lastTurnBanner = d.p;
 					break;
 				}
+				case "specialShow": {
+					const st = this.specStack || (this.specStack = []);
+					st.push(d);
+					this.showSpecFloat();
+					await this.wait(380);
+					break;
+				}
+				case "specialHide": {
+					const st = this.specStack || [];
+					const i = st.findIndex(x => x.uid === d.uid);
+					if (i >= 0) st.splice(i, 1);
+					await this.wait(320);
+					this.showSpecFloat();
+					break;
+				}
 				case "pass":
 					this.render();
 					S.play("pass");
@@ -1650,6 +1668,27 @@
 			clearTimeout(b._t);
 			b._t = setTimeout(() => b.classList.remove("show"), 3200);
 			root.Sound.fx && root.Sound.fx("pop");
+		}
+		// Spezialkarte, die gerade wirkt, schwebt im freien Feld zwischen den Anführern
+		showSpecFloat() {
+			const box = this.$(".spec-float");
+			const top = (this.specStack || [])[this.specStack.length - 1];
+			if (!top) { box.classList.remove("show"); return; }
+			if (box.dataset.uid === String(top.uid) && box.classList.contains("show")) return;
+			box.dataset.uid = top.uid;
+			box.innerHTML = "";
+			const d = E.DEFS[top.key];
+			if (!d) return;
+			const lab = h('<div class="sf-label"></div>');
+			lab.textContent = (top.p === this.local && !this.spectate ? "Du" : this.game.name(top.p)) + (top.from && top.from !== "hand" ? " · per Effekt" : "");
+			const el = CV.large(d);
+			el.classList.add("static");
+			box.appendChild(lab);
+			box.appendChild(el);
+			box.classList.toggle("op", top.p !== this.local || this.spectate);
+			box.classList.remove("show");
+			void box.offsetWidth;
+			box.classList.add("show");
 		}
 		// Kurzer Hinweis in der Mitte bei Zugwechsel (blockiert das Spiel nicht)
 		turnFlash(text, mine) {

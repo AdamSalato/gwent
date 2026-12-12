@@ -411,10 +411,15 @@
 			const cancel = { on: false };
 			if (this.bs(card) && o.from !== "spawn") await this.emit("specialPre", { card, p, cancel });
 			const pa = this.actor; this.actor = card;
+			// Spezialkarte während ihrer Wirkung sichtbar „schweben“ lassen (auch wenn sie durch einen Effekt gespielt wird)
+			if (!cancel.on) await this.fx("specialShow", { p, uid: card.uid, key: card.key, from: o.from || "hand" });
 			try {
 				if (!cancel.on && d.fx.play) await d.fx.play(this, card, { p, from: o.from || "hand", o });
 				else if (!cancel.on && d.fx.deploy) await d.fx.deploy(this, card, { p, from: o.from || "hand", o });
-			} finally { this.actor = pa; }
+			} finally {
+				this.actor = pa;
+				if (!cancel.on) await this.fx("specialHide", { uid: card.uid });
+			}
 			if (!this.locate(card.uid)) {
 				if (card.token || d.doomed || o.from === "spawn" || o.banish) this.toBanish(card);
 				else { this.resetCard(card); this.s.players[this.ownerOf(card)].grave.push(card); }
