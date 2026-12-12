@@ -525,6 +525,7 @@
 			section("Eigene Decks", own);
 			section("Starterdecks (werden als Kopie geöffnet)", st);
 			const btns = [{ label: "Schließen" }];
+			if (own.length) btns.unshift({ label: "Alle eigenen löschen", danger: true, action: () => { this.removeAllOwn(own); return false; } });
 			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => ({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards })), null, 1)) });
 			this.app.dialog("Deck laden", body, btns, "wide");
 		}
@@ -549,6 +550,17 @@
 				if (root.Store.lastDeck === "own:" + this.deck.id) root.Store.setLastDeck("starter:" + root.Store.edition + ":0");
 				this.newDeck(this.deck.faction);
 				this.app.toast("Deck gelöscht.");
+			});
+		}
+		// Alle eigenen Decks des aktuellen Modus löschen (mit Bestätigung)
+		removeAllOwn(own) {
+			const ed = root.Store.edition, name = E.EDITIONS[ed].name;
+			this.app.confirm("Alle eigenen Decks löschen?", own.length + " eigene" + (own.length === 1 ? "s Deck" : " Decks") + " im Modus „" + name + "“ werden endgültig gelöscht. Tipp: Vorher „Alle eigenen exportieren“ als Sicherung.", "Alle löschen", () => {
+				const ids = new Set(own.map(d => d.id));
+				for (const id of ids) root.Store.deleteDeck(id);
+				if (/^own:/.test(root.Store.lastDeck) && ids.has(root.Store.lastDeck.slice(4))) root.Store.setLastDeck("starter:" + ed + ":0");
+				if (this.deck && ids.has(this.deck.id)) { this.dirty = false; this.newDeck(this.deck.faction); }
+				this.app.toast(ids.size + (ids.size === 1 ? " Deck" : " Decks") + " gelöscht.");
 			});
 		}
 		leave(fn) {
