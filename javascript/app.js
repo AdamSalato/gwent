@@ -288,7 +288,7 @@
 			t.style.setProperty("--fc", root.FACTIONS[d.faction].color);
 			t.innerHTML = `<span class="dt-art" style="background-image:${CV.artBg(L, true)}"></span><span class="dt-shade"></span>
 				<img class="dt-shield" src="${icon("deck_shield_" + d.faction)}" alt="">
-				${d.starter ? '<span class="dt-badge">Starter</span>' : '<span class="dt-badge own">Eigenes</span>'}
+				${d.starter ? '<span class="dt-badge' + (d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
 				<span class="dt-text"><b>${esc(d.title)}</b><small>${esc(L.name)}</small>
 				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span><span title="Helden">★ ${v.stats.heroes}</span><span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
 				${v.ok ? "" : '<span class="dt-warn" title="' + esc(v.errors.join("\n")) + '">nicht spielbereit</span>'}`;
@@ -534,7 +534,7 @@
 			body.innerHTML = E.EDITIONS[S.edition].factions.map(f => {
 				const ds = decks.filter(d => d.faction === f);
 				if (!ds.length) return "";
-				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b>${d.starter ? "<small>Starterdeck</small>" : "<small>Eigenes Deck ★</small>"}</button>`).join("") + "</div>";
+				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b>${d.starter ? "<small>" + esc(d.flag || "Starterdeck") + "</small>" : "<small>Eigenes Deck ★</small>"}</button>`).join("") + "</div>";
 			}).join("") || '<p class="muted">Keine spielbereiten Decks in diesem Modus.</p>';
 			body.addEventListener("click", e => {
 				const b = e.target.closest(".rm-deck");

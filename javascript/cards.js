@@ -2234,7 +2234,7 @@ var default_cards = {
         "strength": "11",
         "ability": "hero",
         "filename": "hemdall",
-        "count": "1",
+        "count": "0",
         "quote": "When the time of the White Frost comes, Hemdall will sound the call for battle."
     },
     "sk_hjalmar": {

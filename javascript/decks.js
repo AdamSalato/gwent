@@ -1,7 +1,8 @@
 // Base Decks: ein Starterdeck pro Fraktion (Classic)
 var default_decks = [
 	{
-		"title": "Base Deck",
+		"title": "NR Soldier Spy",
+		"flag": "Base Deck",
 		"description": "Bündnis-Einheiten (Blue Stripes, Crinfrid), Katapulte und drei Spione für Kartenvorteil – Foltest, Sohn von Medell.",
 		"leader": "nr_foltest_son_of_medell",
 		"faction": "realms",
@@ -113,7 +114,8 @@ var default_decks = [
 		]
 	},
 	{
-		"title": "Base Deck",
+		"title": "NG Spy",
+		"flag": "Base Deck",
 		"description": "Spione und Heiler: Vattier, Stefan Skellen und Shilard bringen Extrakarten, Menno holt Einheiten zurück, Letho und zwei Scorch sorgen für Druck – Emhyr stiehlt eine Einheit aus dem gegnerischen Friedhof.",
 		"leader": "ne_emhyr_relentless",
 		"faction": "nilfgaard",
@@ -209,7 +211,8 @@ var default_decks = [
 		]
 	},
 	{
-		"title": "Base Deck",
+		"title": "MO Monster Spawn",
+		"flag": "Base Deck",
 		"description": "Schwarm-Deck: Arachas, Vampire und Crones rufen sich gegenseitig aufs Feld – Eredin verdoppelt die Nahkampfreihe.",
 		"leader": "mo_eredin_commander",
 		"faction": "monsters",
@@ -321,7 +324,8 @@ var default_decks = [
 		]
 	},
 	{
-		"title": "Base Deck",
+		"title": "SC Spawn Heal",
+		"flag": "Base Deck",
 		"description": "Zwerge, Havekar-Heiler und -Schmuggler rufen Verstärkung, dazu Eithné, Iorveth und weitere Helden – Francesca, die Gänseblume des Tals, zieht eine Extrakarte.",
 		"leader": "sc_francesca_daisy",
 		"faction": "scoiatael",
@@ -433,7 +437,8 @@ var default_decks = [
 		]
 	},
 	{
-		"title": "Base Deck",
+		"title": "SK Soldier",
+		"flag": "Base Deck",
 		"description": "An-Craite-Krieger, Schildmaiden und Langschiffe im Verbund, dazu Olaf, Hjalmar und drei Kommandantenhörner.",
 		"leader": "sk_crach_an_craite",
 		"faction": "skellige",
