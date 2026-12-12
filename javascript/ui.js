@@ -29,7 +29,6 @@
 				</div>
 			</div>
 			<div class="passed-badge">Gepasst</div>
-			<div class="emote-bubble"></div>
 		</div>`;
 	const BOARD_SKINS = ["nilfgaard", "monsters", "scoiatael", "realms", "skellige"];
 	// Fahne mit Gesamtstärke und gewonnenen Runden (in Fraktionsfarbe)
@@ -56,7 +55,7 @@
 					<aside class="col-left">
 						${PANEL("op")}
 						${BANNER("op")}
-						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div></div>
+						<div class="weather-zone"><span class="wz-label">Wetter</span><div class="wz-cards"></div><div class="wz-emote op"></div><div class="wz-emote me"></div></div>
 						${BANNER("me")}
 						${PANEL("me")}
 					</aside>
@@ -81,6 +80,7 @@
 					</aside>
 				</div>
 				<div class="banner"><div class="banner-inner"><img alt=""><span></span></div></div>
+				<div class="turnflash"><span></span></div>
 				<div class="played"></div>
 				<div class="modal hidden"><div class="modal-box"><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
 				<div class="endscreen hidden"></div>
@@ -543,6 +543,7 @@
 			} else if (co) co.remove();
 			ban.querySelector(".ptotal span").textContent = g.total(p);
 			pan.classList.toggle("passed", pl.passed && s.phase === "play");
+			this.$(".rows-" + side).classList.toggle("passed", pl.passed && s.phase === "play");
 			pan.classList.toggle("turn", s.cur === p);
 			pan.style.setProperty("--fc", (root.FACTIONS[pl.faction] || {}).color || "#999");
 			// Anführer
@@ -1462,16 +1463,19 @@
 					this.hideWaiting();
 					this.render();
 					const mine = d.p === this.local && !this.spectate;
-					this.$(".turn-label").textContent = this.spectate ? g.name(d.p) + " ist am Zug" : mine ? "Dein Zug" : "Gegner ist am Zug";
+					const otherPassed = g.s.players[1 - d.p].passed;
+					this.$(".turn-label").textContent = this.spectate ? g.name(d.p) + " ist am Zug" : mine ? (otherPassed ? "Dein Zug – Gegner hat gepasst" : "Dein Zug") : (otherPassed ? "Gegner ist am Zug – du hast gepasst" : "Gegner ist am Zug");
 					this.$(".midline").classList.toggle("mine", mine);
 					if (this.lastTurnBanner !== d.p) S.play(mine ? "turn_me" : "turn_op");
 					if (d.first) await this.banner(this.spectate ? g.name(d.p) + " beginnt" : mine ? "Du beginnst" : "Der Gegner beginnt", "images/icons/notif_" + (mine ? "me" : "op") + "_turn.png", 0.8);
+					else if (this.lastTurnBanner !== d.p) this.turnFlash(this.spectate ? g.name(d.p) + " ist am Zug" : mine ? "Du bist am Zug" : "Gegner ist am Zug", mine);
 					this.lastTurnBanner = d.p;
 					break;
 				}
 				case "pass":
 					this.render();
 					S.play("pass");
+					root.Sound.fx && root.Sound.fx("stamp");
 					await this.banner(d.p === this.local && !this.spectate ? "Du hast gepasst" : g.name(d.p) + " hat gepasst", "images/icons/notif_round_passed.png", 0.8);
 					break;
 				case "roundEnd": {
@@ -1637,12 +1641,27 @@
 		showEmote(side, id) {
 			const text = EMOTES[id];
 			if (!text) return;
-			const b = this.$(".ppanel." + side + " .emote-bubble");
+			// Sprechblase groß im Wetterfeld: Gegner oben, eigene unten
+			const b = this.$(".wz-emote." + side);
 			b.textContent = text;
+			b.classList.remove("show");
+			void b.offsetWidth;
 			b.classList.add("show");
 			clearTimeout(b._t);
-			b._t = setTimeout(() => b.classList.remove("show"), 2600);
-			if (side === "op") root.Sound.play("card");
+			b._t = setTimeout(() => b.classList.remove("show"), 3200);
+			root.Sound.fx && root.Sound.fx("pop");
+		}
+		// Kurzer Hinweis in der Mitte bei Zugwechsel (blockiert das Spiel nicht)
+		turnFlash(text, mine) {
+			const f = this.$(".turnflash");
+			f.querySelector("span").textContent = text;
+			f.classList.toggle("mine", !!mine);
+			f.classList.remove("show");
+			void f.offsetWidth;
+			f.style.setProperty("--tf-dur", Math.max(0.5, 1.25 * this.speed) + "s");
+			f.classList.add("show");
+			clearTimeout(this.tfT);
+			this.tfT = setTimeout(() => f.classList.remove("show"), Math.max(500, 1250 * this.speed));
 		}
 		destroy() {
 			this.game = null;

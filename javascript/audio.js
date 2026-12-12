@@ -23,7 +23,7 @@
 				if (pr && pr.catch) pr.catch(() => {});
 			} catch (e) { /* ignorieren */ }
 		},
-		// Kurze, dezente Effekt-Sounds per Web Audio (ohne Dateien): whoosh, hit, orb, chime, zap, slash, fire
+		// Kurze, dezente Effekt-Sounds per Web Audio (ohne Dateien): whoosh, hit, orb, chime, zap, slash, fire, pop, stamp
 		fx(name, opts = {}) {
 			const st = root.Store.settings;
 			if (!st.sfx || !unlocked) return;
@@ -54,6 +54,8 @@
 					case "fire": nz(.3, "lowpass", 500, 1800, .7, .05, .6, .24); nz(.3, "bandpass", 1200, 400, 2, .08, .25, .2); break;
 					case "hit": tone("sine", 160, 60, .005, .7, .16); nz(.08, "highpass", 1800, 900, .7, .002, .35, .07); break;
 					case "orb": tone("sine", 520, 880, .04, .18, .22); nz(.22, "bandpass", 1500, 3000, 3, .05, .12, .16); break;
+					case "pop": tone("sine", 380, 900, .004, .22, .09); tone("triangle", 900, 1400, .004, .07, .06); break;
+					case "stamp": tone("sine", 120, 55, .003, .6, .22); nz(.1, "lowpass", 1200, 300, .7, .002, .4, .08); break;
 					case "chime": tone("sine", 1320, 1300, .005, .22, .5); tone("sine", 1980, 1960, .005, .1, .35); break;
 					case "zap": nz(.32, "highpass", 2500, 5000, .8, .003, .55, .3); tone("sawtooth", 140, 50, .003, .18, .25); break;
 					case "slash": nz(.12, "bandpass", 2600, 5200, 1.5, .01, .45, .1); setTimeout(() => Sound.fx("slash2", opts), 55); break;

@@ -523,9 +523,11 @@
 
 		async placeUnit(card, side, r, effects = true, opts = {}) {
 			const row = this.row(side, r);
-			row.cards.push(card);
-			card.holder = side;
-			card.pt = this.s.turn;
+			if (!opts.staged) {
+				row.cards.push(card);
+				card.holder = side;
+				card.pt = this.s.turn;
+			}
 			if (this.px && card.armor === undefined && this.D[card.key].armor) card.armor = this.D[card.key].armor;
 			const d = this.d(card);
 			if (this.ext && this.isU(card)) {
@@ -551,7 +553,7 @@
 				await this.log(d.name + " wurde gesperrt – Fähigkeit aufgehoben.");
 			}
 			this.recalc();
-			await this.fx("place", { uid: card.uid, side, r, from: opts.from });
+			if (!opts.staged) await this.fx("place", { uid: card.uid, side, r, from: opts.from });
 			if (effects && !card.locked) await this.onPlaced(card, side, r);
 			if (this.ext && effects && this.locate(card.uid)) await this.checkAmbush(card, side, r);
 			this.recalc();
@@ -636,13 +638,18 @@
 			if (!pulled.length) return;
 			await this.fx("anim", { uid: card.uid, name: "muster" });
 			await this.log("Sammeln: " + pulled.length + " weitere " + (pulled.length === 1 ? "Karte" : "Karten") + " von " + d.name + ".");
-			for (const c of pulled) {
+			const plan = pulled.map(c => {
 				const from = this.locate(c.uid).zone;
 				this.detach(c);
 				const cd = this.d(c);
-				const rr = this.rowsOf(cd).includes(r) ? r : this.rowsOf(cd)[0];
-				await this.placeUnit(c, side, rr, true, { from });
-			}
+				return { c, from, rr: this.rowsOf(cd).includes(r) ? r : this.rowsOf(cd)[0] };
+			});
+			// Alle gerufenen Karten gleichzeitig aufs Feld legen – die Reihe wird nur einmal neu sortiert
+			// (vorher kamen sie einzeln und die Reihe hat sich bei jeder Karte verschoben)
+			for (const x of plan) { this.row(side, x.rr).cards.push(x.c); x.c.holder = side; x.c.pt = this.s.turn; }
+			this.recalc();
+			await this.fx("place", { uid: plan[0].c.uid, side, r: plan[0].rr, from: plan[0].from, batch: plan.map(x => x.c.uid) });
+			for (const x of plan) if (this.locate(x.c.uid)) await this.placeUnit(x.c, side, x.rr, true, { from: x.from, staged: true });
 		}
 
 		async medic(side, srcCard) {
