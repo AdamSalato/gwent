@@ -6,7 +6,7 @@ Basiert auf [Gwent Classic](https://github.com/asundr/gwent-classic) (Version 3.
 ## Funktionen
 
 - **Zwei Spielmodi** (Umschalter im Hauptmenü):
-  - **Classic** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, 5 ausbalancierte Starterdecks (eins pro Fraktion)
+  - **Classic** – das Original aus The Witcher 3 inkl. *Herzen aus Stein* und *Blood & Wine*: 5 Fraktionen (Nördliche Königreiche, Nilfgaard, Monster, Scoia'tael, Skellige) + Neutrale, 22 Anführer, je ein „Base Deck“ pro Fraktion als Starterdeck
   - **Gwent Beta** – das eigenständige *GWENT: The Witcher Card Game* in der letzten Open-Beta-Version v0.9.24: 480 Karten + Tokens, 21 Anführer (als Einheit einmal pro Partie spielbar), Gold/Silber/Bronze (25–40 Karten, max. 4 Gold, 6 Silber, Bronze 3×), drei frei wählbare Reihen mit Positionen (max. 9 Einheiten), Gefahren & Segen pro Reihe, Rüstung, Sperre, Spionage, Überfall, Resilienz; Ziehen 10/2/1, Tauschen 3/1/1, Gleichstand = beide gewinnen die Runde; Kartentexte Deutsch oder Englisch (Einstellungen → Kartensprache); 5 Starterdecks
 - Starterdecks bleiben erhalten und können als Kopie bearbeitet werden; eigene Decks gehören jeweils zu einem Modus
 - **Gegen die KI** in drei Schwierigkeitsgraden (die KI simuliert jeden möglichen Zug und plant ihr Passen) – oder **KI gegen KI** zuschauen

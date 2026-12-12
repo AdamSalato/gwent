@@ -82,8 +82,8 @@
 				const L = (D[d.leader] || {}).name || "";
 				return {
 					ref: "starter:" + ed + ":" + i, starter: true, edition: ed,
-					title: (fac.short || d.faction) + (single ? "" : " " + roman[seen[d.faction] - 1]),
-					fullTitle: (fac.name || d.faction) + " – Starterdeck" + (single ? "" : " " + seen[d.faction]),
+					title: d.title || ((fac.short || d.faction) + (single ? "" : " " + roman[seen[d.faction] - 1])),
+					fullTitle: d.title ? d.title + " – " + (fac.name || d.faction) : (fac.name || d.faction) + " – Starterdeck" + (single ? "" : " " + seen[d.faction]),
 					description: d.description && d.description !== "TBD" ? d.description : "Classic-Starterdeck mit " + L.replace(/^[^-–:]+[-–:]\s*/, "") + ".",
 					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
 				};

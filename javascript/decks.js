@@ -1,89 +1,21 @@
-// Ein ausbalanciertes Starterdeck pro Fraktion (KI gegen KI: 47–54 % Siegquote)
+// Base Decks: ein Starterdeck pro Fraktion (Classic)
 var default_decks = [
 	{
-		"title": "Nördliche Königreiche – Belagerung",
-		"description": "Belagerungsmaschinen, Bündnis-Einheiten und Spione unter Foltest dem Belagerungsmeister.",
-		"leader": "nr_foltest_siegemaster",
+		"title": "Base Deck",
+		"description": "Bündnis-Einheiten (Blue Stripes, Crinfrid), Katapulte und drei Spione für Kartenvorteil – Foltest, Sohn von Medell.",
+		"leader": "nr_foltest_son_of_medell",
 		"faction": "realms",
 		"cards": [
 			[
-				"spe_horn",
+				"nr_blue_stripes_1",
 				1
 			],
 			[
-				"spe_decoy",
-				3
-			],
-			[
-				"spe_frost",
+				"nr_blue_stripes_2",
 				1
 			],
 			[
-				"spe_clear",
-				1
-			],
-			[
-				"ntr_ciri",
-				1
-			],
-			[
-				"ntr_geralt",
-				1
-			],
-			[
-				"nr_esterad",
-				1
-			],
-			[
-				"nr_natalis",
-				1
-			],
-			[
-				"nr_philippa",
-				1
-			],
-			[
-				"nr_vernon",
-				1
-			],
-			[
-				"nr_catapult_1",
-				1
-			],
-			[
-				"nr_catapult_2",
-				1
-			],
-			[
-				"ntr_triss",
-				1
-			],
-			[
-				"ntr_villen",
-				1
-			],
-			[
-				"ntr_yennefer",
-				1
-			],
-			[
-				"nr_ballista",
-				1
-			],
-			[
-				"ntr_olgierd",
-				1
-			],
-			[
-				"nr_siege_tower",
-				1
-			],
-			[
-				"nr_trebuchet",
-				1
-			],
-			[
-				"nr_trebuchet_1",
+				"nr_blue_stripes_3",
 				1
 			],
 			[
@@ -99,7 +31,7 @@ var default_decks = [
 				1
 			],
 			[
-				"nr_banner_nurse",
+				"nr_dijkstra",
 				1
 			],
 			[
@@ -107,23 +39,15 @@ var default_decks = [
 				1
 			],
 			[
-				"nr_blue_stripes_1",
+				"nr_thaler",
 				1
 			],
 			[
-				"nr_blue_stripes_2",
+				"nr_vernon",
 				1
 			],
 			[
-				"nr_blue_stripes_3",
-				1
-			],
-			[
-				"ntr_gaunter_odimm_darkness",
-				3
-			],
-			[
-				"nr_dijkstra",
+				"ntr_ciri",
 				1
 			],
 			[
@@ -135,7 +59,11 @@ var default_decks = [
 				1
 			],
 			[
-				"nr_thaler",
+				"ntr_gaunter_odimm_darkness",
+				3
+			],
+			[
+				"ntr_geralt",
 				1
 			],
 			[
@@ -143,67 +71,11 @@ var default_decks = [
 				1
 			],
 			[
+				"ntr_olgierd",
+				1
+			],
+			[
 				"ntr_roach",
-				1
-			]
-		]
-	},
-	{
-		"title": "Nilfgaard – Spione & Elite",
-		"description": "Starke Helden, Spione für Kartenvorteil und Bündnis-Einheiten unter Emhyr dem Unerbittlichen.",
-		"leader": "ne_emhyr_relentless",
-		"faction": "nilfgaard",
-		"cards": [
-			[
-				"spe_horn",
-				1
-			],
-			[
-				"spe_decoy",
-				3
-			],
-			[
-				"spe_scorch",
-				1
-			],
-			[
-				"spe_clear",
-				1
-			],
-			[
-				"ntr_ciri",
-				1
-			],
-			[
-				"ntr_geralt",
-				1
-			],
-			[
-				"ne_black_archer",
-				1
-			],
-			[
-				"ne_black_archer_1",
-				1
-			],
-			[
-				"ne_heavy_zerri",
-				1
-			],
-			[
-				"ne_menno",
-				1
-			],
-			[
-				"ne_moorvran",
-				1
-			],
-			[
-				"ne_stefan",
-				1
-			],
-			[
-				"ne_shilard",
 				1
 			],
 			[
@@ -215,82 +87,6 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_olgierd",
-				1
-			],
-			[
-				"ne_young_emissary_1",
-				1
-			],
-			[
-				"ne_young_emissary_2",
-				1
-			],
-			[
-				"ntr_gaunter_odimm_darkness",
-				3
-			],
-			[
-				"ne_vattier",
-				1
-			],
-			[
-				"ne_impera_brigade_1",
-				1
-			],
-			[
-				"ne_impera_brigade_2",
-				1
-			],
-			[
-				"ne_impera_brigade_3",
-				1
-			],
-			[
-				"ne_impera_brigade_4",
-				1
-			],
-			[
-				"ntr_dandelion",
-				1
-			],
-			[
-				"ntr_gaunter_odimm",
-				1
-			],
-			[
-				"ne_archer_support",
-				1
-			],
-			[
-				"ne_archer_support_1",
-				1
-			],
-			[
-				"ntr_mysterious_elf",
-				1
-			],
-			[
-				"ne_siege_support",
-				1
-			],
-			[
-				"ntr_roach",
-				1
-			],
-			[
-				"ne_tibor",
-				1
-			]
-		]
-	},
-	{
-		"title": "Monster – Schwarm",
-		"description": "Sammel-Einheiten (Arachas, Vampire, Hexen) und Verbrennen unter Eredin, Bringer des Todes.",
-		"leader": "mo_eredin_bringer_of_death",
-		"faction": "monsters",
-		"cards": [
-			[
 				"spe_horn",
 				1
 			],
@@ -299,19 +95,67 @@ var default_decks = [
 				1
 			],
 			[
-				"spe_scorch",
+				"nr_banner_nurse",
 				1
 			],
 			[
-				"spe_clear",
+				"nr_catapult_1",
 				1
 			],
 			[
-				"spe_fog",
+				"nr_catapult_2",
 				1
 			],
 			[
-				"spe_rain",
+				"spe_frost",
+				1
+			]
+		]
+	},
+	{
+		"title": "Base Deck",
+		"description": "Spione und Heiler: Vattier, Stefan Skellen und Shilard bringen Extrakarten, Menno holt Einheiten zurück, Letho und zwei Scorch sorgen für Druck – Emhyr stiehlt eine Einheit aus dem gegnerischen Friedhof.",
+		"leader": "ne_emhyr_relentless",
+		"faction": "nilfgaard",
+		"cards": [
+			[
+				"ne_archer_support",
+				1
+			],
+			[
+				"ne_black_archer",
+				1
+			],
+			[
+				"ne_black_archer_1",
+				1
+			],
+			[
+				"ne_menno",
+				1
+			],
+			[
+				"ne_nauzicaa_1",
+				1
+			],
+			[
+				"ne_nauzicaa_2",
+				1
+			],
+			[
+				"ne_nauzicaa_3",
+				1
+			],
+			[
+				"ne_shilard",
+				1
+			],
+			[
+				"ne_stefan",
+				1
+			],
+			[
+				"ne_vattier",
 				1
 			],
 			[
@@ -319,27 +163,19 @@ var default_decks = [
 				1
 			],
 			[
+				"ntr_gaunter_odimm",
+				1
+			],
+			[
+				"ntr_gaunter_odimm_darkness",
+				3
+			],
+			[
 				"ntr_geralt",
 				1
 			],
 			[
-				"mo_kayran",
-				1
-			],
-			[
-				"mo_arachas_behemoth",
-				1
-			],
-			[
-				"mo_witch_velen",
-				1
-			],
-			[
-				"mo_witch_velen_1",
-				1
-			],
-			[
-				"mo_witch_velen_2",
+				"ntr_mysterious_elf",
 				1
 			],
 			[
@@ -347,9 +183,37 @@ var default_decks = [
 				1
 			],
 			[
-				"mo_katakan",
+				"ntr_roach",
 				1
 			],
+			[
+				"ntr_villen",
+				1
+			],
+			[
+				"ntr_yennefer",
+				1
+			],
+			[
+				"spe_horn",
+				1
+			],
+			[
+				"spe_scorch",
+				2
+			],
+			[
+				"ne_letho",
+				1
+			]
+		]
+	},
+	{
+		"title": "Base Deck",
+		"description": "Schwarm-Deck: Arachas, Vampire und Crones rufen sich gegenseitig aufs Feld – Eredin verdoppelt die Nahkampfreihe.",
+		"leader": "mo_eredin_commander",
+		"faction": "monsters",
+		"cards": [
 			[
 				"mo_arachas",
 				1
@@ -363,8 +227,8 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_gaunter_odimm_darkness",
-				3
+				"mo_arachas_behemoth",
+				1
 			],
 			[
 				"mo_bruxa",
@@ -383,39 +247,27 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_mysterious_elf",
+				"mo_katakan",
 				1
 			],
 			[
-				"mo_fiend",
+				"mo_kayran",
 				1
 			],
 			[
-				"ntr_roach",
+				"mo_toad",
 				1
 			],
 			[
-				"mo_ghoul",
-				1
-			]
-		]
-	},
-	{
-		"title": "Scoia’tael – Hinterhalt",
-		"description": "Viele Sammel-Einheiten, starke Helden und ein Fernkampf-Horn unter Francesca der Schönen.",
-		"leader": "sc_francesca_beautiful",
-		"faction": "scoiatael",
-		"cards": [
-			[
-				"spe_horn",
+				"mo_witch_velen",
 				1
 			],
 			[
-				"spe_decoy",
-				2
+				"mo_witch_velen_1",
+				1
 			],
 			[
-				"spe_scorch",
+				"mo_witch_velen_2",
 				1
 			],
 			[
@@ -423,7 +275,31 @@ var default_decks = [
 				1
 			],
 			[
+				"ntr_cow",
+				1
+			],
+			[
+				"ntr_dandelion",
+				1
+			],
+			[
+				"ntr_gaunter_odimm",
+				1
+			],
+			[
+				"ntr_gaunter_odimm_darkness",
+				3
+			],
+			[
 				"ntr_geralt",
+				1
+			],
+			[
+				"ntr_mysterious_elf",
+				1
+			],
+			[
+				"ntr_olgierd",
 				1
 			],
 			[
@@ -431,27 +307,7 @@ var default_decks = [
 				1
 			],
 			[
-				"sc_eithne",
-				1
-			],
-			[
-				"sc_iorveth",
-				1
-			],
-			[
-				"sc_isengrim",
-				1
-			],
-			[
-				"sc_saskia",
-				1
-			],
-			[
-				"sc_milva",
-				1
-			],
-			[
-				"sc_schirru",
+				"ntr_villen",
 				1
 			],
 			[
@@ -459,11 +315,47 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_villen",
+				"spe_scorch",
+				1
+			]
+		]
+	},
+	{
+		"title": "Base Deck",
+		"description": "Zwerge, Havekar-Heiler und -Schmuggler rufen Verstärkung, dazu Eithné, Iorveth und weitere Helden – Francesca, die Gänseblume des Tals, zieht eine Extrakarte.",
+		"leader": "sc_francesca_daisy",
+		"faction": "scoiatael",
+		"cards": [
+			[
+				"ntr_ciri",
+				1
+			],
+			[
+				"ntr_gaunter_odimm",
+				1
+			],
+			[
+				"ntr_gaunter_odimm_darkness",
+				3
+			],
+			[
+				"ntr_geralt",
+				1
+			],
+			[
+				"ntr_mysterious_elf",
 				1
 			],
 			[
 				"ntr_olgierd",
+				1
+			],
+			[
+				"ntr_villen",
+				1
+			],
+			[
+				"ntr_yennefer",
 				1
 			],
 			[
@@ -479,6 +371,18 @@ var default_decks = [
 				1
 			],
 			[
+				"sc_havekar_nurse",
+				1
+			],
+			[
+				"sc_havekar_nurse_1",
+				1
+			],
+			[
+				"sc_havekar_nurse_2",
+				1
+			],
+			[
 				"sc_havekar_support",
 				1
 			],
@@ -491,55 +395,67 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_gaunter_odimm_darkness",
-				3
+				"sc_milva",
+				1
+			],
+			[
+				"sc_saskia",
+				1
+			],
+			[
+				"sc_schirru",
+				1
+			],
+			[
+				"spe_horn",
+				1
+			],
+			[
+				"spe_scorch",
+				1
+			],
+			[
+				"sc_isengrim",
+				1
+			],
+			[
+				"sc_eithne",
+				1
+			],
+			[
+				"sc_iorveth",
+				1
+			],
+			[
+				"ntr_dandelion",
+				1
+			]
+		]
+	},
+	{
+		"title": "Base Deck",
+		"description": "An-Craite-Krieger, Schildmaiden und Langschiffe im Verbund, dazu Olaf, Hjalmar und drei Kommandantenhörner.",
+		"leader": "sk_crach_an_craite",
+		"faction": "skellige",
+		"cards": [
+			[
+				"ntr_ciri",
+				1
 			],
 			[
 				"ntr_gaunter_odimm",
 				1
 			],
 			[
-				"sc_elf_skirmisher",
-				1
-			],
-			[
-				"sc_elf_skirmisher_1",
-				1
-			],
-			[
-				"sc_elf_skirmisher_2",
-				1
-			],
-			[
-				"ntr_mysterious_elf",
-				1
-			]
-		]
-	},
-	{
-		"title": "Skellige – An Craite",
-		"description": "Schlankes Deck mit An-Craite-Kriegern, Schildmaiden und Langschiffen unter Crach an Craite.",
-		"leader": "sk_crach_an_craite",
-		"faction": "skellige",
-		"cards": [
-			[
-				"spe_decoy",
-				2
-			],
-			[
-				"ntr_ciri",
-				1
+				"ntr_gaunter_odimm_darkness",
+				3
 			],
 			[
 				"ntr_geralt",
 				1
 			],
 			[
-				"sk_olaf",
-				1
-			],
-			[
-				"sk_cerys",
+				"ntr_mysterious_elf",
 				1
 			],
 			[
@@ -547,31 +463,31 @@ var default_decks = [
 				1
 			],
 			[
+				"ntr_yennefer",
+				1
+			],
+			[
+				"sk_birna",
+				1
+			],
+			[
+				"sk_cerys",
+				1
+			],
+			[
 				"sk_craite_warrior_1",
-				1
-			],
-			[
-				"sk_craite_warrior_2",
-				1
-			],
-			[
-				"sk_craite_warrior_3",
-				1
+				3
 			],
 			[
 				"sk_dimun_pirate",
 				1
 			],
 			[
-				"ntr_olgierd",
-				1
+				"sk_light_longship",
+				3
 			],
 			[
-				"sk_war_longship_1",
-				1
-			],
-			[
-				"sk_war_longship_2",
+				"sk_olaf",
 				1
 			],
 			[
@@ -587,26 +503,17 @@ var default_decks = [
 				1
 			],
 			[
-				"ntr_gaunter_odimm_darkness",
+				"spe_horn",
 				3
 			],
 			[
-				"sk_light_longship",
-				3
-			],
-			[
-				"sk_birna",
+				"ntr_olgierd",
 				1
 			],
 			[
-				"ntr_mysterious_elf",
-				1
-			],
-			[
-				"ntr_roach",
+				"sk_hjalmar",
 				1
 			]
 		]
 	}
 ];
-
