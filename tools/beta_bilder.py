@@ -118,7 +118,7 @@ MAP = {
 "131101": "Monster/202606_Eredin_Br\u00e9acc_Glas.jpg",
 "131102": "Monster/131102_Geels.jpg",
 "132101": "Northern_Realms/132101_Draug.jpg",
-"132102": "Monster/201781_Imlerith.jpg",
+"132102": "Monster/132102_Imleriths_Wrath.jpg",
 "132103": "Monster/202706_Woodland_Spirit.jpg",
 "132104": "Monster/132104_Caranthir_Ar-Feiniel.jpg",
 "132105": "Neutral/132105_Avallach.jpg",
