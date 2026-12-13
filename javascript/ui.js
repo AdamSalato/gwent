@@ -605,7 +605,8 @@
 			if (card.amb && card.holder !== this.local && !this.spectate) return;
 			const d = E.DEFS[card.key];
 			const ov = h('<div class="detail-ov"><div class="detail-box"></div></div>');
-			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked, premium: !!(root.Premium && root.Premium.forCard(card, d)) }));
+			const beta = d.beta && card.base !== undefined;
+			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") || beta ? card.power : undefined, base: beta ? card.base : undefined, armor: beta ? card.armor : undefined, locked: card.locked, premium: !!(root.Premium && root.Premium.forCard(card, d)) }));
 			ov.addEventListener("click", () => ov.remove());
 			this.el.appendChild(ov);
 		}
