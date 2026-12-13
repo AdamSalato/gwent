@@ -30,7 +30,7 @@ jobs:
           pip install pillow
           python tools/make_thumbs.py
       - name: Unnötiges aus dem Upload entfernen
-        run: rm -rf .git .github tools images/lg
+        run: rm -rf .git .github tools legacy images/lg
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -45,3 +45,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          # Mit den Premium-Videos ist die Seite mehrere hundert MB groß – das Synchronisieren dauert länger als die Standard-10-Minuten
+          timeout: 1800000

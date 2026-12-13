@@ -88,10 +88,6 @@ Kartenschlüssel stehen in `javascript/cards.js` (Classic) bzw. `javascript/card
 
 Eigene Decks, Einstellungen und Statistiken werden im Browser (localStorage) gespeichert.
 
-## Legacy: Classic Plus und Novigrad Tavern Version
-
-Beide Modi sind nicht mehr wählbar. Karten, Startdecks und die nur dort genutzten Artworks liegen unter `legacy/classic-plus/` und `legacy/novigrad-tavern/` (jeweils mit README und JSON). Der zugehörige Regelcode in `javascript/gwent.js` ist noch enthalten, wird aber nicht mehr geladen bzw. ausgeführt.
-
 ## Bilder für Gwent Beta
 
 Die Kartenbilder für den Beta-Modus kommen aus dem Ordner `gwentCardImages` (Zuordnung über Karten-ID bzw. Namen). Einmalig im Projektordner ausführen – das Skript kopiert sie verkleinert nach `images/beta/<ID>.jpg` (mit Pillow auf 400 px Breite, sonst unverändert):
@@ -104,7 +100,7 @@ Kartendaten: `javascript/cards_beta.js` (aus gwent-data-release, Tag v0.9.24, in
 
 ## Premium-Karten (animiert, Gwent Beta)
 
-Die animierten Premium-Versionen werden von gwent.one geladen, mit ffmpeg verkleinert (300 px, VP9) und unter `images/premium/<ID>.webm` gespeichert. `images/premium/index.json` listet, welche Karten eine Premium-Version haben:
+Die animierten Premium-Versionen werden von gwent.one geladen, mit ffmpeg verkleinert (270 px, VP9, 24 fps) und unter `images/premium/<ID>.webm` gespeichert. `images/premium/index.json` listet, welche Karten eine Premium-Version haben:
 
 ```bash
 sudo apt install ffmpeg            # einmalig

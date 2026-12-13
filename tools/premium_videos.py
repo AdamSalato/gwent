@@ -9,12 +9,14 @@ Aufruf im Projektordner:
     python3 tools/premium_videos.py                # alle Beta-Karten
     python3 tools/premium_videos.py 142103 200166  # nur bestimmte Karten-IDs
 Optionen:
-    --breite 300    Breite der Videos in Pixel (Standard 300; Original 568)
-    --crf 42        VP9-Qualität, höher = kleiner (Standard 42; sinnvoll 34–48)
+    --breite 270    Breite der Videos in Pixel (Standard 270; Original 568)
+    --crf 45        VP9-Qualität, höher = kleiner (Standard 45; sinnvoll 34–48)
+    --fps 24        Bildrate (Standard 24; Original ca. 30)
     --original      Videos unverändert speichern (ca. 5 MB pro Karte!)
     --neu           vorhandene Videos erneut laden/umwandeln
     --nur-index     nichts laden, nur index.json aus den vorhandenen Dateien erzeugen
     --umwandeln     bereits geladene Original-Videos (> 1,5 MB) nachträglich verkleinern
+    --alle          mit --umwandeln: alle vorhandenen Videos neu verkleinern (ohne neuen Download)
 
 ffmpeg wird benötigt (Pop!_OS/Ubuntu: sudo apt install ffmpeg). Ohne ffmpeg werden die
 Originale gespeichert – dann aber nicht ins Repository hochladen (GitHub-Pages-Limit 1 GB).
@@ -66,8 +68,8 @@ def download(vid, dest):
     return False
 
 
-def convert(src, dest, width, crf):
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-vf", f"scale={width}:-2",
+def convert(src, dest, width, crf, fps=24):
+    cmd = ["ffmpeg", "-v", "error", "-y", "-i", src, "-an", "-vf", f"fps={fps},scale={width}:-2",
            "-c:v", "libvpx-vp9", "-b:v", "0", "-crf", str(crf), "-row-mt", "1",
            "-deadline", "good", "-cpu-used", "4", dest]
     return subprocess.run(cmd).returncode == 0 and os.path.exists(dest)
@@ -87,7 +89,7 @@ def main():
         if name in args:
             i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
         return default
-    width = int(opt("--breite", 300)); crf = int(opt("--crf", 42))
+    width = int(opt("--breite", 270)); crf = int(opt("--crf", 45)); fps = int(opt("--fps", 24))
     flags = {a for a in args if a.startswith("--")}
     wanted = [a for a in args if not a.startswith("--")]
     os.makedirs(OUT, exist_ok=True)
@@ -97,15 +99,16 @@ def main():
     if "--umwandeln" in flags:
         if not ff:
             sys.exit("ffmpeg fehlt: sudo apt install ffmpeg")
-        big = sorted(f for f in os.listdir(OUT) if f.endswith(".webm") and os.path.getsize(os.path.join(OUT, f)) > 1_500_000)
+        limit = 0 if "--alle" in flags else 1_500_000
+        big = sorted(f for f in os.listdir(OUT) if f.endswith(".webm") and os.path.getsize(os.path.join(OUT, f)) > limit)
         print(f"{len(big)} Videos verkleinern …")
         tmp = tempfile.mkdtemp(prefix="gwent_premium_")
         try:
             for n, f in enumerate(big, 1):
                 src = os.path.join(OUT, f); dst = os.path.join(tmp, f)
-                if convert(src, dst, width, crf):
+                if convert(src, dst, width, crf, fps):
                     before = os.path.getsize(src); shutil.move(dst, src)
-                    print(f"[{n}/{len(big)}] {f}: {before / 1e6:.1f} MB → {os.path.getsize(src) / 1e3:.0f} kB")
+                    print(f"[{n}/{len(big)}] {f}: {before / 1e3:.0f} kB → {os.path.getsize(src) / 1e3:.0f} kB")
                 else:
                     print(f"[{n}/{len(big)}] {f}: ffmpeg-Fehler")
         except KeyboardInterrupt:
@@ -133,7 +136,7 @@ def main():
                 miss += 1; print(f"[{n}/{len(todo)}] {cid}: keine Premium-Version"); continue
             if keep:
                 shutil.move(raw, dest)
-            elif not convert(raw, dest, width, crf):
+            elif not convert(raw, dest, width, crf, fps):
                 print(f"[{n}/{len(todo)}] {cid}: ffmpeg-Fehler"); continue
             ok += 1
             print(f"[{n}/{len(todo)}] {cid}: {os.path.getsize(dest) / 1e3:.0f} kB" + (f" (Quelle {got})" if got != cid else ""))

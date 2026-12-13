@@ -2441,5 +2441,5 @@ var card_aliases = {
 };
 
 
-// Klassische Karten (die Novigrad Tavern Version liegt in cards_nt.js)
+// Klassische Karten
 var card_dict = default_cards;
