@@ -1472,7 +1472,8 @@
 					this.$(".midline").classList.toggle("mine", mine);
 					if (this.lastTurnBanner !== d.p) S.play(mine ? "turn_me" : "turn_op");
 					if (d.first) await this.banner(this.spectate ? g.name(d.p) + " beginnt" : mine ? "Du beginnst" : "Der Gegner beginnt", "images/icons/notif_" + (mine ? "me" : "op") + "_turn.png", 0.8);
-					else if (this.lastTurnBanner !== d.p) this.turnFlash(this.spectate ? g.name(d.p) + " ist am Zug" : mine ? "Du bist am Zug" : "Gegner ist am Zug", mine);
+					// Mitte-Hinweis nur, wenn man selbst dran ist (bzw. beim Zuschauen) – nicht nach dem eigenen Zug
+					else if (this.lastTurnBanner !== d.p && (mine || this.spectate)) this.turnFlash(this.spectate ? g.name(d.p) + " ist am Zug" : "Du bist am Zug", mine);
 					this.lastTurnBanner = d.p;
 					break;
 				}
