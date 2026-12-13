@@ -264,10 +264,15 @@
 			if (this.onBoard(t)) { const b = t.power; t.power += n; if (!o.noShot) await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " boosted by ") + n + T(" verbessert", "") + " (" + b + " → " + t.power + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined }); await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 			else t.power += n;
 		}
-		async strengthen(t, n) {
+		async strengthen(t, n, src) {
 			if (!t || n <= 0) return;
+			const on = this.onBoard(t);
+			if (on && src && src.uid !== undefined && src.uid !== t.uid) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
 			t.base += n; t.power += n;
-			if (this.onBoard(t)) { await this.fx("anims", { uids: [t.uid], name: "horn" }); await this.emit("powerChanged", { card: t, delta: n }); }
+			if (on) {
+				await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " strengthened by ") + n + T(" gekräftigt", "") + " (" + T("Basis ", "base ") + (t.base - n) + " → " + t.base + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined });
+				await this.fx("anims", { uids: [t.uid], name: "horn" }); await this.emit("powerChanged", { card: t, delta: n });
+			}
 		}
 		async weaken(t, n) {
 			if (!t || n <= 0) return;

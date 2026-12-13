@@ -1318,3 +1318,4 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .card-info .pw-stats b { font-size: 20px; line-height: 1.1; }
 .card-info .pw-stats b.up { color: var(--good, #7ee07e); }
 .card-info .pw-stats b.down { color: var(--bad, #ff7a6b); }
+.card-info .pw-stats .pw-of { font-style: normal; font-size: 12px; opacity: .6; margin-left: 1px; }

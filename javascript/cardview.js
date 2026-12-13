@@ -143,7 +143,7 @@
 		}
 		let ab = d.type === "unit" && !d.beta ? abilityIconName(mainAbility(d)) : null;
 		if (!ab && d.type === "unit" && d.px && root.PX_ICON) ab = root.PX_ICON[d.px[0].fx] || null;
-		if (!ab && d.type === "unit" && d.armor) ab = "shield";
+		if (!ab && d.type === "unit" && d.armor && !d.beta) ab = "shield";
 		if (ab) html += '<div class="ab" style="background-image:url(' + icon("card_ability_" + ab) + ')"></div>';
 		if (d.type === "unit" && d.abilities.length > 1) {
 			const ab2 = abilityIconName(d.abilities[d.abilities.length - 2]);
@@ -230,13 +230,13 @@
 		const f = root.FACTIONS[d.faction];
 		info.innerHTML = '<h3>' + esc(d.name) + '</h3><div class="sub">' + esc(typeLine(d)) +
 			(isUnitLike(d) && d.beta ? '' : d.type === "unit" ? ' · Stärke ' + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") : "") +
-			(d.beta ? (isUnitLike(d) ? " · " + L("Stärke ", "Power ") + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") + (d.armor ? " · " + L("Rüstung ", "Armor ") + d.armor : "") : "") : (f ? ' · <span style="color:' + f.color + '">' + esc(f.short) + "</span>" : d.neutral ? " · Neutral" : "")) + "</div>" +
+			(d.beta ? (isUnitLike(d) ? " · " + L("Stärke ", "Power ") + d.base + (opts.power !== undefined && opts.power !== d.base ? ' → <b class="' + (opts.power > d.base ? "up" : "down") + '">' + opts.power + "</b>" : "") + (d.armor && opts.armor === undefined ? " · " + L("Rüstung ", "Armor ") + d.armor : "") : "") : (f ? ' · <span style="color:' + f.color + '">' + esc(f.short) + "</span>" : d.neutral ? " · Neutral" : "")) + "</div>" +
 			// Beta im Spiel: aktuelle Stärke, aktuelle Basisstärke und Original-Basisstärke getrennt anzeigen
 			(d.beta && isUnitLike(d) && opts.base !== undefined ? '<div class="pw-stats">' +
 				'<span><small>' + L("Stärke", "Power") + '</small><b class="' + (opts.power > opts.base ? "up" : opts.power < opts.base ? "down" : "") + '">' + opts.power + "</b></span>" +
 				'<span><small>' + L("Basisstärke", "Base power") + '</small><b class="' + (opts.base > d.base ? "up" : opts.base < d.base ? "down" : "") + '">' + opts.base + "</b></span>" +
 				'<span><small>' + L("Original", "Original") + "</small><b>" + d.base + "</b></span>" +
-				(opts.armor ? '<span><small>' + L("Rüstung", "Armor") + "</small><b>" + opts.armor + "</b></span>" : "") + "</div>" : "") +
+				(opts.armor || d.armor ? '<span><small>' + L("Rüstung", "Armor") + '</small><b class="' + ((opts.armor || 0) < (d.armor || 0) ? "down" : (opts.armor || 0) > (d.armor || 0) ? "up" : "") + '">' + (opts.armor || 0) + (d.armor ? '<i class="pw-of">/' + d.armor + "</i>" : "") + "</b></span>" : "") + "</div>" : "") +
 			(opts.locked ? '<div class="fx-line warn"><img class="fx-icon" src="' + icon("card_ability_lock") + '"><div><b>Gesperrt</b><span>Die Fähigkeiten dieser Karte wirken nicht.</span></div></div>' : "") +
 			effectsHTML(d);
 		wrap.appendChild(info);
