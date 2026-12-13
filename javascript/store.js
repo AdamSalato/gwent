@@ -67,7 +67,7 @@
 					ref: "starter:beta:" + i, starter: true, edition: "beta", flag: d.flag || "",
 					title: en ? d.titleEn || d.title : d.title, fullTitle: (en ? d.titleEn || d.title : d.title) + " (" + ((root.FACTIONS || {})[d.faction] || {}).short + ")",
 					description: (en ? d.descriptionEn || d.description : d.description) + (en ? " Leader: " : " Anführer: ") + ((D[d.leader] || {}).name || "") + ".",
-					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
+					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards), guide: d.guide || null
 				}));
 			}
 			const D = E.defsOf(ed);
@@ -87,7 +87,7 @@
 					flag: d.flag || "",
 					fullTitle: d.title ? d.title + " – " + (fac.name || d.faction) : (fac.name || d.faction) + " – Starterdeck" + (single ? "" : " " + seen[d.faction]),
 					description: d.description && d.description !== "TBD" ? d.description : "Classic-Starterdeck mit " + L.replace(/^[^-–:]+[-–:]\s*/, "") + ".",
-					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)
+					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards), guide: d.guide || null
 				};
 			});
 		},
