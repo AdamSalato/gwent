@@ -314,22 +314,9 @@
 				${d.description && d.description !== "TBD" ? `<div class="dd-row"><b>Spielstil</b><p>${esc(d.description.replace(/^.*Playstyle:\s*/i, ""))}</p></div>` : ""}
 				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span><span><b>${v.stats.heroes}</b>Helden</span><span><b>${v.stats.strength}</b>Stärke</span></div>
 				${v.ok ? "" : `<div class="dd-err">⚠ ${esc(v.errors.join(" · "))}</div>`}
-				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button>${d.guide ? '<button type="button" class="btn small" id="dd-guide">📖 Guide</button>' : ""}</div>`;
+				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button></div>`;
 			$("#dd-edit").onclick = () => { this.show("deck"); this.builder.open(d.ref); };
 			$("#dd-cards").onclick = () => this.showDeckCards(d);
-			if (d.guide) $("#dd-guide").onclick = () => this.showGuide(d);
-		},
-		// Kurzer Spielguide zu einem Base Deck: Plan, Mulligan, Finisher, Tipps
-		guideHTML(g) {
-			const row = (ic, t, v) => v ? `<div class="gd-row"><span class="gd-ic">${ic}</span><div><b>${t}</b><p>${esc(v)}</p></div></div>` : "";
-			return row("🎯", "Spielplan", g.plan) + row("🔄", "Mulligan", g.mulligan) + row("🏁", "Finisher", g.finisher) + row("💡", "Beachten", g.tips);
-		},
-		showGuide(d) {
-			if (!d || !d.guide) return;
-			const body = document.createElement("div");
-			body.className = "deck-guide";
-			body.innerHTML = this.guideHTML(d.guide);
-			this.dialog("Guide – " + d.title, body, [{ label: "Schließen" }]);
 		},
 		showDeckCards(d) {
 			const wrap = document.createElement("div");

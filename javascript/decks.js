@@ -3,7 +3,6 @@ var default_decks = [
 	{
 		"title": "NR Soldier Spy",
 		"flag": "Base Deck",
-		"guide": {"plan": "Starke Nahkampf- und Fernkampf-Einheiten mit Bündnissen (Blue Stripes, Crinfrid), dazu Spione für Kartenvorteil.", "mulligan": "2 Karten tauschen: einzelne Gaunter-Dunkelheit oder Medic gegen Bündnis-Einheiten.", "finisher": "Gaunter O'Dimm ruft alle Dunkelheiten; Foltest vernichtet die stärkste gegnerische Fernkampf-Einheit, wenn die Reihe 10+ Stärke hat.", "tips": "Spione (Dijkstra, Stennis, Thaler) in Runde 1 spielen, damit du die längere Hand hast."},
 		"description": "Bündnis-Einheiten (Blue Stripes, Crinfrid), Katapulte und drei Spione für Kartenvorteil – Foltest, Sohn von Medell.",
 		"leader": "nr_foltest_son_of_medell",
 		"faction": "realms",
@@ -117,7 +116,6 @@ var default_decks = [
 	{
 		"title": "NG Spy",
 		"flag": "Base Deck",
-		"guide": {"plan": "Spionage und Kartenvorteil: Vattier, Shilard, Stefan Skellen und Menno ziehen Karten, Emhyr nimmt eine Einheit vom gegnerischen Friedhof auf die Hand.", "mulligan": "Spione behalten, Dunkelheiten und einzelne Bogenschützen tauschen.", "finisher": "Versengen gegen die stärkste Reihe, Horn auf die Nauzicaa-Reiter.", "tips": "Runde 1 mit Spionen ziehen und bei Vorsprung früh passen."},
 		"description": "Spione und Heiler: Vattier, Stefan Skellen und Shilard bringen Extrakarten, Menno holt Einheiten zurück, Letho und zwei Scorch sorgen für Druck – Emhyr stiehlt eine Einheit aus dem gegnerischen Friedhof.",
 		"leader": "ne_emhyr_relentless",
 		"faction": "nilfgaard",
@@ -215,7 +213,6 @@ var default_decks = [
 	{
 		"title": "MO Monster Spawn",
 		"flag": "Base Deck",
-		"guide": {"plan": "Sammeln-Deck: Krabbspinnen, Vampire und Weiber rufen sich gegenseitig – mit einer Karte viele Einheiten.", "mulligan": "Nur je eine Karte jeder Gruppe behalten, Kopien tauschen (sie kommen von allein).", "finisher": "Eredin verdoppelt deine Nahkampfreihe (nicht mit Horn dort) – dort die Vampire sammeln; Versengen gegen große Gegner.", "tips": "Krabbspinnen-Koloss ruft Krabbspinnen, nicht umgekehrt – den Koloss zuerst spielen."},
 		"description": "Schwarm-Deck: Arachas, Vampire und Crones rufen sich gegenseitig aufs Feld – Eredin verdoppelt die Nahkampfreihe.",
 		"leader": "mo_eredin_commander",
 		"faction": "monsters",
@@ -329,7 +326,6 @@ var default_decks = [
 	{
 		"title": "SC Spawn Heal",
 		"flag": "Base Deck",
-		"guide": {"plan": "Agile Einheiten und Heiler: Havekar-Heiler bringen Einheiten vom Friedhof zurück, Zwergen-Plänkler rufen sich.", "mulligan": "Plänkler und Heiler behalten, Schmuggler tauschen.", "finisher": "Eithné, Iorveth und Saesenthessis in Runde 3, Horn auf die volle Reihe.", "tips": "Francesca: Gänseblümchen zieht beim Start eine Karte mehr – Kartenvorteil nutzen und Runde 1 knapp halten."},
 		"description": "Zwerge, Havekar-Heiler und -Schmuggler rufen Verstärkung, dazu Eithné, Iorveth und weitere Helden – Francesca, die Gänseblume des Tals, zieht eine Extrakarte.",
 		"leader": "sc_francesca_daisy",
 		"faction": "scoiatael",
@@ -443,7 +439,6 @@ var default_decks = [
 	{
 		"title": "SK Soldier",
 		"flag": "Base Deck",
-		"guide": {"plan": "Klan-Krieger mit Hörnern: Cerys ruft Schildmaiden, Birna und Hjalmar bringen Wert.", "mulligan": "Hörner und Krieger behalten, dritte Langschiffe tauschen.", "finisher": "Hörner auf die stärkste Reihe in Runde 3; Crach mischt Friedhöfe zurück ins Deck.", "tips": "Olaf und Hjalmar spät spielen, damit Versengen sie nicht trifft."},
 		"description": "An-Craite-Krieger, Schildmaiden und Langschiffe im Verbund, dazu Olaf, Hjalmar und drei Kommandantenhörner.",
 		"leader": "sk_crach_an_craite",
 		"faction": "skellige",

@@ -1310,12 +1310,3 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 @media (hover: none) { .lrow .prem { width: 26px; height: 26px; } .lrow.pr { grid-template-columns: 34px 26px 1fr 22px 26px 26px 26px; } }
 .card.facedown video.pv { display: none; }
 
-/* ---------- Deck-Guide (Base Decks) ---------- */
-.deck-guide { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
-.deck-guide .gd-row { display: flex; gap: 10px; align-items: flex-start; }
-.deck-guide .gd-ic { font-size: 18px; line-height: 1.2; width: 24px; text-align: center; flex: none; }
-.deck-guide b { display: block; color: var(--gold, #e6c66e); font-size: 13px; margin-bottom: 2px; }
-.deck-guide p { margin: 0; font-size: 13px; line-height: 1.45; opacity: .92; }
-.deck-guide.inline { grid-column: 1 / -1; margin: 0 0 6px 0; padding: 10px 12px; border-radius: 8px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line, rgba(255,255,255,.12)); max-width: none; }
-.load-item .li-guide { margin-left: auto; flex: none; font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(230, 198, 110, .45); color: #f1dca0; background: rgba(0, 0, 0, .25); cursor: pointer; white-space: nowrap; }
-.load-item .li-guide:hover { background: rgba(230, 198, 110, .18); }
