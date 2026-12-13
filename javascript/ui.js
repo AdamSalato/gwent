@@ -83,6 +83,7 @@
 				<div class="turnflash"><span></span></div>
 				<div class="played"></div>
 				<div class="modal hidden"><button type="button" class="modal-restore" title="Auswahl wieder anzeigen">▲ Auswahl anzeigen</button><div class="modal-box"><button type="button" class="modal-min" title="Fenster ausblenden und das Spielfeld ansehen">▼ Spielfeld ansehen</button><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
+				<div class="modal zview hidden"><div class="modal-box"><h2></h2><p class="hint"></p><div class="modal-cards"></div><div class="modal-detail"></div><div class="modal-btns"></div></div></div>
 				<div class="endscreen hidden"></div>
 				<div class="topbar">
 					<button class="tb-emote hidden" type="button" title="Emote senden">💬</button>
@@ -174,9 +175,12 @@
 			this.$(".modal").addEventListener("click", e => {
 				if (e.target === this.$(".modal") && this.modalCancelable) this.closeModal();
 			});
+			// Friedhof/Kartenansicht: eigenes Fenster, damit eine offene (oder minimierte) Auswahl erhalten bleibt
+			this.$(".modal.zview").addEventListener("click", e => { if (e.target === this.$(".modal.zview")) this.closeView(); });
 			document.addEventListener("keydown", e => {
 				if (!this.el.isConnected || this.el.offsetParent === null) return;
 				if (e.key === "Escape") {
+					if (!this.$(".modal.zview").classList.contains("hidden")) return this.closeView();
 					if (!this.$(".modal").classList.contains("hidden") && this.modalCancelable) return this.closeModal();
 					if (this.sel) return this.deselect();
 					this.toggleMenu();
@@ -850,8 +854,8 @@
 			if (cards[0]) this.choiceDetail(g.d(cards[0]));
 			update();
 		}
-		choiceDetail(d) {
-			const box = this.$(".modal-detail");
+		choiceDetail(d, box) {
+			box = box || this.$(".modal-detail");
 			box.innerHTML = '<div class="md-name">' + CV.esc(d.name) + (d.type === "unit" ? ' <span class="md-pw">' + d.base + "</span>" : "") + '</div><div class="md-type">' + CV.esc(CV.typeLine(d)) + "</div>" + CV.effectsHTML(d, { quote: false });
 		}
 		viewZone(p, zone) {
@@ -860,30 +864,30 @@
 			this.viewCards((p === this.local ? "Dein " : "Gegnerischer ") + "Friedhof (" + cards.length + ")", cards);
 		}
 		viewCards(title, cards, hint) {
-			const modal = this.$(".modal");
+			const modal = this.$(".modal.zview");
 			const box = modal.querySelector(".modal-box");
+			const det = box.querySelector(".modal-detail");
 			box.querySelector("h2").textContent = title;
 			box.querySelector(".hint").textContent = hint || (cards.length ? "Bewege die Maus über eine Karte für Details." : "Keine Karten.");
 			const cb = box.querySelector(".modal-cards");
 			cb.innerHTML = "";
-			box.querySelector(".modal-detail").innerHTML = "";
-			this.choiceCards = new Map(cards.map(c => [c.uid, c]));
+			det.innerHTML = "";
 			for (const c of cards) {
 				const d = this.game.d(c);
 				const el = CV.large(d);
-				el.addEventListener("mouseenter", () => this.choiceDetail(d));
-				el.addEventListener("click", () => this.choiceDetail(d));
+				el.addEventListener("mouseenter", () => this.choiceDetail(d, det));
+				el.addEventListener("click", () => this.choiceDetail(d, det));
 				cb.appendChild(el);
 			}
-			if (cards[0]) this.choiceDetail(this.game.d(cards[0]));
+			if (cards[0]) this.choiceDetail(this.game.d(cards[0]), det);
 			const btns = box.querySelector(".modal-btns");
 			btns.innerHTML = "";
 			const b = h('<button type="button" class="primary">Schließen</button>');
-			b.onclick = () => this.closeModal();
+			b.onclick = () => this.closeView();
 			btns.appendChild(b);
-			modal.classList.remove("hidden", "redraw", "min");
-			this.modalCancelable = true;
+			modal.classList.remove("hidden");
 		}
+		closeView() { this.$(".modal.zview").classList.add("hidden"); }
 		closeModal() {
 			this.$(".modal").classList.add("hidden");
 			this.modalCancelable = false;
