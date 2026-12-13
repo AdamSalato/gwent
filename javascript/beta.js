@@ -332,7 +332,15 @@
 			return true;
 		}
 		async charm(c) { const l = this.pos(c); if (!l) return false; const ok = await this.move(c, 1 - l.side, l.r); if (ok) await this.fx("anims", { uids: [c.uid], name: "seize" }); return ok; }
-		async toggleSpy(c) { const l = this.pos(c); if (!l) return; c.spy = !c.spy; await this.move(c, 1 - l.side, l.r); await this.fx("anims", { uids: [c.uid], name: "spy" }); }
+		// Spionagestatus umschalten: nur der Status ändert sich, die Einheit bleibt auf ihrer Seite (wie in Gwent)
+		// Wird eine Einheit dadurch zum Spion, zählt das als „Spion erscheint“ (Impera-Brigade, Impera-Vollstrecker)
+		async toggleSpy(c) {
+			const l = this.pos(c);
+			if (!l) return;
+			c.spy = !c.spy;
+			await this.fx("anims", { uids: [c.uid], name: "spy" });
+			if (c.spy) await this.emit("spyOn", { card: c, side: l.side });
+		}
 
 		// ---------- Zerstören / Verbannen
 		async destroy(c, o = {}) {
