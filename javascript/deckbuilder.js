@@ -189,8 +189,6 @@
 				this.detailModal(c.dataset.key);
 			});
 			this.$(".db-list").addEventListener("click", e => {
-				const pa = e.target.closest("[data-pa]");
-				if (pa) return this.setAllPremium(pa.dataset.pa === "all");
 				const r = e.target.closest(".lrow");
 				if (!r) return;
 				if (e.target.closest(".prem")) return this.togglePremium(r.dataset.key);
@@ -454,22 +452,16 @@
 				return;
 			}
 			let html = "";
-			const premAvail = entries.filter(([d]) => this.premiumOk(d));
-			if (premAvail.length) {
-				const on = premAvail.filter(([d]) => this.isPrem(d.key)).length;
-				html += `<div class="prembar"><span>✦ Premium <b>${on}/${premAvail.length}</b></span><button type="button" data-pa="all">Alle Premium</button><button type="button" data-pa="none">Alle normal</button></div>`;
-			} else if (this.deck.edition === "beta" && root.Premium && root.Premium.ready && !root.Premium.ids.size) {
-				html += `<div class="prembar off" title="Animierte Premium-Versionen mit tools/premium_videos.py herunterladen">✦ Keine Premium-Videos installiert</div>`;
-			}
 			for (const [g, label] of (this.deck.edition === "beta" ? BETA_GROUPS : GROUPS)) {
 				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
 				if (!items.length) continue;
 				const cnt = items.reduce((a, [, n]) => a + n, 0);
 				html += `<div class="lgroup"><div class="lgh"><span>${label}</span><b>${cnt}</b></div>`;
 				for (const [d, n] of items) {
-					const ab = d.type === "unit" ? CV.abilityIconName(CV.mainAbility(d)) : null;
+					const ab = d.type === "unit" && !d.beta ? CV.abilityIconName(CV.mainAbility(d)) : null;
+					const rar = d.beta ? d.color : d.hero ? "gold" : "";
 					const pwr = d.type === "unit" ? `<span class="lp ${d.hero ? "hero" : ""}">${d.base}</span>` : `<span class="lp sp">✦</span>`;
-					html += `<div class="lrow${d.hero ? " hero" : ""}${this.premiumOk(d) ? " pr" + (this.isPrem(d.key) ? " pon" : "") : ""}" data-key="${d.key}" title="Klick: entfernen · Rechtsklick: Details">
+					html += `<div class="lrow${d.hero ? " hero" : ""}${rar ? " r-" + rar : ""}${this.premiumOk(d) ? " pr" + (this.isPrem(d.key) ? " pon" : "") : ""}" data-key="${d.key}" title="Klick: entfernen · Rechtsklick: Details">
 						<span class="lthumb" style="background-image:url('${CV.thumb(d)}')"></span>
 						${pwr}
 						<span class="lname">${esc(d.name)}</span>
@@ -502,17 +494,6 @@
 			this.showDetail(key);
 			this.renderList();
 			if (key === this.deck.leader) this.renderLeader();
-		}
-		setAllPremium(on) {
-			if (!this.deck.normal) this.deck.normal = new Set();
-			for (const k of [this.deck.leader, ...this.deck.cards.keys()]) {
-				if (!this.premiumOk(E.DEFS[k])) continue;
-				if (on) this.deck.normal.delete(k); else this.deck.normal.add(k);
-			}
-			this.dirty = true;
-			root.Sound.play("card");
-			this.renderList();
-			this.renderLeader();
 		}
 		showDetail(key) {
 			if (this.lastDetail === key) return;
