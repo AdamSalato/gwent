@@ -110,6 +110,7 @@
 		// --------------------------------------------------------------- Setup
 		mount(game, local, opts = {}) {
 			this.game = game;
+			if (root.Premium) root.Premium.game = game;
 			this.local = local;
 			this.opts = opts;
 			this.spectate = !!opts.spectate;
@@ -588,7 +589,7 @@
 				this.$(".log").classList.add("dim");
 				return;
 			}
-			box.appendChild(CV.detail(d, { power: z.startsWith("row") || (card.rev && card.power !== d.base) ? card.power : undefined, locked: card.locked }));
+			box.appendChild(CV.detail(d, { power: z.startsWith("row") || (card.rev && card.power !== d.base) ? card.power : undefined, locked: card.locked, premium: !!(root.Premium && root.Premium.forCard(card, d)) }));
 			box.classList.remove("hidden");
 			this.$(".log").classList.add("dim");
 		}
@@ -600,7 +601,7 @@
 			if (card.amb && card.holder !== this.local && !this.spectate) return;
 			const d = E.DEFS[card.key];
 			const ov = h('<div class="detail-ov"><div class="detail-box"></div></div>');
-			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked }));
+			ov.querySelector(".detail-box").appendChild(CV.detail(d, { power: z.startsWith("row") ? card.power : undefined, locked: card.locked, premium: !!(root.Premium && root.Premium.forCard(card, d)) }));
 			ov.addEventListener("click", () => ov.remove());
 			this.el.appendChild(ov);
 		}
@@ -825,7 +826,7 @@
 			for (const c of cards) {
 				const d = g.d(c);
 				const lc = g.bt ? g.locate(c.uid) : null;
-				const el = CV.large(d, lc && lc.zone === "row" ? { power: c.power, side: c.holder === this.local ? "me" : "op" } : lc && lc.zone !== "row" && d.beta && c.power !== d.base && d.type !== "special" ? { power: c.power } : {});
+				const el = CV.large(d, Object.assign(lc && lc.zone === "row" ? { power: c.power, side: c.holder === this.local ? "me" : "op" } : lc && lc.zone !== "row" && d.beta && c.power !== d.base && d.type !== "special" ? { power: c.power } : {}, { premium: !!(root.Premium && root.Premium.forCard(c, d)) }));
 				el.dataset.uid = c.uid;
 				if (req.redraw && this.lastRedrawIn === c.uid) el.classList.add("fresh");
 				el.addEventListener("mouseenter", () => this.choiceDetail(d));

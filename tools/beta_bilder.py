@@ -369,7 +369,7 @@ MAP = {
 "200163": "Nilfgaard/202707_Morvran_Voorhis.jpg",
 "200164": "Nilfgaard/203092_Jan_Calveit.jpg",
 "200165": "Scoiatael/202913_Francesca_Findabair.jpg",
-"200166": "Scoiatael/202670_Eithn\u00e9_Young_Queen.jpg",
+# "200166": Eithné (Anführerin) – Beta-Artwork (grün, Art 1186) liegt fest in images/beta/200166.jpg
 "200167": "Scoiatael/202884_Brouver_Hoog.jpg",
 "200168": "Northern_Realms/202886_King_Foltest.jpg",
 "200169": "Northern_Realms/203091_King_Radovid_V.jpg",

@@ -2,12 +2,12 @@
 // Service Worker: macht Gwent als Web-App installierbar und offline spielbar (gegen die KI).
 // Code (HTML/JS/CSS) kommt immer zuerst aus dem Netz, damit neue Versionen sofort ankommen;
 // Bilder, Sounds und Schriften werden beim ersten Laden gespeichert und danach aus dem Speicher geliefert.
-const CACHE = "gwent-v1";
+const CACHE = "gwent-v2";
 const SHELL = [
 	"./", "index.html", "rules.html", "manifest.webmanifest", "css/style.css", "css/rules.css",
 	"javascript/thumbs.js", "javascript/cards.js", "javascript/decks.js", "javascript/cards_beta.js", "javascript/beta_fx.js",
 	"javascript/decks_beta.js", "javascript/abilities.js", "javascript/gwent.js", "javascript/beta.js", "javascript/ai.js",
-	"javascript/store.js", "javascript/audio.js", "javascript/cardview.js", "javascript/ui.js", "javascript/deckbuilder.js",
+	"javascript/store.js", "javascript/audio.js", "javascript/premium.js", "javascript/cardview.js", "javascript/ui.js", "javascript/deckbuilder.js",
 	"javascript/net.js", "javascript/app.js", "images/start.jpg?v=2", "images/app/icon-192.png", "images/app/icon-512.png"
 ];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

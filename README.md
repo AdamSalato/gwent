@@ -102,6 +102,17 @@ python3 tools/beta_bilder.py ~/Downloads/gwentCardImages/gwent_bilder
 
 Kartendaten: `javascript/cards_beta.js` (aus gwent-data-release, Tag v0.9.24, inkl. deutscher Texte), Effekte: `javascript/beta_fx.js`, Regeln/Engine: `javascript/beta.js`.
 
+## Premium-Karten (animiert, Gwent Beta)
+
+Die animierten Premium-Versionen werden von gwent.one geladen, mit ffmpeg verkleinert (300 px, VP9) und unter `images/premium/<ID>.webm` gespeichert. `images/premium/index.json` listet, welche Karten eine Premium-Version haben:
+
+```bash
+sudo apt install ffmpeg            # einmalig
+python3 tools/premium_videos.py    # alle Karten (dauert eine Weile, kann abgebrochen und fortgesetzt werden)
+```
+
+Im Deckbuilder lässt sich dann pro Karte (✦ in der Deckliste, beim Anführer per Knopf) oder für das ganze Deck („Alle Premium“ / „Alle normal“) wählen. Die Wahl wird im Deck gespeichert, exportiert und im Online-Spiel auch beim Gegner gezeigt. In den Einstellungen lassen sich die Animationen abschalten.
+
 ## Aus der alten Version nicht mehr benötigt
 
 Diese Dateien werden nicht mehr verwendet und können gelöscht werden:

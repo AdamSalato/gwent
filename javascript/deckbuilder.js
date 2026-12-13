@@ -189,8 +189,11 @@
 				this.detailModal(c.dataset.key);
 			});
 			this.$(".db-list").addEventListener("click", e => {
+				const pa = e.target.closest("[data-pa]");
+				if (pa) return this.setAllPremium(pa.dataset.pa === "all");
 				const r = e.target.closest(".lrow");
 				if (!r) return;
+				if (e.target.closest(".prem")) return this.togglePremium(r.dataset.key);
 				if (e.target.closest(".plus")) return this.add(r.dataset.key);
 				this.removeCard(r.dataset.key);
 			});
@@ -206,7 +209,12 @@
 			};
 			this.$(".db-grid").addEventListener("mouseover", hover);
 			this.$(".db-list").addEventListener("mouseover", hover);
-			this.$(".db-leader").addEventListener("click", e => { if (e.target.closest("button, .lart")) this.openLeaders(); });
+			this.$(".db-leader").addEventListener("click", e => {
+				if (e.target.closest(".lprem")) return this.togglePremium(this.deck.leader);
+				if (e.target.closest("button, .lart")) this.openLeaders();
+			});
+			// Premium-Liste geladen: Deckliste/Anführer neu zeichnen, damit die ✦-Schalter erscheinen
+			root.addEventListener("premium-ready", () => { if (this.deck) { this.renderList(); this.renderLeader(); } });
 			this.$(".db-file").addEventListener("change", e => this.importFile(e.target.files[0]));
 		}
 
@@ -228,7 +236,8 @@
 				title: src.starter ? src.title + " (Kopie)" : src.title,
 				faction: src.faction,
 				leader: src.leader,
-				cards: new Map(src.cards.map(c => [c[0], Number(c[1])]))
+				cards: new Map(src.cards.map(c => [c[0], Number(c[1])])),
+				premium: new Set(Array.isArray(src.premium) ? src.premium : [])
 			};
 			this.fromStarter = !!src.starter;
 			this.dirty = false;
@@ -238,7 +247,7 @@
 			const ed = root.Store.edition;
 			if (!E.EDITIONS[ed].factions.includes(faction)) faction = "realms";
 			const leaders = this.leaders(faction);
-			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map() };
+			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map(), premium: new Set() };
 			this.fromStarter = false;
 			this.dirty = false;
 			this.render();
@@ -247,7 +256,10 @@
 		leaders(f) { const ed = root.Store.edition; return Object.values(E.DEFS).filter(d => d.type === "leader" && d.faction === f && E.inEdition(d, ed) && (!d.beta || d.collectible)); }
 		toPlain() {
 			const d = this.deck;
-			return { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
+			const out = { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
+			const prem = [...(d.premium || [])].filter(k => k === d.leader || d.cards.get(k) > 0).sort();
+			if (prem.length) out.premium = prem;
+			return out;
 		}
 		changeFaction(f) {
 			if (f === this.deck.faction) return;
@@ -288,7 +300,7 @@
 		removeCard(key) {
 			const n = this.deck.cards.get(key) || 0;
 			if (!n) return;
-			if (n === 1) this.deck.cards.delete(key); else this.deck.cards.set(key, n - 1);
+			if (n === 1) { this.deck.cards.delete(key); if (this.deck.premium) this.deck.premium.delete(key); } else this.deck.cards.set(key, n - 1);
 			this.dirty = true;
 			root.Sound.play("discard");
 			this.renderAfterChange(key);
@@ -338,13 +350,14 @@
 			const meta = CV.leaderMeta(d);
 			const f = root.FACTIONS[this.deck.faction];
 			this.$(".db-leader").innerHTML = `
-				<div class="lart" style="background-image:${CV.artBg(d, true)}" title="Anführer wechseln"></div>
+				<div class="lart${this.isPrem(d.key) && this.premiumOk(d) ? " premium" : ""}" style="background-image:${CV.artBg(d, true)}" title="Anführer wechseln">${this.isPrem(d.key) && this.premiumOk(d) && root.Premium.enabled ? root.Premium.videoHTML(d) : ""}</div>
 				<div class="linfo">
 					<div class="ltag">Anführer</div>
 					<div class="lname">${esc(d.name)}</div>
 					<div class="ldesc">${meta.passive ? "<i>Passiv:</i> " : ""}${esc((meta.desc || "").replace(/^Passiv: /, ""))}</div>
 					${this.deck.edition === "beta" ? "" : `<div class="lfac"><img src="${icon("deck_shield_" + this.deck.faction)}" alt=""><span><b>${esc(f.name)}:</b> ${esc(f.passive)}</span></div>`}
 					<button type="button" class="btn small">Anführer wechseln (${this.leaders(this.deck.faction).length})</button>
+					${this.premiumOk(d) ? `<button type="button" class="btn small lprem${this.isPrem(d.key) ? " on" : ""}" title="Animierte Premium-Version des Anführers">✦ ${this.isPrem(d.key) ? "Premium" : "Normal"}</button>` : ""}
 				</div>`;
 		}
 		renderStats() {
@@ -441,6 +454,13 @@
 				return;
 			}
 			let html = "";
+			const premAvail = entries.filter(([d]) => this.premiumOk(d));
+			if (premAvail.length) {
+				const on = premAvail.filter(([d]) => this.isPrem(d.key)).length;
+				html += `<div class="prembar"><span>✦ Premium <b>${on}/${premAvail.length}</b></span><button type="button" data-pa="all">Alle Premium</button><button type="button" data-pa="none">Alle normal</button></div>`;
+			} else if (this.deck.edition === "beta" && root.Premium && root.Premium.ready && !root.Premium.ids.size) {
+				html += `<div class="prembar off" title="Animierte Premium-Versionen mit tools/premium_videos.py herunterladen">✦ Keine Premium-Videos installiert</div>`;
+			}
 			for (const [g, label] of (this.deck.edition === "beta" ? BETA_GROUPS : GROUPS)) {
 				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
 				if (!items.length) continue;
@@ -449,12 +469,13 @@
 				for (const [d, n] of items) {
 					const ab = d.type === "unit" ? CV.abilityIconName(CV.mainAbility(d)) : null;
 					const pwr = d.type === "unit" ? `<span class="lp ${d.hero ? "hero" : ""}">${d.base}</span>` : `<span class="lp sp">✦</span>`;
-					html += `<div class="lrow${d.hero ? " hero" : ""}" data-key="${d.key}" title="Klick: entfernen · Rechtsklick: Details">
+					html += `<div class="lrow${d.hero ? " hero" : ""}${this.premiumOk(d) ? " pr" + (this.isPrem(d.key) ? " pon" : "") : ""}" data-key="${d.key}" title="Klick: entfernen · Rechtsklick: Details">
 						<span class="lthumb" style="background-image:url('${CV.thumb(d)}')"></span>
 						${pwr}
 						<span class="lname">${esc(d.name)}</span>
 						${ab ? `<img class="lab" src="${icon("card_ability_" + ab)}" alt="">` : '<span class="lab"></span>'}
 						<span class="lcount">${n > 1 ? "×" + n : ""}</span>
+						${this.premiumOk(d) ? `<button type="button" class="prem${this.isPrem(d.key) ? " on" : ""}" title="${this.isPrem(d.key) ? "Premium (animiert) – klicken für normale Version" : "Normale Version – klicken für Premium (animiert)"}">✦</button>` : ""}
 						<button type="button" class="plus" title="Noch eins hinzufügen">+</button>
 					</div>`;
 				}
@@ -468,19 +489,58 @@
 				if (r) { r.classList.add("flash"); r.scrollIntoView({ block: "nearest" }); }
 			}
 		}
+		// ----------------------------------------------------------- Premium (Gwent Beta, animierte Karten)
+		premiumOk(d) { return this.deck.edition === "beta" && !!root.Premium && root.Premium.has(d); }
+		isPrem(key) { return !!(this.deck.premium && this.deck.premium.has(key)); }
+		togglePremium(key) {
+			if (!this.deck.premium) this.deck.premium = new Set();
+			if (this.deck.premium.has(key)) this.deck.premium.delete(key); else this.deck.premium.add(key);
+			this.dirty = true;
+			root.Sound.play("card");
+			this.lastDetail = null;
+			this.showDetail(key);
+			this.renderList();
+			if (key === this.deck.leader) this.renderLeader();
+		}
+		setAllPremium(on) {
+			if (!this.deck.premium) this.deck.premium = new Set();
+			for (const k of [this.deck.leader, ...this.deck.cards.keys()]) {
+				if (!this.premiumOk(E.DEFS[k])) continue;
+				if (on) this.deck.premium.add(k); else this.deck.premium.delete(k);
+			}
+			this.dirty = true;
+			root.Sound.play("card");
+			this.renderList();
+			this.renderLeader();
+		}
 		showDetail(key) {
 			if (this.lastDetail === key) return;
 			this.lastDetail = key;
 			const box = this.$(".db-detail-inner");
 			box.innerHTML = "";
-			box.appendChild(CV.detail(E.DEFS[key]));
+			box.appendChild(this.detailWithPremium(key));
+		}
+		// Detailansicht: verfügbare Premium-Version wird als Vorschau abgespielt
+		detailWithPremium(key) {
+			const d = E.DEFS[key];
+			const ok = this.premiumOk(d);
+			const el = CV.detail(d, { premium: ok });
+			if (ok) {
+				const inDeck = (this.deck.cards.get(key) || 0) > 0 || key === this.deck.leader;
+				const note = document.createElement("div");
+				note.className = "fx-line kw prem-note";
+				note.innerHTML = '<span class="fx-icon fx-dot">✦</span><div><b>Premium-Version</b><span>' + (inDeck ? (this.isPrem(key) ? "Wird in diesem Deck animiert gespielt." : "In diesem Deck normal – in der Deckliste mit ✦ umschalten.") : "Animierte Version verfügbar – nach dem Hinzufügen in der Deckliste mit ✦ wählen.") + "</span></div>";
+				const info = el.querySelector(".card-info");
+				(info || el).appendChild(note);
+			}
+			return el;
 		}
 		detailModal(key) {
 			const ov = document.createElement("div");
 			ov.className = "detail-ov";
 			const b = document.createElement("div");
 			b.className = "detail-box";
-			b.appendChild(CV.detail(E.DEFS[key]));
+			b.appendChild(this.detailWithPremium(key));
 			ov.appendChild(b);
 			ov.onclick = () => ov.remove();
 			document.body.appendChild(ov);
@@ -526,7 +586,7 @@
 			section("Starterdecks (werden als Kopie geöffnet)", st);
 			const btns = [{ label: "Schließen" }];
 			if (own.length) btns.unshift({ label: "Alle eigenen löschen", danger: true, action: () => { this.removeAllOwn(own); return false; } });
-			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => ({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards })), null, 1)) });
+			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => Object.assign({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards }, d.premium && d.premium.length ? { premium: d.premium } : {})), null, 1)) });
 			this.app.dialog("Deck laden", body, btns, "wide");
 		}
 		save(asCopy) {
@@ -618,7 +678,7 @@
 			}
 			const r = results[0];
 			this.app.closeDialog();
-			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards) };
+			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards), premium: new Set(r.deck.premium || []) };
 			this.fromStarter = false;
 			this.dirty = true;
 			this.render();
@@ -646,7 +706,8 @@
 				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in der Novigrad Tavern Version")); continue; }
 				cards.set(key, Math.min(d.count, (cards.get(key) || 0) + n));
 			}
-			return { deck: { title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, warnings };
+			const premium = Array.isArray(x.premium) ? x.premium.filter(k => typeof k === "string" && (cards.has(k) || k === leader)) : [];
+			return { deck: Object.assign({ title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, premium.length ? { premium } : {}), warnings };
 		}
 	}
 

@@ -133,7 +133,9 @@
 		if (d.type === "weather") el.classList.add("weather");
 		if (d.type === "leader") el.classList.add("leader");
 		if (d.beta) el.classList.add("beta", "c-" + d.color);
-		let html = '<div class="art" style="background-image:' + artBg(d) + '"></div>';
+		const prem = root.Premium && root.Premium.forCard(card, d);
+		if (prem) el.classList.add("premium");
+		let html = '<div class="art" style="background-image:' + artBg(d) + '">' + (prem ? root.Premium.videoHTML(d) : "") + '</div>';
 		if (isUnitLike(d)) html += '<div class="pw"><span>' + (card.power !== undefined && d.beta ? card.power : d.base) + "</span></div>";
 		else {
 			const b = badgeIcon(d);
@@ -195,7 +197,9 @@
 		const el = document.createElement("div");
 		el.className = "bigcard" + (d.hero ? " hero" : "") + " t-" + d.type + " f-" + d.faction + (d.beta ? " beta c-" + d.color : "");
 		el.style.setProperty("--fc", f ? f.color : "#8a7a55");
-		let html = '<div class="art" style="background-image:' + artBg(d, true) + '"></div><div class="shade"></div>';
+		const prem = opts.premium && root.Premium && root.Premium.enabled && root.Premium.has(d);
+		if (prem) el.classList.add("premium");
+		let html = '<div class="art" style="background-image:' + artBg(d, true) + '">' + (prem ? root.Premium.videoHTML(d) : "") + '</div><div class="shade"></div>';
 		if (isUnitLike(d)) html += '<div class="bpw">' + (opts.power !== undefined ? opts.power : d.base) + "</div>";
 		else {
 			const b = badgeIcon(d);

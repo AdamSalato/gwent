@@ -3018,7 +3018,7 @@
 	function makeGame(opts) { const C = gameClass(opts.state ? opts.state.edition : opts.edition); return new C(opts); }
 	function createGame(opts) {
 		const g = makeGame(opts);
-		g.deckInput = opts.decks.map(d => ({ faction: d.faction, leader: d.leader, cards: canonicalCards(d.cards), title: d.title }));
+		g.deckInput = opts.decks.map(d => ({ faction: d.faction, leader: d.leader, cards: canonicalCards(d.cards), title: d.title, premium: Array.isArray(d.premium) ? d.premium.filter(k => typeof k === "string").slice(0, 60) : [] }));
 		return g;
 	}
 

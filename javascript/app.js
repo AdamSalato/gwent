@@ -19,6 +19,7 @@
 			this.bindGlobal();
 			this.bindTouch();
 			this.initPWA();
+			if (root.Premium) root.Premium.load();
 			this.renderHome();
 			if (!this.openInvite()) this.show("home");
 			root.addEventListener("hashchange", () => this.openInvite());
@@ -561,6 +562,7 @@
 				<div class="set-row"><label>Animationen</label><div class="seg" id="set-speed">${[["normal", "Normal"], ["fast", "Schnell"], ["instant", "Sehr schnell"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${st.speed === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
 				<div class="set-row"><label>Kartensprache</label><div class="seg" id="set-lang">${[["de", "Deutsch"], ["en", "English"]].map(([k, l]) => `<button type="button" data-v="${k}" class="${S.lang === k ? "on" : ""}">${l}</button>`).join("")}</div><span class="muted small">Gwent Beta</span></div>
 				<div class="set-row"><label>Passen bestätigen</label><label class="switch"><input type="checkbox" id="set-cpass" ${st.confirmPass ? "checked" : ""}><span></span></label><span class="muted small">Doppelklick nötig, solange der Gegner noch spielt</span></div>
+				<div class="set-row"><label>Premium-Karten</label><label class="switch"><input type="checkbox" id="set-prem" ${st.premium !== false ? "checked" : ""}><span></span></label><span class="muted small">Animierte Gwent-Beta-Karten abspielen${root.Premium && root.Premium.ready ? " (" + root.Premium.ids.size + " Videos installiert)" : ""}</span></div>
 				<p class="muted small">Musik wird über YouTube gestreamt (erst nach dem ersten Klick). Soundeffekte liegen lokal vor.</p>
 				<div class="set-row"><label>Statistik</label><button type="button" class="btn small" id="set-reset">Zurücksetzen</button></div>`;
 			this.dialog("Einstellungen", body, [{ label: "Fertig", primary: true }]);
@@ -570,6 +572,7 @@
 			q("#set-mvol").oninput = e => { S.set("musicVol", Number(e.target.value)); root.Music.sync(); };
 			q("#set-sfx").onchange = e => { S.set("sfx", e.target.checked); this.syncQuick(); };
 			q("#set-svol").onchange = e => { S.set("sfxVol", Number(e.target.value)); root.Sound.play("card"); };
+			q("#set-prem").onchange = e => { S.set("premium", e.target.checked); if (this.builder && this.builder.deck) { this.builder.renderList(); this.builder.renderLeader(); } };
 			q("#set-cpass").onchange = e => S.set("confirmPass", e.target.checked);
 			q("#set-lang").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("lang", b.dataset.v); if (root.GwentBeta) root.GwentBeta.setLang(b.dataset.v); E.useEdition(S.edition); q("#set-lang").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
 			q("#set-speed").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.set("speed", b.dataset.v); q("#set-speed").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };

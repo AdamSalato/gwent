@@ -11,6 +11,7 @@
 		speed: "normal",
 		aiLevel: "normal",
 		confirmPass: true,
+		premium: true,
 		edition: "classic",
 		lastDeckBy: { classic: "starter:classic:0", beta: "starter:beta:0" },
 		opDeckBy: { classic: "random", beta: "random" }
