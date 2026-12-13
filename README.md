@@ -111,7 +111,7 @@ sudo apt install ffmpeg            # einmalig
 python3 tools/premium_videos.py    # alle Karten (dauert eine Weile, kann abgebrochen und fortgesetzt werden)
 ```
 
-Im Deckbuilder lässt sich dann pro Karte (✦ in der Deckliste, beim Anführer per Knopf) oder für das ganze Deck („Alle Premium“ / „Alle normal“) wählen. Die Wahl wird im Deck gespeichert, exportiert und im Online-Spiel auch beim Gegner gezeigt. In den Einstellungen lassen sich die Animationen abschalten.
+Alle Karten mit Video laufen dann animiert – im Deckbuilder und im Spiel (nur sichtbare Videos spielen). Im Deckbuilder lässt sich pro Karte (✦ in der Deckliste, beim Anführer per Knopf) oder für das ganze Deck („Alle Premium“ / „Alle normal“) die normale Version wählen; das wird im Deck gespeichert (`normal`), exportiert und online auch beim Gegner gezeigt. In den Einstellungen lassen sich die Animationen abschalten – auf Handys/Tablets sind sie standardmäßig aus.
 
 ## Aus der alten Version nicht mehr benötigt
 

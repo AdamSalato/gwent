@@ -214,7 +214,7 @@
 				if (e.target.closest("button, .lart")) this.openLeaders();
 			});
 			// Premium-Liste geladen: Deckliste/Anführer neu zeichnen, damit die ✦-Schalter erscheinen
-			root.addEventListener("premium-ready", () => { if (this.deck) { this.renderList(); this.renderLeader(); } });
+			root.addEventListener("premium-ready", () => { if (this.deck) { this.renderGrid(); this.renderList(); this.renderLeader(); } });
 			this.$(".db-file").addEventListener("change", e => this.importFile(e.target.files[0]));
 		}
 
@@ -237,7 +237,7 @@
 				faction: src.faction,
 				leader: src.leader,
 				cards: new Map(src.cards.map(c => [c[0], Number(c[1])])),
-				premium: new Set(Array.isArray(src.premium) ? src.premium : [])
+				normal: new Set(Array.isArray(src.normal) ? src.normal : [])
 			};
 			this.fromStarter = !!src.starter;
 			this.dirty = false;
@@ -247,7 +247,7 @@
 			const ed = root.Store.edition;
 			if (!E.EDITIONS[ed].factions.includes(faction)) faction = "realms";
 			const leaders = this.leaders(faction);
-			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map(), premium: new Set() };
+			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map(), normal: new Set() };
 			this.fromStarter = false;
 			this.dirty = false;
 			this.render();
@@ -257,8 +257,8 @@
 		toPlain() {
 			const d = this.deck;
 			const out = { id: d.id || undefined, edition: d.edition, title: (d.title || "Deck").trim(), faction: d.faction, leader: d.leader, cards: [...d.cards.entries()].filter(([, n]) => n > 0).sort((a, b) => a[0].localeCompare(b[0])) };
-			const prem = [...(d.premium || [])].filter(k => k === d.leader || d.cards.get(k) > 0).sort();
-			if (prem.length) out.premium = prem;
+			const normal = [...(d.normal || [])].filter(k => k === d.leader || d.cards.get(k) > 0).sort();
+			if (normal.length) out.normal = normal;
 			return out;
 		}
 		changeFaction(f) {
@@ -300,7 +300,7 @@
 		removeCard(key) {
 			const n = this.deck.cards.get(key) || 0;
 			if (!n) return;
-			if (n === 1) { this.deck.cards.delete(key); if (this.deck.premium) this.deck.premium.delete(key); } else this.deck.cards.set(key, n - 1);
+			if (n === 1) { this.deck.cards.delete(key); if (this.deck.normal) this.deck.normal.delete(key); } else this.deck.cards.set(key, n - 1);
 			this.dirty = true;
 			root.Sound.play("discard");
 			this.renderAfterChange(key);
@@ -350,7 +350,7 @@
 			const meta = CV.leaderMeta(d);
 			const f = root.FACTIONS[this.deck.faction];
 			this.$(".db-leader").innerHTML = `
-				<div class="lart${this.isPrem(d.key) && this.premiumOk(d) ? " premium" : ""}" style="background-image:${CV.artBg(d, true)}" title="Anführer wechseln">${this.isPrem(d.key) && this.premiumOk(d) && root.Premium.enabled ? root.Premium.videoHTML(d) : ""}</div>
+				<div class="lart${this.isPrem(d.key) && this.premiumOk(d) ? " premium" : ""}" style="background-image:${CV.artBg(d, true)}" title="Anführer wechseln">${this.isPrem(d.key) && this.premiumOk(d) ? root.Premium.videoHTML(d) : ""}</div>
 				<div class="linfo">
 					<div class="ltag">Anführer</div>
 					<div class="lname">${esc(d.name)}</div>
@@ -430,7 +430,7 @@
 				const t = document.createElement("div");
 				t.className = "tile";
 				t.dataset.key = d.key;
-				const card = CV.large(d);
+				const card = CV.large(d, { premium: this.premiumOk(d) });
 				t.appendChild(card);
 				t.insertAdjacentHTML("beforeend", '<div class="avail"></div><button type="button" class="info" title="Details">i</button>');
 				this.updateTile(t, d);
@@ -490,11 +490,12 @@
 			}
 		}
 		// ----------------------------------------------------------- Premium (Gwent Beta, animierte Karten)
-		premiumOk(d) { return this.deck.edition === "beta" && !!root.Premium && root.Premium.has(d); }
-		isPrem(key) { return !!(this.deck.premium && this.deck.premium.has(key)); }
+		premiumOk(d) { return this.deck.edition === "beta" && !!root.Premium && root.Premium.enabled && root.Premium.has(d); }
+		// Standard ist Premium; deck.normal enthält die bewusst normal gespielten Karten
+		isPrem(key) { return !(this.deck.normal && this.deck.normal.has(key)); }
 		togglePremium(key) {
-			if (!this.deck.premium) this.deck.premium = new Set();
-			if (this.deck.premium.has(key)) this.deck.premium.delete(key); else this.deck.premium.add(key);
+			if (!this.deck.normal) this.deck.normal = new Set();
+			if (this.deck.normal.has(key)) this.deck.normal.delete(key); else this.deck.normal.add(key);
 			this.dirty = true;
 			root.Sound.play("card");
 			this.lastDetail = null;
@@ -503,10 +504,10 @@
 			if (key === this.deck.leader) this.renderLeader();
 		}
 		setAllPremium(on) {
-			if (!this.deck.premium) this.deck.premium = new Set();
+			if (!this.deck.normal) this.deck.normal = new Set();
 			for (const k of [this.deck.leader, ...this.deck.cards.keys()]) {
 				if (!this.premiumOk(E.DEFS[k])) continue;
-				if (on) this.deck.premium.add(k); else this.deck.premium.delete(k);
+				if (on) this.deck.normal.delete(k); else this.deck.normal.add(k);
 			}
 			this.dirty = true;
 			root.Sound.play("card");
@@ -529,7 +530,7 @@
 				const inDeck = (this.deck.cards.get(key) || 0) > 0 || key === this.deck.leader;
 				const note = document.createElement("div");
 				note.className = "fx-line kw prem-note";
-				note.innerHTML = '<span class="fx-icon fx-dot">✦</span><div><b>Premium-Version</b><span>' + (inDeck ? (this.isPrem(key) ? "Wird in diesem Deck animiert gespielt." : "In diesem Deck normal – in der Deckliste mit ✦ umschalten.") : "Animierte Version verfügbar – nach dem Hinzufügen in der Deckliste mit ✦ wählen.") + "</span></div>";
+				note.innerHTML = '<span class="fx-icon fx-dot">✦</span><div><b>Premium-Version</b><span>' + (inDeck ? (this.isPrem(key) ? "Wird in diesem Deck animiert gespielt." : "In diesem Deck normal – in der Deckliste mit ✦ umschalten.") : "Wird animiert gespielt – im Deck lässt sie sich mit ✦ auf normal stellen.") + "</span></div>";
 				const info = el.querySelector(".card-info");
 				(info || el).appendChild(note);
 			}
@@ -586,7 +587,7 @@
 			section("Starterdecks (werden als Kopie geöffnet)", st);
 			const btns = [{ label: "Schließen" }];
 			if (own.length) btns.unshift({ label: "Alle eigenen löschen", danger: true, action: () => { this.removeAllOwn(own); return false; } });
-			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => Object.assign({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards }, d.premium && d.premium.length ? { premium: d.premium } : {})), null, 1)) });
+			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => Object.assign({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards }, d.normal && d.normal.length ? { normal: d.normal } : {})), null, 1)) });
 			this.app.dialog("Deck laden", body, btns, "wide");
 		}
 		save(asCopy) {
@@ -678,7 +679,7 @@
 			}
 			const r = results[0];
 			this.app.closeDialog();
-			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards), premium: new Set(r.deck.premium || []) };
+			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards), normal: new Set(r.deck.normal || []) };
 			this.fromStarter = false;
 			this.dirty = true;
 			this.render();
@@ -706,8 +707,8 @@
 				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in der Novigrad Tavern Version")); continue; }
 				cards.set(key, Math.min(d.count, (cards.get(key) || 0) + n));
 			}
-			const premium = Array.isArray(x.premium) ? x.premium.filter(k => typeof k === "string" && (cards.has(k) || k === leader)) : [];
-			return { deck: Object.assign({ title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, premium.length ? { premium } : {}), warnings };
+			const normal = Array.isArray(x.normal) ? x.normal.filter(k => typeof k === "string" && (cards.has(k) || k === leader)) : [];
+			return { deck: Object.assign({ title: String(x.title || fallbackTitle || "Importiertes Deck").slice(0, 40), faction, leader, cards: [...cards.entries()] }, normal.length ? { normal } : {}), warnings };
 		}
 	}
 
