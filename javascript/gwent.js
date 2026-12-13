@@ -633,7 +633,10 @@
 			const d = this.d(card);
 			const pl = this.s.players[side];
 			// Helden rufen nur Nicht-Helden (Ciri/Geralt holen Plötze, nicht einander)
-			const pred = c => c.uid !== card.uid && this.d(c).target === d.target && !(d.hero && this.d(c).hero);
+			// Sammeln wirkt nur in eine Richtung: Gaunter O'Dimm ruft „Dunkelheit“, Krabbspinnen-Koloss ruft Krabbspinnen –
+			// umgekehrt nicht (wie im Witcher-3-Original)
+			const HEADS = ["ntr_gaunter_odimm", "mo_arachas_behemoth"];
+			const pred = c => c.uid !== card.uid && this.d(c).target === d.target && !(d.hero && this.d(c).hero) && !(HEADS.includes(c.key) && !HEADS.includes(card.key));
 			const pulled = pl.hand.filter(pred).concat(pl.deck.filter(pred));
 			if (!pulled.length) return;
 			await this.fx("anim", { uid: card.uid, name: "muster" });
@@ -974,6 +977,11 @@
 				case "cyrus_hemmelfart":
 					for (let r = 0; r < 3; r++) if (!this.isShielded(op, r) && !this.row(op, r).special.some(c => c.key === "spe_dimeritium_shackles")) out.push({ type: "leader", row: { side: op, r } });
 					break;
+				// „2 Karten abwerfen, dann 1 beliebige Karte aus dem Deck ziehen“ – nur mit mindestens 2 Handkarten
+				case "eredin_destroyer":
+				case "radovid_stern":
+					if (pl.hand.length >= 2) out.push({ type: "leader" });
+					break;
 				default:
 					out.push({ type: "leader" });
 			}
@@ -1157,7 +1165,8 @@
 				}
 				case "eredin_destroyer":
 				case "radovid_stern": {
-					const n = Math.min(2, pl.hand.length);
+					if (pl.hand.length < 2) break;
+					const n = 2;
 					if (n > 0) {
 						const ans = await askCards(p, { kind: "cards", source: "hand", purpose: "discard", title: "2 Karten abwerfen", options: pl.hand.map(c => c.uid), min: n, max: n });
 						const picked = this.pickValid(pl.hand, ans, n);
@@ -1345,6 +1354,8 @@
 			let ans = ctrl && ctrl.choose ? await this.race(Promise.resolve(ctrl.choose(this, p, req))) : null;
 			if (ans === UNDO && req.cancelable) throw { undoPlay: true };
 			if (req.kind === "option") {
+				// Reihenwahl mit Position (Beta): Antwort „r1@3“ = Reihe r1, Position 3
+				if (req.posPick && typeof ans === "string") { const m = /^(.+)@(\d+)$/.exec(ans); if (m && req.options.some(o => o.id === m[1])) return ans; }
 				if (!req.options.some(o => o.id === ans)) ans = req.options[0].id;
 				return ans;
 			}

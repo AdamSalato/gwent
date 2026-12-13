@@ -997,6 +997,8 @@
 				root_.removeEventListener("click", onClick, true);
 				root_.removeEventListener("contextmenu", onCtx, true);
 				root_.removeEventListener("pointerover", onOver);
+				root_.removeEventListener("pointermove", onMove);
+				this.hideSlot();
 				root_.classList.remove("row-pick");
 				rows.forEach(r => { r.classList.remove("pickrow", "hover"); delete r.dataset.opt; r.removeAttribute("title"); });
 				bar.remove();
@@ -1012,13 +1014,16 @@
 				btns.appendChild(back);
 			}
 			const onOver = e => { const r = e.target.closest && e.target.closest(".row.pickrow"); rows.forEach(x => x.classList.toggle("hover", x === r)); };
+			// Position in der Reihe mitwählen (Karten aus Deck/Friedhof): Platzhalter folgt der Maus
+			const onMove = e => { const r = e.target.closest && e.target.closest(".row.pickrow"); if (r) this.showSlot(r, e.clientX); else this.hideSlot(); };
+			if (req.posPick) root_.addEventListener("pointermove", onMove);
 			const onClick = e => {
 				if (e.target.closest(".pickbar")) return;
 				const r = e.target.closest(".row.pickrow");
 				if (!r) return;
 				e.stopPropagation(); e.preventDefault();
 				root.Sound.play("card");
-				done(r.dataset.opt);
+				done(req.posPick ? r.dataset.opt + "@" + this.slotPos(r, e.clientX) : r.dataset.opt);
 			};
 			const onCtx = e => { if (req.cancelable) { e.preventDefault(); e.stopPropagation(); done(E.UNDO); } };
 			root_.addEventListener("click", onClick, true);

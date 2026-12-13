@@ -451,7 +451,9 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .inspector .fx-line { padding: .5em .6em; }
 .inspector .fx-icon { width: calc(var(--u) * 3); height: calc(var(--u) * 3); }
 .actions { display: flex; flex-direction: column; gap: calc(var(--u) * .6); padding-bottom: calc(var(--u) * 4.6); }
-.btn-pass, .btn-play { appearance: none; border-radius: calc(var(--u) * 1); border: 1px solid var(--line2); padding: calc(var(--u) * 1.1); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; font-size: 1em; transition: .15s; }
+.btn-discard, .btn-pass, .btn-play { appearance: none; border-radius: calc(var(--u) * 1); border: 1px solid var(--line2); padding: calc(var(--u) * 1.1); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; font-size: 1em; transition: .15s; }
+.btn-discard { background: #281d19; color: #efc8b3; }
+.btn-discard:hover { border-color: #efc8b3; }
 .btn-pass { background: linear-gradient(#3a2d1b, #241b10); color: var(--gold2); }
 .btn-pass:not(:disabled):hover { border-color: var(--gold2); box-shadow: 0 0 calc(var(--u) * 2) rgba(216, 178, 90, .3); }
 .btn-pass.confirm { background: linear-gradient(#8f3b2c, #5a2117); color: #fff; border-color: #ff9c8a; }

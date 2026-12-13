@@ -177,7 +177,8 @@
 		underHazard(c, kind) { const l = this.pos(c); if (!l) return false; const h = this.hazard(l.side, l.r); return !!h && (!kind || h.rfx === kind); }
 		targetable(pool) { return pool.filter(c => !this.d(c).immune || c.locked); }
 		truce() { return !this.s.players[0].passed && !this.s.players[1].passed; }
-		crewed(c) { return this.neighbors(c, 1).some(x => this.d(x).crew && !x.locked); }
+		// Besatzung: Anzahl angrenzender, nicht gesperrter Einheiten mit „Besatzung“ (0, 1 oder 2) – jede wiederholt/verstärkt den Effekt
+		crewed(c) { return this.neighbors(c, 1).filter(x => this.d(x).crew && !x.locked && !x.amb).length; }
 		startingDeck(p) { return this.s.players[p].start || []; }
 		ownerOf(c) { return c.owner !== undefined ? c.owner : c.holder; }
 
@@ -195,14 +196,18 @@
 		dmgScore(n, p) { return c => { const eff = Math.min(c.power + c.armor, n); const kill = c.power + c.armor <= n; return (c.holder === p ? -1 : 1) * (eff + (kill ? 3 + c.power * 0.2 : 0)); }; }
 		boostScore(p) { return c => (c.holder === p ? 10 - (c.amb ? 5 : 0) + (this.d(c).fx.thrive ? 1 : 0) : -10); }
 		// Reihe wählen (für Einheiten aus Deck/Friedhof/erzeugt)
-		async chooseRow(p, side, title, card) {
+		// withPos: zusätzlich die Position in der Reihe wählen lassen → { r, pos }
+		async chooseRow(p, side, title, card, withPos) {
 			const rows = [0, 1, 2].filter(r => !this.full(side, r));
-			if (!rows.length) return -1;
-			if (rows.length === 1) return rows[0];
+			if (!rows.length) return withPos ? { r: -1 } : -1;
+			if (rows.length === 1 && (!withPos || !this.row(side, rows[0]).cards.length)) return withPos ? { r: rows[0] } : rows[0];
 			const best = rows.slice().sort((a, b) => ((this.hazard(side, a) ? 1 : 0) - (this.hazard(side, b) ? 1 : 0)) || (this.row(side, a).cards.length - this.row(side, b).cards.length))[0];
-			const id = await this.option(p, (card ? this.d(card).name + ": " : "") + (title || T("In welche Reihe?", "Which row?")), rows.map(r => ({ id: "r" + r, label: this.rowName(r), row: { side, r } })), "r" + best, card ? { show: [card.uid] } : undefined);
-			const r = Number(String(id).slice(1));
-			return rows.includes(r) ? r : best;
+			const extra = Object.assign(card ? { show: [card.uid] } : {}, withPos ? { posPick: true } : {});
+			const id = String(await this.option(p, (card ? this.d(card).name + ": " : "") + (title || T("In welche Reihe?", "Which row?")), rows.map(r => ({ id: "r" + r, label: this.rowName(r), row: { side, r } })), "r" + best, extra));
+			const m = /^r(\d)(?:@(\d+))?$/.exec(id);
+			const r = m && rows.includes(Number(m[1])) ? Number(m[1]) : best;
+			if (!withPos) return r;
+			return { r, pos: m && m[2] !== undefined && Number(m[1]) === r ? Number(m[2]) : undefined };
 		}
 		randomRow(side) { const rows = [0, 1, 2].filter(r => !this.full(side, r)); return rows.length ? rows[this.rand(0, rows.length)] : -1; }
 
@@ -279,7 +284,18 @@
 		async setPower(t, v) { if (!t) return; const b = t.power; t.power = Math.max(0, v); if (t.power <= 0) return this.destroy(t); if (b !== t.power) await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 		async setBase(t, v) { if (!t) return; t.base = v; t.power = v; await this.fx("update"); }
 		async armor(t, n) { if (!t || n <= 0) return; t.armor = (t.armor || 0) + n; await this.fx("anims", { uids: [t.uid], name: "shield" }); }
-		async lock(t, on) { if (!t) return; t.locked = on === undefined ? !t.locked : on; await this.fx("anims", { uids: [t.uid], name: "lock" }); }
+		// Sperre: Fähigkeiten aus und entfernt Zähigkeit, Überfall (Karte wird ohne Effekt aufgedeckt) und Spionage.
+		// Entsperren stellt diese Status nicht wieder her.
+		async lock(t, on) {
+			if (!t) return;
+			t.locked = on === undefined ? !t.locked : on;
+			if (t.locked) {
+				delete t.res;
+				t.spy = false;
+				if (t.amb) { t.amb = false; await this.log(this.d(t).name + T(" wird durch die Sperre aufgedeckt.", " is revealed by Lock.")); }
+			}
+			await this.fx("anims", { uids: [t.uid], name: "lock" });
+		}
 		async drain(src, t, n) {
 			if (!t) return 0;
 			const before = t.power; const amt = Math.min(n, before);
@@ -364,9 +380,9 @@
 
 		// ---------- Karten erzeugen / spielen
 		async spawn(key, side, r, pos, p, o = {}) {
-			if (r === undefined || r === null) r = await this.chooseRow(p === undefined ? side : p, side, T("Generieren: Reihe", "Spawn: row"), null);
+			if (r === undefined || r === null) { const c = await this.chooseRow(p === undefined ? side : p, side, T("Generieren: Reihe", "Spawn: row"), null, !this.def(key).type || this.def(key).type !== "special"); r = c.r; if (pos === undefined || pos === null) pos = c.pos; }
 			if (r < 0 || this.full(side, r)) return null;
-			const c = this.newCard(key, side, true);
+			const c = this.newCard(key, side, false);
 			c.owner = side;
 			if (this.def(key).spy && p !== undefined && p !== side) c.spy = true;
 			if (o.doomed) c.doom = true;
@@ -379,7 +395,7 @@
 		}
 		async spawnSpecialOrUnit(p, key) {
 			const d = this.def(key);
-			if (d.type === "special") { const c = this.newCard(key, p, true); await this.playSpecial(p, c, { from: "spawn" }); return c; }
+			if (d.type === "special") { const c = this.newCard(key, p, false); await this.playSpecial(p, c, { from: "spawn" }); return c; }
 			return this.spawn(key, d.spy ? 1 - p : p, null, null, p);
 		}
 		// Karte (aus Deck, Friedhof, erschaffen …) ausspielen – mit Einsatz
@@ -387,13 +403,26 @@
 			const d = this.d(card);
 			if (d.type === "special") return this.playSpecial(p, card, o);
 			const side = d.spy && !o.ownSide ? 1 - p : p;
-			const r = o.r !== undefined ? o.r : o.random ? this.randomRow(side) : await this.chooseRow(p, side, null, card);
+			let r = o.r, pos = o.pos;
+			if (r === undefined) { if (o.random) r = this.randomRow(side); else { const c = await this.chooseRow(p, side, null, card, true); r = c.r; if (pos === undefined) pos = c.pos; } }
 			if (r < 0) return false;
+			o = Object.assign({}, o, { pos });
 			if (this.locate(card.uid)) this.detach(card);
 			card.holder = side;
+			if (d.fx.ambush && !o.faceUp) return this.placeAmbush(p, card, side, r, o.pos, o.from);
 			if (!(await this.place(card, side, r, o.pos, { from: o.from, spy: d.spy && side !== p }))) return false;
 			if (o.boost) card.power += o.boost;
 			await this.afterPlace(p, card, Object.assign({ deploy: true }, o));
+			return true;
+		}
+		// Überfallkarten kommen immer verdeckt ins Spiel – egal ob aus Hand, Deck (Isengrim) oder Friedhof
+		async placeAmbush(p, card, side, r, pos, from) {
+			card.amb = true;
+			if (!(await this.place(card, side, r, pos, { from }))) { card.amb = false; return false; }
+			await this.log(this.name(p) + T(" spielt eine verdeckte Karte", " plays a face-down card") + " (" + this.rowName(r) + ").", { p, kind: "play", hiddenKey: card.key });
+			const d = this.d(card);
+			if (d.fx.ambushInit) await d.fx.ambushInit(this, card, { p });
+			await this.fx("update");
 			return true;
 		}
 		async afterPlace(p, card, o = {}) {
@@ -404,13 +433,25 @@
 			if (!this.onBoard(card)) return;
 			if (o.deploy !== false && d.fx.deploy && !card.locked) {
 				if (d.fx.single && card.used) { /* Single-Use bereits verbraucht */ }
-				else { if (d.fx.single) card.used = true; const pa = this.actor; this.actor = card; try { await d.fx.deploy(this, card, { p, side, from: o.from || "hand", crewed: d.crewed && this.crewed(card), o }); } finally { this.actor = pa; } }
+				else { if (d.fx.single) card.used = true; const pa = this.actor; this.actor = card; try { await d.fx.deploy(this, card, { p, side, from: o.from || "hand", crewed: d.crewed ? this.crewed(card) : 0, o }); } finally { this.actor = pa; } }
 			}
 			// Merker für spätere Effekte (Beschwörungskreis, Xavier Moran, Olaf)
 			if (this.bs(card) && !d.spy) this.s.lastUnit = card.key;
 			if (d.cats.includes("Dwarf")) { this.s.lastDwarf = this.s.lastDwarf || [0, 0]; this.s.lastDwarf[p] = d.base; }
 			if (d.cats.includes("Beast") && o.from !== "spawn") this.s.players[p].beasts = (this.s.players[p].beasts || 0) + 1;
-			if (o.from === "hand" || o.from === "deck" || o.from === "leader") await this.emit("played", { card, p, side, from: o.from });
+			if (o.from === "hand" || o.from === "deck" || o.from === "leader" || o.from === "create") await this.emit("played", { card, p, side, from: o.from });
+		}
+		async explodeDreams() {
+			for (let side = 0; side < 2; side++) for (let r = 0; r < 3; r++) {
+				const row = this.row(side, r);
+				const sp = row.special.find(o => o.rfx === "dream");
+				if (!sp) continue;
+				row.special.splice(row.special.indexOf(sp), 1);
+				this.toBanish(sp);
+				await this.log(T("Drachentraum explodiert!", "Dragon's Dream explodes!"));
+				for (const u of this.rowCards(side, r).slice()) await this.damage(u, ROWFX.dream.dmg, null);
+				await this.fx("update");
+			}
 		}
 		async playSpecial(p, card, o = {}) {
 			const d = this.d(card);
@@ -428,8 +469,10 @@
 				this.actor = pa;
 				if (!cancel.on) await this.fx("specialHide", { uid: card.uid });
 			}
+			// Drachentraum explodiert, sobald eine andere Spezialkarte gespielt wird: 4 Schaden an alle Einheiten der Reihe
+			if (!cancel.on && card.key !== "b" + ROWFX.dream.id) await this.explodeDreams();
 			if (!this.locate(card.uid)) {
-				if (card.token || d.doomed || o.from === "spawn" || o.banish) this.toBanish(card);
+				if (card.token || card.doom || d.doomed || o.banish) this.toBanish(card);
 				else { this.resetCard(card); this.s.players[this.ownerOf(card)].grave.push(card); }
 			}
 			this.s.lastSpecial = this.s.lastSpecial || [null, null];
@@ -453,12 +496,15 @@
 			const d = this.d(card);
 			if (d.type === "special") { await this.playSpecial(p, card, { from: "grave", banish: o.banish }); return true; }
 			const side = d.spy ? 1 - p : p;
-			const r = o.r !== undefined ? o.r : o.random ? this.randomRow(side) : await this.chooseRow(p, side, T("Wiederbeleben: Reihe", "Resurrect: row"), card);
+			let r = o.r, rpos = o.pos;
+			if (r === undefined) { if (o.random) r = this.randomRow(side); else { const c = await this.chooseRow(p, side, T("Wiederbeleben: Reihe", "Resurrect: row"), card, true); r = c.r; if (rpos === undefined) rpos = c.pos; } }
 			if (r < 0) return false;
+			o = Object.assign({}, o, { pos: rpos });
 			this.detach(card);
 			card.holder = side;
 			this.resetCard(card);
 			if (o.power !== undefined) card.power = o.power;
+			if (d.fx.ambush && !o.faceUp) return this.placeAmbush(p, card, side, r, o.pos, "grave");
 			if (!(await this.place(card, side, r, o.pos, { from: "grave", spy: d.spy && side !== p }))) return false;
 			await this.fx("anims", { uids: [card.uid], name: "medic" });
 			await this.emit("resurrected", { card, p });
@@ -486,7 +532,7 @@
 			const opts = this.randOf(keys, o.n || 3).map(k => { const c = this.newCard(k, p, true); this.s.limbo.push(c); return c; });
 			const pick = (await this.target(p, opts, { any: true, source: "create", purpose: "create", title: o.title || T("Erschaffen: Karte wählen", "Create: choose a card"), score: c => this.cardValue(this.d(c)) }))[0] || opts[0];
 			for (const c of opts) { const i = this.s.limbo.indexOf(c); if (i >= 0) this.s.limbo.splice(i, 1); }
-			pick.token = true;
+			pick.token = false;
 			if (o.boost) pick.power += o.boost;
 			if (o.strengthen) { pick.base += o.strengthen; pick.power += o.strengthen; }
 			if (o.toHand) { this.s.players[p].hand.push(pick); pick.holder = p; await this.fx("update"); return pick; }
@@ -831,12 +877,14 @@
 			for (let p = 0; p < 2; p++) if (winner === 1 - p) for (const c of this.units(p).slice()) { const f = this.fxOf(c); if (f.lostRound && !c.locked) await f.lostRound(this, c, { p }); }
 			// Nach der letzten Runde bleibt das Brett liegen (Spielende)
 			if (s.over) { await this.fx("update"); return; }
-			const toGrave = [];
+			const toGrave = [], wasLocked = new Set();
 			for (let side = 0; side < 2; side++) for (let r = 0; r < 3; r++) {
 				const row = this.row(side, r);
 				for (const o of row.special.splice(0)) this.toBanish(o);
 				for (const c of row.cards.slice()) {
-					if (c.res && !c.amb) continue;
+					// Zähigkeit: bleibt einmal liegen (Stärke bleibt), danach ist der Status verbraucht
+					if (c.res && !c.amb) { delete c.res; continue; }
+					if (c.locked) wasLocked.add(c.uid);
 					row.cards.splice(row.cards.indexOf(c), 1);
 					const d = this.d(c);
 					if (d.doomed || c.token || c.doom) this.toBanish(c);
@@ -845,7 +893,7 @@
 			}
 			await this.fx("update");
 			// Karten, die reagieren, wenn sie am Rundenende auf den Friedhof kommen (z. B. Morkvarg)
-			for (const c of toGrave) { const f = this.fxOf(c); const z = this.locate(c.uid); if (f.roundGrave && z && z.zone === "grave") await f.roundGrave(this, c, { p: this.ownerOf(c) }); }
+			for (const c of toGrave) { if (wasLocked.has(c.uid)) continue; const f = this.fxOf(c); const z = this.locate(c.uid); if (f.roundGrave && z && z.zone === "grave") await f.roundGrave(this, c, { p: this.ownerOf(c) }); }
 		}
 
 		// ---------- KI-Hilfen
