@@ -613,12 +613,12 @@
 
 		// --------------------------------------------------------------- Zugeingabe
 		awaitAction(legal) {
-			return new Promise(resolve => {
+			return this.flushBatch().then(() => new Promise(resolve => {
 				this.pending = { resolve, legal };
 				this.$(".btn-pass").disabled = false;
 				this.el.classList.add("my-turn");
 				this.render();
-			});
+			}));
 		}
 		finishAction(a) {
 			const p = this.pending;
@@ -761,7 +761,7 @@
 
 		// --------------------------------------------------------------- Auswahl-Dialoge
 		awaitChoice(req) {
-			return new Promise(resolve => this.openChoice(req, resolve));
+			return this.flushBatch().then(() => new Promise(resolve => this.openChoice(req, resolve)));
 		}
 		openChoice(req, resolve) {
 			if (req.kind === "cards" && !req.redraw && !req._list && this.canBoardPick(req)) return this.boardPick(req, resolve);
@@ -1260,6 +1260,108 @@
 			}
 			return { x: r.left + r.width / 2 - dx, y: r.top + r.height / 2 - dy, r };
 		}
+		// Startpunkt eines Effekts: Mitte der Quellkarte (Brett, schwebende Spezialkarte), sonst Ausspielort bzw. Hand
+		shotOrigin(d) {
+			const g = this.game;
+			const src = d.from !== undefined ? g.findCard(d.from) : null;
+			const sEl = src ? this.els.get(src.uid) : null;
+			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) return this.centerOf(sEl);
+			const fl = d.from !== undefined && this.$('.spec-float.show[data-uid="' + d.from + '"] .card');
+			if (fl && fl.getBoundingClientRect().width) return this.centerOf(fl);
+			if (this.lastPlay && this.lastPlay.uid === d.from) return { x: this.lastPlay.x, y: this.lastPlay.y };
+			const anchor = this.$(d.p === this.local ? ".handbar" : ".ophand");
+			const a = anchor.getBoundingClientRect();
+			return { x: a.left + a.width / 2, y: d.p === this.local ? a.top : a.bottom };
+		}
+		// ---------- Flächeneffekte: aufeinanderfolgende Treffer derselben Quelle werden gesammelt
+		// und als eine Energiewelle gezeigt (Rot = Schaden, Grün = Verbessern, Gold = Kräftigen)
+		queueShot(d) {
+			const b = this.batch || (this.batch = { from: d.from, type: d.type, p: d.p, shots: [], anims: [], tset: new Set(), render: false });
+			b.shots.push(d);
+			b.tset.add(d.to);
+			clearTimeout(b.timer);
+			b.timer = setTimeout(() => this.flushBatch(), 45);
+		}
+		flushBatch() {
+			const b = this.batch;
+			if (!b) return Promise.resolve();
+			if (b.run) return b.run;
+			clearTimeout(b.timer);
+			b.run = (async () => {
+				const targets = [];
+				for (const sh of b.shots) {
+					const t = targets.find(x => x.to === sh.to);
+					if (t) t.n += sh.n || 0; else targets.push({ to: sh.to, n: sh.n || 0 });
+				}
+				if (targets.length < 2) { for (const sh of b.shots) await this.shoot(sh); }
+				else await this.vfxWave(b, targets);
+				this.render();
+				if (b.anims.length) await Promise.all(b.anims.flatMap(a => a.uids.map(u => this.animCard(u, a.name))));
+			})();
+			return b.run.catch(() => {}).then(() => { if (this.batch === b) this.batch = null; });
+		}
+		async vfxWave(b, targets) {
+			if (this.speed < 0.2) return;
+			const g = this.game;
+			const src = b.from !== undefined ? g.findCard(b.from) : null;
+			const k = this.vfxKind(src ? g.d(src) : null, b.type);
+			const kind = b.type === "dmg" ? (k === "arrow" || k === "claw" ? "dmg" : k) : k;
+			const pts = targets.map(t => { const el = this.els.get(t.to); return el && el.isConnected && el.getBoundingClientRect().width ? Object.assign(this.centerOf(el), t) : null; }).filter(Boolean);
+			if (!pts.length) return;
+			const o = this.shotOrigin(b);
+			const layer = this.vfxLayer();
+			const S = root.Sound;
+			S.fx(b.type === "dmg" ? (kind === "fire" ? "fire" : kind === "lightning" ? "zap" : "whoosh") : "orb");
+			pts.forEach(t => { t.dist = Math.hypot(t.x - o.x, t.y - o.y); });
+			const maxD = Math.max(...pts.map(t => t.dist), 60);
+			const dur = Math.max(300, Math.min(560, maxD * 0.55)) * this.speed;
+			// alle Ziele in einer Reihe → Welle läuft die Reihe entlang, sonst Ring um die Quelle
+			const rowEls = new Set(pts.map(t => { const el = this.els.get(t.to); const r = el && el.closest(".row"); return r; }));
+			if (rowEls.size === 1 && pts.length >= 3 && [...rowEls][0]) this.vfxSweep(layer, [...rowEls][0], o, kind, dur);
+			else this.vfxRing(layer, o, maxD, kind, dur);
+			let lastHit = 0;
+			const hits = pts.map(t => {
+				const delay = (t.dist / maxD) * dur * 0.85;
+				lastHit = Math.max(lastHit, delay);
+				return new Promise(res => setTimeout(() => {
+					this.vfxBurst(layer, t, kind);
+					if (t.n) this.vfxNum(layer, t, (b.type === "dmg" ? "-" : "+") + t.n, b.type === "dmg" ? "dmg" : "buff");
+					res();
+				}, delay));
+			});
+			await Promise.all(hits);
+			S.fx(b.type === "dmg" ? "hit" : "chime");
+			await this.wait(120);
+		}
+		vfxRing(layer, o, radius, kind, dur) {
+			const el = document.createElement("div");
+			el.className = "vfx-ring k-" + kind;
+			el.style.left = o.x + "px"; el.style.top = o.y + "px";
+			const size = radius * 2 + 60;
+			el.style.width = el.style.height = size + "px";
+			layer.appendChild(el);
+			el.animate([
+				{ transform: "translate(-50%,-50%) scale(.04)", opacity: .95 },
+				{ transform: "translate(-50%,-50%) scale(.8)", opacity: .85, offset: .75 },
+				{ transform: "translate(-50%,-50%) scale(1)", opacity: 0 }
+			], { duration: dur * 1.15, easing: "cubic-bezier(.2,.7,.35,1)", fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
+			const core = document.createElement("div");
+			core.className = "vfx-burst k-" + kind;
+			core.style.left = o.x + "px"; core.style.top = o.y + "px";
+			layer.appendChild(core);
+			core.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.8)", opacity: 0 }], { duration: dur * .7, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => core.remove());
+		}
+		vfxSweep(layer, rowEl, o, kind, dur) {
+			const r = rowEl.getBoundingClientRect();
+			const fromLeft = o.x <= r.left + r.width / 2;
+			const el = document.createElement("div");
+			el.className = "vfx-sweep k-" + kind + (fromLeft ? "" : " rev");
+			el.style.left = r.left + "px"; el.style.top = r.top + "px";
+			el.style.width = r.width + "px"; el.style.height = r.height + "px";
+			layer.appendChild(el);
+			const a = ["-40%", "140%"];
+			el.animate([{ backgroundPosition: a[0] + " 0", opacity: 0 }, { opacity: 1, offset: .12 }, { opacity: 1, offset: .8 }, { backgroundPosition: a[1] + " 0", opacity: 0 }], { duration: dur * 1.1, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
+		}
 		async shoot(d) {
 			if (this.speed < 0.2) return;
 			const g = this.game;
@@ -1269,15 +1371,7 @@
 			if (!t.r.width) return;
 			const src = d.from !== undefined ? g.findCard(d.from) : null;
 			const kind = d.kind || this.vfxKind(src ? g.d(src) : null, d.type);
-			let o = null;
-			const sEl = src ? this.els.get(src.uid) : null;
-			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width && sEl.closest(".rows, .ppanel, .rspecial")) o = this.centerOf(sEl);
-			if (!o && this.lastPlay && this.lastPlay.uid === d.from) o = { x: this.lastPlay.x, y: this.lastPlay.y };
-			if (!o) {
-				const anchor = this.$(d.p === this.local ? ".handbar" : ".ophand");
-				const a = anchor.getBoundingClientRect();
-				o = { x: a.left + a.width / 2, y: d.p === this.local ? a.top : a.bottom };
-			}
+			const o = this.shotOrigin(d);
 			const layer = this.vfxLayer();
 			const S = root.Sound;
 			if (kind === "lightning") { S.fx("zap"); await this.vfxLightning(layer, t); }
@@ -1298,7 +1392,10 @@
 			const el = document.createElement("div");
 			el.className = "vfx-proj k-" + kind;
 			el.innerHTML = '<i class="tail"></i><i class="head"></i>';
+			// Schweif nie länger als ein Teil der Flugstrecke – sonst wirkt der Schuss bei Nachbarkarten, als käme er von weiter hinten
 			layer.appendChild(el);
+			const tailPx = el.querySelector(".tail").offsetWidth || 120;
+			el.style.setProperty("--ts", Math.max(0.2, Math.min(1, dist * 0.9 / tailPx)).toFixed(3));
 			const dur = Math.max(170, Math.min(340, dist * 0.42)) * this.speed;
 			const tf = (x, y, s) => `translate(${x}px, ${y}px) rotate(${ang}deg) scaleX(${s})`;
 			const an = el.animate([
@@ -1374,6 +1471,15 @@
 		async fx(type, d, g) {
 			if (!this.game || (g && g !== this.game)) return;
 			const S = root.Sound;
+			// Treffer derselben Quelle sammeln (Flächeneffekte); alles andere wartet, bis die Welle gezeigt wurde
+			if (this.batch && !this.batch.run) {
+				const b = this.batch;
+				if (type === "shot" && d.from === b.from && d.type === b.type) { this.queueShot(d); return; }
+				if (type === "anims" && d.uids.every(u => b.tset.has(u))) { b.anims.push(d); return; }
+				if (type === "update") { b.render = true; return; }
+				if (type !== "log") await this.flushBatch();
+			} else if (this.batch && type !== "log") await this.flushBatch();
+			if (type === "shot" && this.speed >= 0.2) { this.queueShot(d); return; }
 			switch (type) {
 				case "setup":
 				case "update":
