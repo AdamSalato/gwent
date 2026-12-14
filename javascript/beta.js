@@ -35,6 +35,7 @@
 	const KW_RE = /\[\[([\w]+)\|(.*?)\]\]/g;
 	const plain = t => String(t || "").replace(KW_RE, "$2");
 	const kwKeys = t => { const out = []; String(t || "").replace(KW_RE, (m, k) => { if (!out.includes(k)) out.push(k); return m; }); return out; };
+	const ART_ALIAS = { "200307": "200053" };
 	function buildDefs(lang) {
 		LANG = lang === "en" ? "en" : "de";
 		const C = root.BETA_CARDS || {}, FX = root.BETA_FX || {};
@@ -75,7 +76,8 @@
 				base: c.p, armor: c.a || 0, timer: c.tm || 0,
 				cats: c.cat, catsDe: c.catDe,
 				spy: c.loy === "D" && type !== "special", loy: c.loy,
-				img: "beta/" + id, noArt: c.i === 0,
+				// Jadefigur (Token) nutzt das Artwork von Artefaktkompression
+				img: "beta/" + id, artId: ART_ALIAS[id] || id, noArt: c.i === 0 && !ART_ALIAS[id],
 				count: !c.col ? 0 : c.c === "bronze" ? 3 : c.c === "leader" ? 0 : 1,
 				collectible: !!c.col,
 				hero: false, abilities: [], last: "", rows: [0, 1, 2], row: "agile_crs", agile: true,
@@ -264,6 +266,23 @@
 			if (this.onBoard(t)) { const b = t.power; t.power += n; if (!o.noShot) await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " boosted by ") + n + T(" verbessert", "") + " (" + b + " → " + t.power + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined }); await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 			else t.power += n;
 		}
+		// Flächeneffekt mit festen Zielen: eine gemeinsame Welle, danach Schaden/Verbesserung je Ziel ohne Einzelschuss
+		async aoe(src, list, n, type) {
+			list = (list || []).filter(Boolean);
+			const amt = u => (typeof n === "function" ? n(u) : n);
+			const hit = list.filter(u => this.onBoard(u) && !u.amb);
+			const ids = [...new Set(hit.map(u => u.uid))];
+			const wave = src && src.uid !== undefined && ids.length > 1;
+			if (wave) {
+				const l = this.pos(src) || (this.lastDeath && this.lastDeath.uid === src.uid ? this.lastDeath : null);
+				await this.fx("aoe", { from: src.uid, p: this.ownerOf(src), type, at: l ? { side: l.side, r: l.r } : null, hits: hit.map(u => ({ to: u.uid, n: amt(u) })) });
+			}
+			const o = wave ? { noShot: true } : {};
+			for (const u of list) {
+				if (type === "dmg") await this.damage(u, amt(u), src, o);
+				else await this.boost(u, amt(u), src, o);
+			}
+		}
 		async strengthen(t, n, src) {
 			if (!t || n <= 0) return;
 			const on = this.onBoard(t);
@@ -377,6 +396,7 @@
 			else { this.resetCard(c); c.power = c.base; this.s.players[owner].grave.push(c); c.holder = owner; }
 			await this.fx("update");
 			const f = d.fx;
+			this.lastDeath = { uid: c.uid, side: l.side, r: l.r };
 			if (f.deathwish && !locked && !o.noDw) { const pa = this.actor; this.actor = c; try { await f.deathwish(this, c, { side: l.side, r: l.r, i: l.i, p: l.side }); } finally { this.actor = pa; } }
 			await this.emit("destroyed", { card: c, side: l.side, r: l.r, i: l.i, src: o.src });
 		}

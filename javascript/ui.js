@@ -1269,6 +1269,10 @@
 			const fl = d.from !== undefined && this.$('.spec-float.show[data-uid="' + d.from + '"] .card');
 			if (fl && fl.getBoundingClientRect().width) return this.centerOf(fl);
 			if (this.lastPlay && this.lastPlay.uid === d.from) return { x: this.lastPlay.x, y: this.lastPlay.y };
+			if (d.at) {
+				const row = this.$(".rows-" + (d.at.side === this.local ? "me" : "op") + ' .row[data-r="' + d.at.r + '"] .rcards');
+				if (row && row.getBoundingClientRect().width) return this.centerOf(row);
+			}
 			const anchor = this.$(d.p === this.local ? ".handbar" : ".ophand");
 			const a = anchor.getBoundingClientRect();
 			return { x: a.left + a.width / 2, y: d.p === this.local ? a.top : a.bottom };
@@ -1532,6 +1536,13 @@
 				case "shot":
 					await this.shoot(d);
 					break;
+				case "aoe": {
+					// Flächeneffekt mit festen Zielen: genau eine Welle, die Zahlen erscheinen beim Auftreffen
+					const hits = [];
+					for (const h of d.hits) { const t = hits.find(x => x.to === h.to); if (t) t.n += h.n || 0; else hits.push({ to: h.to, n: h.n || 0 }); }
+					if (this.speed >= 0.2) await this.vfxWave({ from: d.from, type: d.type, p: d.p, at: d.at }, hits);
+					break;
+				}
 				case "undo": {
 					const list = this.$(".log-list");
 					for (let i = 0; i < (d.logs || 0) && list && list.lastElementChild; i++) list.lastElementChild.remove();

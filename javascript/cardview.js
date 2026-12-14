@@ -10,7 +10,7 @@
 	}
 	function icon(name) { return "images/icons/" + name + ".png"; }
 	const THUMBS = () => !!root.GWENT_THUMBS;
-	function thumb(d) { if (d.beta) return d.noArt ? "images/icons/deck_back_" + (d.faction === "neutral" ? "random" : d.faction) + ".jpg" : "images/beta/" + d.id + ".jpg"; return THUMBS() ? "images/cards/" + d.img + ".webp" : "images/sm/" + d.img + ".jpg"; }
+	function thumb(d) { if (d.beta) return d.noArt ? "images/icons/deck_back_" + (d.faction === "neutral" ? "random" : d.faction) + ".jpg" : "images/beta/" + (d.artId || d.id) + ".jpg"; return THUMBS() ? "images/cards/" + d.img + ".webp" : "images/sm/" + d.img + ".jpg"; }
 	function full(d) { if (d.beta) return thumb(d); return "images/sm/" + d.img + ".jpg"; }
 	const isUnitLike = d => d.type === "unit" || (d.beta && d.type === "leader");
 	const L = (de, en) => (root.GwentBeta && root.GwentBeta.lang() === "en" ? en : de);

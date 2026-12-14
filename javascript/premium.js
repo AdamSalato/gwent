@@ -27,16 +27,18 @@
 			const v = s ? s.premium : undefined;
 			return v === true || v === false ? v : !this.mobile;
 		},
-		idOf(d) { return d && d.beta && !d.noArt ? String(d.id) : null; },
+		idOf(d) { return d && d.beta && !d.noArt ? String(d.artId || d.id) : null; },
 		has(d) { const id = this.idOf(d); return !!id && this.ids.has(id); },
 		src(d) { return DIR + this.idOf(d) + ".webm"; },
 		// Im Spiel: animiert, außer der Besitzer hat die Karte in seinem Deck auf „normal“ gestellt
 		forCard(card, d) {
 			if (!this.enabled || !this.has(d)) return false;
 			const g = this.game;
-			const p = card.owner !== undefined ? card.owner : card.holder;
+			// Jadefigur: animiert, wenn die verwandelnde Karte (Koralle / Artefaktkompression) Premium ist
+			const p = card.jade ? card.jade[0] : card.owner !== undefined ? card.owner : card.holder;
+			const key = card.jade ? card.jade[1] : card.key;
 			const deck = g && g.deckInput && g.deckInput[p];
-			return !(deck && deck.normal && deck.normal.includes(card.key));
+			return !(deck && deck.normal && deck.normal.includes(key));
 		},
 		// <video> als Ebene über dem normalen Bild (das Standbild bleibt als Hintergrund/Fallback)
 		videoHTML(d) {
