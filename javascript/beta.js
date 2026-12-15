@@ -464,7 +464,8 @@
 			if (this.bs(card) && !d.spy) this.s.lastUnit = card.key;
 			if (d.cats.includes("Dwarf")) { this.s.lastDwarf = this.s.lastDwarf || [0, 0]; this.s.lastDwarf[p] = d.base; }
 			if (d.cats.includes("Beast") && o.from !== "spawn") this.s.players[p].beasts = (this.s.players[p].beasts || 0) + 1;
-			if (o.from === "hand" || o.from === "deck" || o.from === "leader" || o.from === "create") await this.emit("played", { card, p, side, from: o.from });
+			// „Auferstehung: Spiele eine Karte aus deinem Friedhof aus“ – zählt also auch als ausgespielt
+			if (o.from === "hand" || o.from === "deck" || o.from === "leader" || o.from === "create" || o.from === "grave") await this.emit("played", { card, p, side, from: o.from });
 		}
 		async explodeDreams() {
 			for (let side = 0; side < 2; side++) for (let r = 0; r < 3; r++) {

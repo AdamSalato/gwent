@@ -141,18 +141,22 @@
 			el.addEventListener("pointermove", e => this.hoverSlot(e));
 			el.addEventListener("pointerup", () => { if (this.drag && !this.drag.active) this.drag = null; });
 			el.addEventListener("contextmenu", e => {
-				const c = e.target.closest(".card, .ophand .cback.revealed");
+				const c = e.target.closest(".card, .ophand .cback.revealed, .spec-float .bigcard");
 				e.preventDefault();
 				if (c) this.showDetailModal(Number(c.dataset.uid));
 			});
 			el.addEventListener("mouseover", e => {
 				const rv = e.target.closest(".ophand .cback.revealed");
 				if (rv) return this.inspect(Number(rv.dataset.uid), rv);
+				const sf = e.target.closest(".spec-float .bigcard");
+				if (sf) return this.inspect(Number(sf.dataset.uid), sf, true);
 				const c = e.target.closest(".card");
 				if (c && !c.closest(".modal")) this.inspect(Number(c.dataset.uid), c);
 			});
 			el.addEventListener("mouseout", e => {
 				if (e.target.closest(".ophand .cback.revealed")) return this.inspect(null);
+				const sf = e.target.closest(".spec-float .bigcard");
+				if (sf && (!e.relatedTarget || !sf.contains(e.relatedTarget))) return this.inspect(null);
 				const c = e.target.closest(".card");
 				if (c && (!e.relatedTarget || !c.contains(e.relatedTarget))) this.inspect(null);
 			});
@@ -574,7 +578,7 @@
 		}
 
 		// --------------------------------------------------------------- Inspektor
-		inspect(uid, el) {
+		inspect(uid, el, open) {
 			const box = this.$(".inspector");
 			const pinned = this.sel && typeof this.sel === "number" ? this.sel : null;
 			const show = uid !== null && uid !== undefined ? uid : pinned;
@@ -584,7 +588,7 @@
 			const d = E.DEFS[card.key];
 			// Gegnerische Handkarten nie anzeigen
 			const z = this.zones.get(show) || "";
-			if ((z === "hand:" + (1 - this.local) && !card.rev) || z.startsWith("deck:")) return;
+			if (!open && ((z === "hand:" + (1 - this.local) && !card.rev) || z.startsWith("deck:"))) return;
 			box.innerHTML = "";
 			if (card.amb && card.holder !== this.local && !this.spectate) {
 				// verdeckte Karte des Gegners: keine Details verraten
@@ -993,6 +997,10 @@
 			const own = req.options.filter(o => o.row.side === this.local).length;
 			const side = own === req.options.length ? "own" : own === 0 ? "enemy" : "both";
 			root_.classList.add("row-pick");
+			// Karte, die gerade gespielt wird (z. B. aus dem Deck über Dijkstra), links schwebend zeigen
+			const shown = (req.show || []).map(u => this.game.findCard(u)).filter(c => c && !(this.zones.get(c.uid) || "").startsWith("row"));
+			const floatE = shown[0] ? { uid: shown[0].uid, key: shown[0].key, p: this.local, from: "deck" } : null;
+			if (floatE) { (this.specStack = this.specStack || []).push(floatE); this.showSpecFloat(); }
 			const bar = h(`<div class="pickbar"><div class="pk-txt"><b></b><span class="pk-side pk-${side}"></span></div><div class="pk-btns"></div></div>`);
 			bar.querySelector("b").textContent = req.title || "Reihe wählen";
 			bar.querySelector(".pk-side").textContent = { own: "Eigene Reihe wählen", enemy: "Gegnerische Reihe wählen", both: "Eigene oder gegnerische Reihe" }[side];
@@ -1004,6 +1012,7 @@
 				root_.removeEventListener("pointerover", onOver);
 				root_.removeEventListener("pointermove", onMove);
 				this.hideSlot();
+				if (floatE && this.specStack) { const i = this.specStack.indexOf(floatE); if (i >= 0) this.specStack.splice(i, 1); this.showSpecFloat(); }
 				root_.classList.remove("row-pick");
 				rows.forEach(r => { r.classList.remove("pickrow", "hover"); delete r.dataset.opt; r.removeAttribute("title"); });
 				bar.remove();
@@ -1241,6 +1250,7 @@
 		vfxKind(d, type) {
 			if (type === "boost") return "orb";
 			if (type === "str") return "gold";
+			if (type === "util") return "util";
 			if (!d) return "arrow";
 			const nm = ((d.nameEn || "") + " " + (d.name || "")).toLowerCase();
 			const cats = (d.cats || []).join(" ").toLowerCase();
@@ -1483,7 +1493,7 @@
 				if (type === "update") { b.render = true; return; }
 				if (type !== "log") await this.flushBatch();
 			} else if (this.batch && type !== "log") await this.flushBatch();
-			if (type === "shot" && this.speed >= 0.2) { this.queueShot(d); return; }
+			// Einzelschüsse bleiben Einzelschüsse – Wellen kommen nur von Effekten mit festen Zielen (fx „aoe“)
 			switch (type) {
 				case "setup":
 				case "update":
@@ -1512,7 +1522,10 @@
 						else if (def.key === "spe_decoy") S.play("menu_buy");
 						else if (def.type === "unit") S.play(["common1", "common2", "common3"][d.r || 0]);
 					}
-					await this.wait(260);
+					// erst fertig hinlegen lassen (Flug von der Hand/Ablage), dann laufen Effekte
+					const pel = this.els.get(d.uid);
+					const anims = pel && pel.getAnimations ? pel.getAnimations({ subtree: true }).filter(a => { const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null; return t && isFinite(t.endTime) && t.endTime < 2000; }) : [];
+					await Promise.race([Promise.all([this.wait(260), ...anims.map(a => a.finished.catch(() => {}))]), this.wait(1000)]);
 					break;
 				}
 				case "play":
@@ -1812,6 +1825,7 @@
 			lab.textContent = (top.p === this.local && !this.spectate ? "Du" : this.game.name(top.p)) + (top.from && top.from !== "hand" ? " · per Effekt" : "");
 			const el = CV.large(d);
 			el.classList.add("static");
+			el.dataset.uid = top.uid;
 			box.appendChild(lab);
 			box.appendChild(el);
 			box.classList.toggle("op", top.p !== this.local || this.spectate);
