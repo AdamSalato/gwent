@@ -499,8 +499,8 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .modal-box { width: min(calc(var(--u) * 150), 96vw); max-height: 94%; display: grid; grid-template-columns: 1fr calc(var(--u) * 34); grid-template-rows: auto auto 1fr auto; gap: calc(var(--u) * 1) calc(var(--u) * 2); background: var(--panel2); border: 1px solid var(--line2); border-radius: calc(var(--u) * 1.8); padding: calc(var(--u) * 2) calc(var(--u) * 2.4); box-shadow: var(--shadow); font-size: calc(var(--u) * 1.7); }
 .modal-box h2 { grid-column: 1 / -1; margin: 0; font-family: var(--title); color: var(--gold2); font-size: 1.5em; }
 .modal-box .hint { grid-column: 1 / -1; margin: 0; color: var(--muted); }
-.modal-cards { min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 15), 1fr)); gap: calc(var(--u) * 1.2); padding: calc(var(--u) * .6); align-content: start; max-height: calc(var(--u) * 66); }
-.modal-cards .bigcard { cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.modal-cards { min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, calc(var(--u) * 13)); grid-auto-rows: max-content; justify-content: start; gap: calc(var(--u) * 1.2); padding: calc(var(--u) * .6); align-content: start; max-height: calc(var(--u) * 66); }
+.modal-cards .bigcard { width: 100%; cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .modal-cards .bigcard:hover { transform: translateY(calc(var(--u) * -.8)); box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
 .modal-cards .bigcard.picked { box-shadow: 0 0 0 3px var(--good), 0 0 calc(var(--u) * 2) rgba(121, 212, 106, .6); transform: translateY(calc(var(--u) * -.8)); }
 .modal-cards .bigcard.fresh { box-shadow: 0 0 0 3px #7fd4ff, 0 0 calc(var(--u) * 2) rgba(127, 212, 255, .6); }
@@ -1358,3 +1358,15 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .vfx-ring.k-orb { color: rgba(120, 230, 90, .9); }
 .vfx-ring.k-gold { color: rgba(255, 205, 90, .9); }
 .vfx-sweep { background-size: 62% 100% !important; filter: blur(.5px); }
+
+/* Auswahlfenster: Mulligan behält die große Kartengröße */
+.modal.redraw .modal-cards { grid-template-columns: repeat(auto-fill, calc(var(--u) * 16)); }
+/* Trennlinie eigene / gegnerische Karten */
+.modal-cards .mc-sep { grid-column: 1 / -1; display: flex; align-items: center; gap: calc(var(--u) * 1); font-family: var(--title); font-size: .9em; letter-spacing: .04em; color: var(--gold2); margin-top: calc(var(--u) * .4); }
+.modal-cards .mc-sep::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, currentColor, transparent); opacity: .6; }
+.modal-cards .mc-sep.opp { color: #e08b7a; margin-top: calc(var(--u) * 1.2); }
+/* Gegnerische Karten: rötlicher Rahmen + Hinweis-Etikett */
+.modal-cards .bigcard.mc-opp { border-color: #9b4a3e; }
+.modal-cards .mc-tag { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 6; padding: .1em .55em; border-radius: 999px; background: rgba(110, 30, 22, .88); border: 1px solid #e08b7a; color: #ffe3dc; font-size: calc(var(--u) * 1.15); white-space: nowrap; pointer-events: none; }
+/* Verdeckte gegnerische Handkarte */
+.modal-cards .bigcard.mc-back { background-size: cover; background-position: center; }

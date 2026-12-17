@@ -166,6 +166,18 @@
 		for (const h of picks) await g.reveal(p, h);
 		return picks.length;
 	}
+	// Aufdecken mit freier Wahl (Beta): eigene und gegnerische (verdeckte) Handkarten in einem Fenster, bis zu n.
+	// Alle gewählten Karten werden erst nach Abschluss der Auswahl gemeinsam aufgedeckt.
+	async function revealAny(g, c, p, n) {
+		const own = g.s.players[p].hand.filter(h => !h.rev), opp = g.s.players[1 - p].hand.filter(h => !h.rev);
+		if (!own.length && !opp.length) return 0;
+		// KI kennt gegnerische Karten nicht: Wert nur aus eigenen Synergien (Kaisergolem, Mangonel …)
+		const golems = g.deckCards(p, d => d.key === "b132407").length;
+		const score = h => h.holder === p ? (g.fxOf(h).on && g.fxOf(h).on.revealed ? 10 : 0) + (g.fxOf(h).revealed ? 10 : 0) + 1 - g.cardValue(g.d(h)) * 0.1 : 4 + golems * 3;
+		const picks = await g.target(p, own.concat(opp), { any: true, n, min: 0, source: "hand", purpose: "reveal", title: titleOf(g, c, "Karten aufdecken (eigene oder gegnerische)", "Reveal cards (yours or your opponent's)"), score });
+		for (const h of picks) await g.reveal(p, h);
+		return picks.length;
+	}
 	async function revealOpp(g, p, n) {
 		const pool = g.s.players[1 - p].hand.filter(h => !h.rev);
 		for (const h of g.randOf(pool, n)) await g.reveal(p, h);
@@ -416,7 +428,7 @@
 
 	// ================================================================ NILFGAARD
 	X[200162] = { deploy: async (g, c, x) => { await extraPlay(g, c, x.p); const t = await g.target1(x.p, g.ally(x.p, c).filter(u => g.bs(u)), { title: titleOf(g, c, "Verbündeten auf die Hand zurück", "Return an ally to your hand"), score: u => (g.fxOf(u).deploy ? 6 : 0) + g.cardValue(g.d(u)) - u.power * 0.3 }); if (t) await g.returnToHand(x.p, t); } };
-	X[200163] = { deploy: async (g, c, x) => { const n = await revealCards(g, c, x.p, 4); await revealOpp(g, x.p, 4 - n); } };
+	X[200163] = { deploy: async (g, c, x) => { await revealAny(g, c, x.p, 4); } };
 	X[200164] = { deploy: async (g, c, x) => { const pool = g.topCards(x.p, 3); if (!pool.length) return; const t = await g.target1(x.p, pool, { any: true, source: "deck", purpose: "playUnit", title: titleOf(g, c, "Eine der obersten 3 spielen", "Play one of the top 3"), score: d => g.cardValue(g.d(d)) }); if (t) await g.playCard(x.p, t, { from: "deck" }); } };
 	X[201580] = { deploy: async (g, c, x) => { const keys = Object.values(g.D).filter(d => d.type === "leader" && d.collectible).map(d => d.key); const opts = keys.map(k => { const t = g.newCard(k, x.p, true); g.s.limbo.push(t); return t; }); const pick = (await g.target(x.p, opts, { any: true, source: "create", purpose: "create", title: titleOf(g, c, "Anführer erschaffen (+2)", "Create a leader (+2)"), score: t => t.power }))[0] || opts[0]; for (const t of opts) g.s.limbo.splice(g.s.limbo.indexOf(t), 1); await g.playCard(x.p, pick, { from: "create", boost: 2 }); } };
 	X[162101] = { deploy: async (g, c, x) => { const l = g.pos(c); if (!l) return; const ts = await g.target(x.p, g.rowCards(l.side, l.r).filter(u => u !== c), { n: 2, min: 0, title: titleOf(g, c, "2 Einheiten sperren und aussaugen", "Lock and drain 2 units"), score: u => (u.holder === x.p ? -10 : u.power) }); for (const t of ts) await g.lock(t, true); for (const t of ts) await g.drain(c, t, t.power); } };
@@ -428,7 +440,7 @@
 	X[162107] = { deploy: async (g, c, x) => { if (!g.truce()) return; await g.boost(c, 15, c); const b = g.topCard(1 - x.p, d => d.color === "bronze"); if (b) { g.detach(b); b.rev = true; g.s.players[1 - x.p].hand.push(b); await g.fx("draw", { p: 1 - x.p, n: 1 }); await g.emit("drawn", { card: b, p: 1 - x.p }); } } };
 	X[162108] = { deploy: async (g, c, x) => { const pl = g.s.players[1 - x.p]; const t = await g.target1(x.p, pl.deck.slice(), { any: true, source: "deck", purpose: "bottom", title: titleOf(g, c, "Gegnerische Deckkarte nach unten", "Move an enemy deck card to the bottom"), score: d => g.cardValue(g.d(d)) + (pl.deck.indexOf(d) > pl.deck.length - 4 ? 5 : 0) }); if (!t) return; g.detach(t); pl.deck.unshift(t); await g.fx("update"); } };
 	X[163101] = { play: async (g, c, x) => { for (let i = 0; i < 2; i++) await dealTo(g, c, x.p, g.enemy(x.p), 8); } };
-	X[200031] = { deploy: async (g, c, x) => { const h = await g.target1(x.p, g.s.players[x.p].hand.filter(h => g.d(h).type !== "special"), { any: true, source: "hand", purpose: "reveal", title: titleOf(g, c, "Eigene Einheit aufdecken", "Reveal one of your units"), score: h => h.base }); if (!h) return; await g.reveal(x.p, h); await dealTo(g, c, x.p, g.enemy(x.p), h.base); } };
+	X[200031] = { deploy: async (g, c, x) => { const h = await g.target1(x.p, g.s.players[x.p].hand.filter(h => !h.rev && g.d(h).type !== "special"), { any: true, source: "hand", purpose: "reveal", title: titleOf(g, c, "Eigene Einheit aufdecken", "Reveal one of your units"), score: h => h.base }); if (!h) return; await g.reveal(x.p, h); await dealTo(g, c, x.p, g.enemy(x.p), h.base); } };
 	X[200032] = { deploy: playDeck(d => isBS(d) && d.spy && unitDef(d)) };
 	X[200071] = { deploy: async (g, c, x) => { if (!g.truce()) return; const a = g.topCard(x.p), b = g.topCard(1 - x.p); const pool = [a, b].filter(Boolean); if (!pool.length) return; for (const d of pool) g.detach(d); for (const d of pool) g.s.limbo.push(d); const keep = await g.target1(x.p, pool, { any: true, source: "create", purpose: "toHand", title: titleOf(g, c, "Eine behalten, die andere dem Gegner geben", "Keep one, give the other"), score: d => g.cardValue(g.d(d)) }); for (const d of pool) g.s.limbo.splice(g.s.limbo.indexOf(d), 1); const other = pool.find(d => d !== keep); keep.holder = x.p; g.s.players[x.p].hand.push(keep); if (other) { other.holder = 1 - x.p; other.owner = 1 - x.p; g.s.players[1 - x.p].hand.push(other); } await g.fx("update"); } };
 	X[201601] = { deploy: async (g, c, x) => { const k = (g.s.lastSpell || [])[x.p]; if (k) await g.spawnSpecialOrUnit(x.p, k); } };
@@ -475,7 +487,7 @@
 	X[162313] = { deploy: boostAlly(5) };
 	X[162314] = { deploy: lookPlay(2, d => d.color === "bronze" && unitDef(d)) };
 	X[162315] = { deploy: async (g, c, x) => { await boostTo(g, c, x.p, g.ally(x.p), 12); } };
-	X[162316] = { deploy: async (g, c, x) => { const n = await revealCards(g, c, x.p, 2); await revealOpp(g, x.p, 2 - n); } };
+	X[162316] = { deploy: async (g, c, x) => { await revealAny(g, c, x.p, 2); } };
 	X[162317] = { deploy: async (g, c, x) => { const t = g.randOf(g.enemy(x.p))[0]; if (t) await g.damage(t, 2, c); }, on: { revealed: async (g, c, x) => { if (x.p !== c.holder) return; const t = g.randOf(g.enemy(c.holder))[0]; if (t) await g.damage(t, 2, c); } } };
 	X[162318] = { deploy: async (g, c, x) => { const h = g.s.players[x.p].hand.filter(h => !h.rev); const pr = ["bronze", "silver", "gold"].map(k => h.filter(z => g.color(z) === k)).find(a => a.length); if (pr) await g.reveal(x.p, g.randOf(pr)[0]); } };
 	X[200044] = { deploy: playDeck(d => d.color === "bronze" && cat(d, "Item"), { random: true }) };

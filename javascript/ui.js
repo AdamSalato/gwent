@@ -823,7 +823,18 @@
 				return;
 			}
 			let cards = req.options.map(u => g.findCard(u)).filter(Boolean);
-			cards.sort((a, b) => handSort(g, a, b));
+			// Eigene Karten zuerst, dann gegnerische (durch Trennlinie abgesetzt).
+			// Verdeckte gegnerische Handkarten erscheinen als Kartenrücken – in Handreihenfolge, damit die Sortierung nichts verrät.
+			const zoneOf = c => { const l = g.locate(c.uid); return l ? l.zone : null; };
+			const isOpp = c => c.holder !== undefined && c.holder !== this.local;
+			const isHidden = c => isOpp(c) && zoneOf(c) === "hand" && !c.rev && !this.spectate;
+			const oppHand = (g.s.players[1 - this.local] || {}).hand || [];
+			const ownC = cards.filter(c => !isOpp(c)).sort((a, b) => handSort(g, a, b));
+			const oppC = cards.filter(isOpp).sort((a, b) => (isHidden(a) || isHidden(b)) ? (isHidden(a) - isHidden(b)) || (oppHand.indexOf(a) - oppHand.indexOf(b)) : handSort(g, a, b));
+			cards = ownC.concat(oppC);
+			const zoneTxt = { hand: "Hand", deck: "Deck", grave: "Friedhof", row: "Feld" };
+			const sep = (txt, cls) => { const e = h('<div class="mc-sep"></div>'); e.classList.add(cls); e.textContent = txt; cardsBox.appendChild(e); };
+			const mixed = ownC.length && oppC.length;
 			const picked = new Set();
 			const confirm = h('<button type="button" class="primary"></button>');
 			const update = () => {
@@ -832,11 +843,32 @@
 				confirm.textContent = req.redraw ? "Fertig" : "Bestätigen" + (req.max > 1 ? " (" + picked.size + "/" + req.max + ")" : "");
 			};
 			const done = ans => { modal.classList.add("hidden"); resolve(ans); };
+			if (mixed) sep("Deine Karten", "own");
 			for (const c of cards) {
+				if (oppC.length && c === oppC[0]) sep("Karten des Gegners", "opp");
+				if (isHidden(c)) {
+					// Verdeckte gegnerische Handkarte: nur Kartenrücken, auswählbar
+					const el = h('<div class="bigcard mc-back"><span class="mc-tag">Hand</span></div>');
+					el.style.backgroundImage = "url('" + CV.back(g.s.players[c.holder].faction) + "')";
+					el.dataset.uid = c.uid;
+					el.classList.add("mc-opp");
+					const hid = () => { this.$(".modal-detail").innerHTML = '<div class="md-name">Verdeckte Karte</div><div class="md-type">Handkarte des Gegners</div><p>Welche Karte dahintersteckt, siehst du erst nach dem Aufdecken.</p>'; };
+					el.addEventListener("mouseenter", hid);
+					el.addEventListener("click", () => {
+						root.Sound.play("card");
+						if (picked.has(c.uid)) picked.delete(c.uid);
+						else { if (req.max === 1) picked.clear(); if (picked.size < req.max) picked.add(c.uid); }
+						update(); hid();
+					});
+					el.addEventListener("dblclick", () => { if (req.max === 1) done([c.uid]); });
+					cardsBox.appendChild(el);
+					continue;
+				}
 				const d = g.d(c);
 				const lc = g.bt ? g.locate(c.uid) : null;
 				const el = CV.large(d, Object.assign(lc && lc.zone === "row" ? { power: c.power, side: c.holder === this.local ? "me" : "op" } : lc && lc.zone !== "row" && d.beta && c.power !== d.base && d.type !== "special" ? { power: c.power } : {}, { premium: !!(root.Premium && root.Premium.forCard(c, d)) }));
 				el.dataset.uid = c.uid;
+				if (isOpp(c)) { el.classList.add("mc-opp"); const z = zoneTxt[zoneOf(c)]; if (z) el.appendChild(h('<span class="mc-tag">Gegner · ' + z + '</span>')); }
 				if (req.redraw && this.lastRedrawIn === c.uid) el.classList.add("fresh");
 				el.addEventListener("mouseenter", () => this.choiceDetail(d));
 				el.addEventListener("click", () => {
@@ -856,7 +888,8 @@
 			}
 			confirm.onclick = () => done(req.redraw ? [] : [...picked]);
 			btns.appendChild(confirm);
-			if (cards[0]) this.choiceDetail(g.d(cards[0]));
+			const first = cards.find(c => !isHidden(c));
+			if (first) this.choiceDetail(g.d(first));
 			update();
 		}
 		choiceDetail(d, box) {
