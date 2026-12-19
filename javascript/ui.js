@@ -583,11 +583,14 @@
 			const pinned = this.sel && typeof this.sel === "number" ? this.sel : null;
 			const show = uid !== null && uid !== undefined ? uid : pinned;
 			if (show === null || show === undefined) { box.classList.add("hidden"); this.$(".log").classList.remove("dim"); return; }
-			const card = this.game.findCard(show) || (this.choiceCards && this.choiceCards.get(show));
+			// Schwebende Karte (Spezialkarte während ihrer Wirkung) liegt kurz in keiner Zone → Daten aus dem Schwebe-Stapel
+			const fl = (this.specStack || []).find(x => x.uid === show);
+			const card = this.game.findCard(show) || (this.choiceCards && this.choiceCards.get(show)) || (fl && { uid: fl.uid, key: fl.key });
 			if (!card) return;
 			const d = E.DEFS[card.key];
+			if (!d) return;
 			// Gegnerische Handkarten nie anzeigen
-			const z = this.zones.get(show) || "";
+			const z = fl ? "" : this.zones.get(show) || "";
 			if (!open && ((z === "hand:" + (1 - this.local) && !card.rev) || z.startsWith("deck:"))) return;
 			box.innerHTML = "";
 			if (card.amb && card.holder !== this.local && !this.spectate) {
@@ -602,9 +605,10 @@
 			this.$(".log").classList.add("dim");
 		}
 		showDetailModal(uid) {
-			const card = this.game.findCard(uid) || (this.choiceCards && this.choiceCards.get(uid));
-			if (!card) return;
-			const z = this.zones.get(uid) || "";
+			const fl = (this.specStack || []).find(x => x.uid === uid);
+			const card = this.game.findCard(uid) || (this.choiceCards && this.choiceCards.get(uid)) || (fl && { uid: fl.uid, key: fl.key });
+			if (!card || !E.DEFS[card.key]) return;
+			const z = fl ? "" : this.zones.get(uid) || "";
 			if (z === "hand:" + (1 - this.local) && !card.rev) return;
 			if (card.amb && card.holder !== this.local && !this.spectate) return;
 			const d = E.DEFS[card.key];
