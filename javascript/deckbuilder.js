@@ -693,5 +693,38 @@
 		}
 	}
 
+	// Kompakte, nur lesbare Deckliste (z. B. in der Deckwahl vor dem Spiel)
+	root.DeckListView = {
+		html(cards, edition) {
+			const merged = new Map();
+			for (const [k, n] of cards || []) {
+				const d = E.DEFS[k];
+				if (!d || !n) continue;
+				const id = d.name + "|" + d.base + "|" + d.type; // Classic: gleiche Karte mit mehreren Schlüsseln zusammenfassen
+				const m = merged.get(id);
+				if (m) m[1] += n; else merged.set(id, [d, n]);
+			}
+			const entries = [...merged.values()];
+			let html = "";
+			for (const [g, label] of (edition === "beta" ? BETA_GROUPS : GROUPS)) {
+				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
+				if (!items.length) continue;
+				const cnt = items.reduce((a, [, n]) => a + n, 0);
+				html += `<div class="lgroup"><div class="lgh"><span>${label}</span><b>${cnt}</b></div>`;
+				for (const [d, n] of items) {
+					const ab = d.type === "unit" && !d.beta ? CV.abilityIconName(CV.mainAbility(d)) : null;
+					const rar = d.beta ? d.color : d.hero ? "gold" : "";
+					const pwr = d.type === "unit" ? `<span class="lp ${d.hero ? "hero" : ""}">${d.base}</span>` : `<span class="lp sp">✦</span>`;
+					html += `<div class="lrow ro${d.hero ? " hero" : ""}${rar ? " r-" + rar : ""}" data-key="${d.key}" title="${esc(d.name)} – Klick: Details">
+						<span class="lthumb" style="background-image:url('${CV.thumb(d)}')"></span>${pwr}
+						<span class="lname">${esc(d.name)}</span>
+						${ab ? `<img class="lab" src="${icon("card_ability_" + ab)}" alt="">` : '<span class="lab"></span>'}
+						<span class="lcount">${n > 1 ? "×" + n : ""}</span></div>`;
+				}
+				html += "</div>";
+			}
+			return html || '<p class="muted empty">Keine Karten.</p>';
+		}
+	};
 	root.DeckBuilder = DeckBuilder;
 })(window);

@@ -99,7 +99,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 #screen-play.active { display: flex; }
 .play-head { display: flex; align-items: center; gap: 16px; padding: 12px 170px 12px 16px; border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .25); }
 .play-head .spacer { flex: 1; }
-.play-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 18px; padding: 16px; }
+.play-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(240px, 290px) minmax(320px, 400px); gap: 18px; padding: 16px; }
 .play-decks { min-height: 0; display: flex; flex-direction: column; }
 .play-title { display: flex; align-items: center; gap: 12px; }
 .play-title h2 { font-family: var(--title); margin: 0; font-size: 1.4em; letter-spacing: .05em; color: var(--gold2); flex: 1; }
@@ -1370,3 +1370,13 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .modal-cards .mc-tag { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); z-index: 6; padding: .1em .55em; border-radius: 999px; background: rgba(110, 30, 22, .88); border: 1px solid #e08b7a; color: #ffe3dc; font-size: calc(var(--u) * 1.15); white-space: nowrap; pointer-events: none; }
 /* Verdeckte gegnerische Handkarte */
 .modal-cards .bigcard.mc-back { background-size: cover; background-position: center; }
+
+/* Deckwahl: Deckliste zwischen Deckbildern und Detailspalte */
+.play-list { min-height: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.play-list .pl-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); font-family: var(--title); color: var(--gold2); }
+.play-list .pl-head span { font-family: inherit; font-size: .8em; color: #bfb49d; }
+.play-list .pl-body { flex: 1; min-height: 0; overflow: auto; padding: 8px; }
+.lrow.ro { grid-template-columns: 34px 26px 1fr 22px 28px; cursor: help; }
+.lrow.ro:hover { background: rgba(216, 178, 90, .12); }
+@media (max-width: 1100px) { .play-body { grid-template-columns: 1fr minmax(320px, 400px); } .play-list { display: none; } }
+@media (max-width: 860px), (max-height: 560px) { .play-list { display: none; } }

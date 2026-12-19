@@ -298,7 +298,7 @@
 		renderDeckDetail() {
 			const d = S.getDeck(S.lastDeck);
 			const box = $("#deck-detail");
-			if (!d) { box.innerHTML = ""; return; }
+			if (!d) { box.innerHTML = ""; this.renderPlayList(null); return; }
 			const L = E.DEFS[d.leader];
 			const meta = CV.leaderMeta(L);
 			const f = root.FACTIONS[d.faction];
@@ -315,8 +315,23 @@
 				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span><span><b>${v.stats.heroes}</b>Helden</span><span><b>${v.stats.strength}</b>Stärke</span></div>
 				${v.ok ? "" : `<div class="dd-err">⚠ ${esc(v.errors.join(" · "))}</div>`}
 				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button></div>`;
+			this.renderPlayList(d);
 			$("#dd-edit").onclick = () => { this.show("deck"); this.builder.open(d.ref); };
 			$("#dd-cards").onclick = () => this.showDeckCards(d);
+		},
+		// Deckliste des gewählten Decks zwischen Deckauswahl und Detailspalte (Desktop)
+		renderPlayList(d) {
+			const box = $("#play-list");
+			if (!box) return;
+			if (!d || !root.DeckListView) { box.innerHTML = ""; return; }
+			const n = (d.cards || []).reduce((a, [, c]) => a + c, 0);
+			box.innerHTML = `<div class="pl-head"><b>Deckliste</b><span>${n} Karten</span></div><div class="pl-body db-list">${root.DeckListView.html(d.cards, S.edition)}</div>`;
+			box.querySelector(".pl-body").onclick = e => {
+				const r = e.target.closest(".lrow[data-key]");
+				if (!r) return;
+				const def = E.DEFS[r.dataset.key];
+				const ov = document.createElement("div"); ov.className = "detail-ov"; const bx = document.createElement("div"); bx.className = "detail-box"; bx.appendChild(CV.detail(def)); ov.appendChild(bx); ov.onclick = () => ov.remove(); document.body.appendChild(ov);
+			};
 		},
 		showDeckCards(d) {
 			const wrap = document.createElement("div");
