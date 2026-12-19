@@ -348,6 +348,20 @@
 	X[201772] = { deploy: async (g, c, x) => { const t = await g.target1(x.p, g.enemy(x.p), { title: titleOf(g, c, "4 Schaden (Monster: zerstören)", "4 damage (Monster: destroy)"), score: u => g.d(u).faction === "monsters" ? u.power + 5 : g.dmgScore(4, x.p)(u) }); if (!t) return; if (g.d(t).faction === "monsters") await g.destroy(t); else await g.damage(t, 4, c); } };
 	X[201773] = { deploy: async (g, c, x) => { const keys = g.startingDeck(0).concat(g.startingDeck(1)).filter(k => { const d = g.d({ key: k }); return d.color === "bronze" && d.type === "special"; }); await g.create(x.p, keys); } };
 	X[201774] = { deploy: async (g, c, x) => { const n = g.startingDeck(x.p).filter(k => /^(Geralt|Yennefer|Triss|Zoltan)/.test(g.d({ key: k }).nameEn)).length; await g.boost(c, n * 3, c); } };
+	// Sihil: Wähle eins – 3 Schaden an alle Gegner mit ungerader Stärke / mit gerader Stärke / zufällige Bronze- oder Silbereinheit aus dem Deck spielen
+	X[201632] = { play: async (g, c, x) => {
+		const odd = u => u.power % 2 === 1, even = u => u.power % 2 === 0;
+		const en = () => g.enemy(x.p).filter(u => !u.amb);
+		const val = f => en().filter(f).reduce((a, u) => a + Math.min(3, u.power + (u.armor || 0)) + (u.power + (u.armor || 0) <= 3 ? 3 : 0), 0);
+		const pool = () => g.s.players[x.p].deck.filter(d => isBS(g.d(d)) && unitDef(g.d(d)));
+		const vals = [val(odd), val(even), pool().length ? 9 : -1];
+		const opts = [{ k: "odd", de: "3 Schaden an alle Gegner mit ungerader Stärke", en: "Deal 3 damage to all enemies with odd power" },
+			{ k: "even", de: "3 Schaden an alle Gegner mit gerader Stärke", en: "Deal 3 damage to all enemies with even power" },
+			{ k: "unit", de: "Zufällige Bronze- oder Silbereinheit aus dem Deck spielen", en: "Play a random Bronze or Silver unit from your deck" }];
+		const o = await choose(g, c, x.p, opts, vals.indexOf(Math.max(...vals)));
+		if (o.k === "unit") { const t = g.randOf(pool())[0]; if (t) await g.playCard(x.p, t, { from: "deck" }); return; }
+		await g.aoe(c, en().filter(o.k === "odd" ? odd : even), 3, "dmg");
+	} };
 	X[201776] = { deploy: async (g, c, x) => { await g.draw(x.p, 1); await extraPlay(g, c, x.p); } };
 	X[201817] = { deploy: async (g, c) => { await g.damage(c, 5, c); c.st = 1; }, turnEnd: async (g, c) => { if (c.st === 1 && c.power >= c.base) { c.st = 2; for (const u of g.randOf(g.enemy(c.holder), 3)) await g.damage(u, 7, c); } } };
 	X[112201] = { deploy: async (g, c, x) => { const t = await g.target1(x.p, g.enemy(x.p), { title: titleOf(g, c, "Stärke kopieren", "Copy power"), score: u => u.power }); if (t && t.power > c.power) await g.boost(c, t.power - c.power, c); else if (t) await g.setPower(c, t.power); } };
