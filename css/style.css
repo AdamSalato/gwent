@@ -1380,3 +1380,18 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .lrow.ro:hover { background: rgba(216, 178, 90, .12); }
 @media (max-width: 1100px) { .play-body { grid-template-columns: 1fr minmax(320px, 400px); } .play-list { display: none; } }
 @media (max-width: 860px), (max-height: 560px) { .play-list { display: none; } }
+
+/* Deckwahl (Desktop): Deck-Kacheln ca. 30 % kleiner, damit mehr Decks ohne Scrollen sichtbar sind */
+@media (min-width: 861px) and (min-height: 561px) {
+	.deck-grid { grid-template-columns: repeat(auto-fill, minmax(133px, 1fr)); gap: 10px; }
+	.deck-tile { border-radius: 11px; }
+	.dt-shield { top: 7px; left: 7px; width: 25px; }
+	.dt-badge { top: 8px; right: 7px; font-size: 8px; padding: 2px 5px; border-radius: 5px; }
+	.dt-text { left: 9px; right: 9px; bottom: 7px; }
+	.dt-text b { font-size: .86em; overflow-wrap: anywhere; }
+	.dt-text small { font-size: .7em; }
+	.dt-stats { gap: 5px; font-size: .64em; margin-top: 2px; }
+	.dt-warn { font-size: .62em; }
+	.deck-tile.new .plus { font-size: 1.6em; }
+	.deck-tile.new span:last-child { font-size: .8em; }
+}
