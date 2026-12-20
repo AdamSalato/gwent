@@ -336,7 +336,7 @@
 		showDeckCards(d) {
 			const wrap = document.createElement("div");
 			wrap.className = "deck-preview";
-			const entries = d.cards.map(([k, n]) => [E.DEFS[k], n]).sort((a, b) => (a[0].type === "unit") - (b[0].type === "unit") || b[0].base - a[0].base);
+			const entries = d.cards.map(([k, n]) => [E.DEFS[k], n]).sort((a, b) => (a[0].type !== "unit") - (b[0].type !== "unit") || (a[0].type === "unit" ? b[0].base - a[0].base : 0) || a[0].name.localeCompare(b[0].name));
 			for (const [def, n] of entries) {
 				const el = CV.large(def, { count: n > 1 ? "×" + n : undefined });
 				el.title = def.name;

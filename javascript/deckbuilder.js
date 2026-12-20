@@ -11,7 +11,7 @@
 		["hero", "Helden"], ["special", "Spezial"], ["weather", "Wetter"]
 	];
 	const GROUPS = [
-		["special", "Spezial & Wetter"], ["close", "Nahkampf"], ["agile", "Beweglich"], ["ranged", "Fernkampf"], ["siege", "Belagerung"]
+		["close", "Nahkampf"], ["agile", "Beweglich"], ["ranged", "Fernkampf"], ["siege", "Belagerung"], ["special", "Spezial & Wetter"]
 	];
 
 	const BETA_TYPE_FILTERS = [["all", "Alle"], ["gold", "Gold"], ["silver", "Silber"], ["bronze", "Bronze"], ["bunit", "Einheiten"], ["special", "Spezial"], ["spy", "Spionage"]];
@@ -23,6 +23,13 @@
 	}
 	function sortCards(a, b, mode) {
 		if (mode === "name") return a.name.localeCompare(b.name);
+		// Decklisten: Einheiten nach Stärke (absteigend), dann Name; Spezial-/Wetterkarten ans Ende (nach Name)
+		if (mode === "list") {
+			const sp = d => (d.type === "unit" ? 0 : 1);
+			if (sp(a) !== sp(b)) return sp(a) - sp(b);
+			if (sp(a) === 0 && a.base !== b.base) return b.base - a.base;
+			return a.name.localeCompare(b.name);
+		}
 		const rank = d => (d.type === "special" ? 0 : d.type === "weather" ? 1 : 2);
 		if (mode === "type" && rank(a) !== rank(b)) return rank(a) - rank(b);
 		if (mode === "power" || mode === "type") {
@@ -453,7 +460,7 @@
 			}
 			let html = "";
 			for (const [g, label] of (this.deck.edition === "beta" ? BETA_GROUPS : GROUPS)) {
-				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
+				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "list"));
 				if (!items.length) continue;
 				const cnt = items.reduce((a, [, n]) => a + n, 0);
 				html += `<div class="lgroup"><div class="lgh"><span>${label}</span><b>${cnt}</b></div>`;
@@ -707,7 +714,7 @@
 			const entries = [...merged.values()];
 			let html = "";
 			for (const [g, label] of (edition === "beta" ? BETA_GROUPS : GROUPS)) {
-				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "type"));
+				const items = entries.filter(([d]) => groupOf(d) === g).sort((a, b) => sortCards(a[0], b[0], "list"));
 				if (!items.length) continue;
 				const cnt = items.reduce((a, [, n]) => a + n, 0);
 				html += `<div class="lgroup"><div class="lgh"><span>${label}</span><b>${cnt}</b></div>`;
