@@ -19,6 +19,9 @@ const beta_premade_decks = [
 	{ title: "NR Soldier Kolemoen", titleEn: "NR Soldier Kolemoen", flag: "Base Deck", faction: "realms", leader: "b200168",
 		description: "Soldaten mit König Foltest: Streifen-Kommando, Streifen-Späher, Temerien-Infanterie und Rammböcke, Dijkstra, Shani, Keira, Seltkirk und Stennis.", descriptionEn: "Soldiers with King Foltest: Blue Stripe Commandos, Blue Stripe Scouts, Temerian Infantry and Battering Rams, Dijkstra, Shani, Keira, Seltkirk and Stennis.",
 		cards: [["b113208",1],["b122105",1],["b122106",1],["b122108",1],["b122207",1],["b122208",1],["b122307",1],["b122310",3],["b122311",3],["b122316",3],["b123201",1],["b123301",2],["b200019",1],["b200049",3],["b200523",1],["b201618",1]] },
+	{ title: "NR WitchHunterDamorquis", titleEn: "NR WitchHunterDamorquis", flag: "Base Deck", faction: "realms", leader: "b200168",
+		description: "Hexenjäger mit König Foltest: Hexenjäger, Kaedwen-Ritter und Redanien-Anwärter, Donner und Der letzte Wunsch, dazu Dijkstra, Shani, Keira, Seltkirk und Stennis.", descriptionEn: "Witch Hunters with King Foltest: Witch Hunters, Kaedweni Knights and Redanian Knight-Elects, Thunderbolt and The Last Wish, plus Dijkstra, Shani, Keira, Seltkirk and Stennis.",
+		cards: [["b113102",1],["b113208",1],["b113311",3],["b122105",1],["b122106",1],["b122108",1],["b122208",1],["b122307",1],["b123201",1],["b123301",3],["b200019",1],["b200132",3],["b200523",1],["b201618",1],["b201622",3],["b201628",2]] },
 	{ title: "NG Alchemie", titleEn: "NG Alchemie", flag: "Base Deck", faction: "nilfgaard", leader: "b200164",
 		description: "Alchemie und Gifte: Cahir, Vilgefortz und Schwarzes Blut setzen den Gegner unter Druck.", descriptionEn: "Alchemy and poison: Cahir, Vilgefortz and Black Blood put pressure on the enemy.",
 		cards: [["b112210",1],["b113310",2],["b122403",3],["b162104",1],["b162105",1],["b162202",1],["b162210",1],["b162401",1],["b200124",3],["b200223",1],["b200237",1],["b200519",3],["b201619",3],["b201697",1],["b201704",1],["b201773",1]] },
@@ -85,6 +88,9 @@ const beta_premade_decks = [
 	{ title: "SC DwarfTailBot", titleEn: "SC DwarfTailBot", flag: "Base Deck", faction: "scoiatael", leader: "b200167",
 		description: "Zwerge mit Brouver Hoog: Söldner, Aufwiegler, Plänkler und Mahakam-Freiwillige, Barclay Els und Paulie Dahlberg, dazu Aglaïs, Ithlinne und Ida Emean.", descriptionEn: "Dwarves with Brouver Hoog: Mercenaries, Agitators, Skirmishers and Mahakam Volunteers, Barclay Els and Paulie Dahlberg, plus Aglaïs, Ithlinne and Ida Emean.",
 		cards: [["b113201",1],["b113301",1],["b142106",1],["b142107",1],["b142201",1],["b142202",1],["b142207",1],["b142305",2],["b142308",1],["b142311",3],["b200293",3],["b200520",1],["b201559",3],["b201643",1],["b201696",1],["b201704",1],["b201773",1],["b201776",1]] },
+	{ title: "SC Eithne Control", titleEn: "SC Eithne Control", flag: "Base Deck", faction: "scoiatael", leader: "b200166",
+		description: "Kontrolle mit Eithné: Alzurs Donner, Doppelspiel und Der letzte Wunsch, Elfensöldner und Dol-Blathanna-Wachen, Weitseherinnen und Wissende, dazu Aglaïs, Ithlinne und Isengrim.", descriptionEn: "Control with Eithné: Alzur's Thunder, Double-Cross and The Last Wish, Elven Mercenaries and Dol Blathanna Sentries, Farseers and Sages, plus Aglaïs, Ithlinne and Isengrim.",
+		cards: [["b113102",1],["b113209",1],["b113301",2],["b142106",1],["b142107",1],["b142308",3],["b143201",1],["b200019",1],["b200039",3],["b200053",1],["b200136",2],["b200138",2],["b200519",3],["b201615",1],["b201639",1],["b201704",1],["b201773",1]] },
 	{ title: "SK DiscardQueensgard", titleEn: "SK DiscardQueensgard", flag: "Base Deck", faction: "skellige", leader: "b200159",
 		description: "Abwerfen & Königinnengarde: Karten abwerfen und daraus Vorteile ziehen – Mäussack, Cerys und Morkvarg.", descriptionEn: "Discard & Queensguard: discard cards and profit from it – Mäussack, Cerys and Morkvarg.",
 		cards: [["b112211",1],["b152103",1],["b152205",1],["b152206",1],["b152209",1],["b152211",1],["b152214",1],["b152305",3],["b152307",3],["b152310",2],["b152314",2],["b152316",3],["b200036",2],["b200102",1],["b200145",1],["b200177",1],["b200226",1]] },
@@ -106,6 +112,9 @@ const beta_premade_decks = [
 	{ title: "SK VeteranCrach", titleEn: "SK VeteranCrach", flag: "Base Deck", faction: "skellige", leader: "b200160",
 		description: "Tuirseach mit Crach an Craite: Veteranen, Jäger und Dompteure, Freya-Priesterinnen und Heymaey-Speermaiden, dazu Morkvarg, Udalryk, Sigrdrifa, Koralle und Him.", descriptionEn: "Tuirseach with Crach an Craite: Veterans, Hunters and Beastmasters, Priestesses of Freya and Heymaey Spearmaidens, plus Morkvarg, Udalryk, Sigrdrifa, Coral and Him.",
 		cards: [["b113316",1],["b152107",1],["b152209",1],["b152211",1],["b152214",1],["b152304",3],["b152310",2],["b153201",1],["b200046",3],["b200102",1],["b200144",3],["b200212",1],["b200223",1],["b200528",2],["b201704",2],["b201773",1]] },
+	{ title: "SK GreatswordTailBot", titleEn: "SK GreatswordTailBot", flag: "Base Deck", faction: "skellige", leader: "b200160",
+		description: "Zweihänder mit Crach an Craite: Dimun-Piraten beschädigen eigene Einheiten, An-Craite-Zweihänder und Freya-Priesterinnen profitieren, dazu Geralt: Igni, Koralle, Djenge Frett und Him.", descriptionEn: "Greatswords with Crach an Craite: Dimun pirates damage your own units, An Craite Greatswords and Priestesses of Freya profit, plus Geralt: Igni, Coral, Djenge Frett and Hym.",
+		cards: [["b112102",1],["b152107",1],["b152203",1],["b152211",1],["b152214",1],["b152306",2],["b152309",3],["b152310",3],["b153201",1],["b200040",3],["b200102",1],["b200145",3],["b200212",1],["b200223",1],["b200225",1],["b200528",1]] },
 ];
 if (typeof window !== "undefined") window.beta_premade_decks = beta_premade_decks;
 if (typeof globalThis !== "undefined") globalThis.beta_premade_decks = beta_premade_decks;
