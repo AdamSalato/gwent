@@ -546,7 +546,11 @@
 			const gems = ban.querySelectorAll(".gems i");
 			gems[0].classList.toggle("on", pl.health >= 1);
 			gems[1].classList.toggle("on", pl.health >= 2);
-			pan.querySelector(".hcount b").textContent = pl.hand.length;
+			// Beta: ein noch nicht gespielter Anführer zählt wie eine Handkarte mit
+			const hc = pan.querySelector(".hcount");
+			const ldr = g.bt && pl.leader && pl.leaderAvailable ? 1 : 0;
+			hc.querySelector("b").textContent = pl.hand.length + ldr;
+			hc.title = ldr ? "Karten auf der Hand (inkl. Anführer)" : "Karten auf der Hand";
 			let co = pan.querySelector(".coins");
 			if (g.px && (pl.faction === "syndicate" || (pl.coins || 0) > 0)) {
 				if (!co) { co = document.createElement("div"); co.className = "coins"; co.title = "Kronen – bezahlen Effekte der Syndikatskarten"; pan.appendChild(co); }
