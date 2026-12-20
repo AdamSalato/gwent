@@ -669,7 +669,16 @@
 				if (srcCard) await this.fx("anim", { uid: srcCard.uid, name: "medic" });
 				this.detach(pick);
 				await this.log(this.name(side) + " belebt " + this.d(pick).name + " wieder.");
-				await this.placeAuto(pick, side, true, { from: "grave" });
+				// Bewegliche (agile) Einheiten: Reihe wählen lassen – außer bei zufälliger Wiederbelebung und Spionen
+				const pd = this.d(pick), rows = this.rowsOf(pd);
+				if (rows.length > 1 && !f.randomRespawn && !this.spyLike(pd)) {
+					const w = this.weatherRows();
+					const def = rows.slice().sort((a, b) => (w[a] ? 1 : 0) - (w[b] ? 1 : 0))[0];
+					const id = String(await this.option(side, pd.name + ": In welche Reihe?", rows.map(r => ({ id: "r" + r, label: ROW_LABEL[r], row: { side, r } })), "r" + def, { show: [pick.uid] }));
+					const m = /^r(\d)/.exec(id);
+					const r = m && rows.includes(Number(m[1])) ? Number(m[1]) : def;
+					await this.placeUnit(pick, side, r, true, { from: "grave" });
+				} else await this.placeAuto(pick, side, true, { from: "grave" });
 			}
 		}
 
