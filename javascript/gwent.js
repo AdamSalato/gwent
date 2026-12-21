@@ -1505,7 +1505,7 @@
 			const n = this.nt && (pl.faction === "novigrad" || pl.faction === "toussaint") ? 3 : 2;
 			for (let i = 0; i < n; i++) {
 				if (!pl.deck.length) break;
-				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, title: "Karten tauschen (" + (n - i) + " übrig)", hint: "Wähle eine Karte zum Tauschen – oder beende das Tauschen.", options: pl.hand.map(c => c.uid), min: 0, max: 1 });
+				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, left: n - i, title: "Karten tauschen (" + (n - i) + " übrig)", hint: "Wähle eine Karte zum Tauschen – oder beende das Tauschen.", options: pl.hand.map(c => c.uid), min: 0, max: 1 });
 				if (!ans.length) break;
 				const card = pl.hand.find(c => c.uid === ans[0]);
 				if (!card) break;

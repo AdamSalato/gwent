@@ -23,7 +23,7 @@
 					<div class="pname"></div>
 					<div class="pdeck"></div>
 					<div class="pstats">
-						<span class="hcount" title="Karten auf der Hand"><img src="images/icons/icon_card_count.png" alt=""><b>0</b></span>
+						<span class="hcount" title="Karten auf der Hand"><img src="images/icons/icon_card_count.png" alt=""><b>0</b><svg class="ldr-ico" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="ldrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c96a"/><stop offset="1" stop-color="#b8862e"/></linearGradient></defs><path d="M6 3.2l2.6 2.4L12 1.6l3.4 4 2.6-2.4.7 5.6H5.3z" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="13" r="4.4" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1"/><path d="M3.2 25c.4-4.9 4-7.6 8.8-7.6s8.4 2.7 8.8 7.6z" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1" stroke-linejoin="round"/></svg></span>
 						<button class="fab hidden" type="button"></button>
 					</div>
 				</div>
@@ -546,11 +546,12 @@
 			const gems = ban.querySelectorAll(".gems i");
 			gems[0].classList.toggle("on", pl.health >= 1);
 			gems[1].classList.toggle("on", pl.health >= 2);
-			// Beta: ein noch nicht gespielter Anführer zählt wie eine Handkarte mit
+			// Handkarten (ohne Anführer); darunter das Anführer-Symbol – grau, sobald der Anführer genutzt ist
 			const hc = pan.querySelector(".hcount");
-			const ldr = g.bt && pl.leader && pl.leaderAvailable ? 1 : 0;
-			hc.querySelector("b").textContent = pl.hand.length + ldr;
-			hc.title = ldr ? "Karten auf der Hand (inkl. Anführer)" : "Karten auf der Hand";
+			const ldrOn = !!(pl.leader && pl.leaderAvailable);
+			hc.querySelector("b").textContent = pl.hand.length;
+			hc.classList.toggle("ldr-used", !ldrOn);
+			hc.title = "Karten auf der Hand: " + pl.hand.length + (ldrOn ? " · Anführer verfügbar" : " · Anführer genutzt");
 			let co = pan.querySelector(".coins");
 			if (g.px && (pl.faction === "syndicate" || (pl.coins || 0) > 0)) {
 				if (!co) { co = document.createElement("div"); co.className = "coins"; co.title = "Kronen – bezahlen Effekte der Syndikatskarten"; pan.appendChild(co); }
@@ -794,14 +795,31 @@
 				}, 0);
 				modal.oncontextmenu = e => { e.preventDefault(); back(); };
 			}
-			box.querySelector("h2").textContent = req.title || "Auswahl";
+			const h2 = box.querySelector("h2");
+			if (req.redraw && req.left !== undefined) {
+				h2.textContent = "Mulligan ";
+				const sm = document.createElement("small"); sm.className = "h2-sub";
+				sm.textContent = "(Tausche noch " + req.left + (req.left === 1 ? " Karte)" : " Karten)");
+				h2.appendChild(sm);
+			} else h2.textContent = req.title || "Auswahl";
 			box.querySelector(".hint").textContent = req.hint || (req.kind === "option" ? "" : req.min === 0 ? "Optional – du kannst auch ohne Auswahl bestätigen." : req.max > 1 ? "Wähle " + (req.min === req.max ? req.max : "bis zu " + req.max) + " Karten." : "Wähle eine Karte.");
 			cardsBox.innerHTML = "";
 			box.querySelector(".modal-detail").innerHTML = "";
 			btns.innerHTML = "";
 			this.modalCancelable = false;
-			modal.classList.remove("hidden", "min");
+			modal.classList.remove("hidden", "min", "anchored");
+			box.style.marginTop = ""; box.style.maxHeight = "";
 			modal.classList.toggle("redraw", !!req.redraw);
+			// Nach dem ersten Layout die Position oben festhalten: wächst die Detailspalte rechts (langer Kartentext),
+			// wird das Fenster nur nach unten größer – die Karten springen nicht mehr.
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				if (modal.classList.contains("hidden")) return;
+				const mr = modal.getBoundingClientRect(), br = box.getBoundingClientRect();
+				const top = Math.max(0, br.top - mr.top);
+				box.style.marginTop = top + "px";
+				box.style.maxHeight = "calc(100% - " + (top + 8) + "px)";
+				modal.classList.add("anchored");
+			}));
 			if (req.kind === "option") {
 				const shown = (req.show || []).map(u => g.findCard(u)).filter(Boolean);
 				for (const c of shown) { const el = CV.large(g.d(c)); el.classList.add("static"); cardsBox.appendChild(el); }

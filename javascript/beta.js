@@ -797,7 +797,7 @@
 			const black = [];
 			for (let i = 0; i < n; i++) {
 				if (!pl.deck.length || !pl.hand.length) break;
-				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, title: T("Karten tauschen (", "Mulligan (") + (n - i) + T(" übrig)", " left)"), hint: T("Wähle eine Karte zum Tauschen – oder beende das Tauschen.", "Pick a card to mulligan – or finish."), options: pl.hand.map(c => c.uid), min: 0, max: 1 });
+				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, left: n - i, title: T("Karten tauschen (", "Mulligan (") + (n - i) + T(" übrig)", " left)"), hint: T("Wähle eine Karte zum Tauschen – oder beende das Tauschen.", "Pick a card to mulligan – or finish."), options: pl.hand.map(c => c.uid), min: 0, max: 1 });
 				if (!ans.length) break;
 				const card = pl.hand.find(c => c.uid === ans[0]);
 				if (!card) break;
