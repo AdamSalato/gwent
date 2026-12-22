@@ -46,6 +46,17 @@
 			<div class="rwx"></div>
 		</div>`;
 
+	// Besondere Schadensanimationen (Beta), fest je Karten-ID. Alle anderen Karten nutzen das rote Standardgeschoss.
+	const THEMES = new Set(["fire", "poison", "lightning", "claw"]);
+	const VFX_THEME = {};
+	const theme = (kind, ids) => ids.forEach(id => { VFX_THEME[id] = kind; });
+	// Feuer: Drachen, Sprengstoff, Hitze
+	theme("fire", ["112102", "112107", "112205", "112206", "132404", "142101", "143301", "162306", "200018", "200135", "200209", "201637", "201693"]);
+	// Gift: Gifte, Sporen und giftige Pflanzen
+	theme("poison", ["113306", "200009", "200023", "200038", "200224", "200226", "201662", "201713", "201744"]);
+	theme("lightning", ["113301"]);
+	// Krallen: Raubtiere, Werwesen, Vampire
+	theme("claw", ["112104", "132313", "132409", "152209", "152210", "152301", "153301", "200055", "200073", "200088", "200103", "200104", "200139", "201599", "201623"]);
 	class BoardUI {
 		constructor(host) {
 			this.host = host;
@@ -1141,7 +1152,7 @@
 			let o;
 			if (sEl && sEl.isConnected && sEl.getBoundingClientRect().width) o = this.centerOf(sEl);
 			else { const a = this.$(d.p === this.local ? ".handbar" : ".ophand").getBoundingClientRect(); o = { x: a.left + a.width / 2, y: a.top + a.height / 2 }; }
-			const kind = d.kind === "str" ? "gold" : "orb";
+			const kind = this.vfxKind(null, d.kind === "str" ? "str" : "boost");
 			root.Sound.fx("orb"); setTimeout(() => root.Sound.fx("chime"), 180);
 			if (this.speed >= 0.2) {
 				const ring = document.createElement("div");
@@ -1275,18 +1286,18 @@
 			if (!l) { l = document.createElement("div"); l.className = "vfx-layer"; this.el.appendChild(l); }
 			return l;
 		}
+		// Aussehen eines Effekts: Farbe nach Art; nur Schaden hat für einzelne Karten ein eigenes Thema (VFX_THEME)
 		vfxKind(d, type) {
-			if (type === "boost") return "orb";
-			if (type === "str") return "gold";
-			if (type === "util") return "util";
-			if (!d) return "arrow";
-			const nm = ((d.nameEn || "") + " " + (d.name || "")).toLowerCase();
-			const cats = (d.cats || []).join(" ").toLowerCase();
-			if (/thunder|lightning|donner|blitz/.test(nm) && !/potion|trank/.test(nm)) return "lightning";
-			if (/lacerate|zerfetz|claw|kralle|maul|frenzy|werewolf|werwolf|wolf|bear|bär|panther|ekimmara|katakan|bruxa|fiend|leshen/.test(nm) || /beast|vampire|werewolf/.test(cats)) return "claw";
-			if (/fire|flame|igni|inferno|burn|blaze|bomb|grenade|dragon|drache|pyro|incinerat|feuer|flamm|brand|explos|heatwave|hitze/.test(nm)) return "fire";
-			if (/poison|venom|toxin|toxic|acid|gift|säure|spore|blight|seuche/.test(nm)) return "poison";
-			return "arrow";
+			if (type !== "dmg") return { boost: "orb", str: "gold" }[type] || type || "util";
+			return (d && VFX_THEME[d.id]) || "dmg";
+		}
+		// Größe nach Wert: 1 → 0,8 · 4 → 1,1 · 10 → 1,4 · ab 20 → 1,6
+		vfxSize(n) { return n > 0 ? Math.min(1.6, 0.6 + 0.32 * Math.log(1 + n)) : 1; }
+		// Zahl über der Karte: Farbe und Vorzeichen passend zur Art
+		vfxAmount(layer, t, n, type) {
+			if (!n) return;
+			const minus = type === "dmg" || type === "weak";
+			this.vfxNum(layer, t, (minus ? "-" : "+") + n, { dmg: "dmg", boost: "buff", str: "str", weak: "weak", heal: "heal", armor: "armor" }[type] || "buff", this.vfxSize(n));
 		}
 		// Mittelpunkt einer Karte an ihrer Zielposition (laufende Einflug-Animationen herausrechnen)
 		centerOf(el) {
@@ -1347,7 +1358,7 @@
 			const g = this.game;
 			const src = b.from !== undefined ? g.findCard(b.from) : null;
 			const k = this.vfxKind(src ? g.d(src) : null, b.type);
-			const kind = b.type === "dmg" ? (k === "arrow" || k === "claw" ? "dmg" : k) : k;
+			const kind = k === "claw" ? "dmg" : k;
 			const pts = targets.map(t => { const el = this.els.get(t.to); return el && el.isConnected && el.getBoundingClientRect().width ? Object.assign(this.centerOf(el), t) : null; }).filter(Boolean);
 			if (!pts.length) return;
 			const o = this.shotOrigin(b);
@@ -1366,8 +1377,8 @@
 				const delay = (t.dist / maxD) * dur * 0.85;
 				lastHit = Math.max(lastHit, delay);
 				return new Promise(res => setTimeout(() => {
-					this.vfxBurst(layer, t, kind);
-					if (t.n) this.vfxNum(layer, t, (b.type === "dmg" ? "-" : "+") + t.n, b.type === "dmg" ? "dmg" : "buff");
+					this.vfxBurst(layer, t, kind, this.vfxSize(t.n));
+					this.vfxAmount(layer, t, t.n, b.type);
 					res();
 				}, delay));
 			});
@@ -1412,22 +1423,24 @@
 			const t = this.centerOf(tEl);
 			if (!t.r.width) return;
 			const src = d.from !== undefined ? g.findCard(d.from) : null;
-			const kind = d.kind || this.vfxKind(src ? g.d(src) : null, d.type);
-			const o = this.shotOrigin(d);
+			const kind = this.vfxKind(src ? g.d(src) : null, d.type);
+			const size = this.vfxSize(d.n);
 			const layer = this.vfxLayer();
 			const S = root.Sound;
-			if (kind === "lightning") { S.fx("zap"); await this.vfxLightning(layer, t); }
-			else if (kind === "claw") { S.fx("slash"); await this.vfxClaw(layer, t); }
+			const good = d.type !== "dmg" && d.type !== "weak";
+			if (d.from === undefined) S.fx(good ? "chime" : "hit"); // wirkt auf sich selbst / Reiheneffekt: nur Aufleuchten
+			else if (kind === "lightning") { S.fx("zap"); await this.vfxLightning(layer, t); }
+			else if (kind === "claw") { S.fx("slash"); await this.vfxClaw(layer, t, size); }
 			else {
-				S.fx(kind === "orb" || kind === "gold" ? "orb" : kind === "fire" ? "fire" : "whoosh");
-				await this.vfxFly(layer, o, t, kind);
-				S.fx(kind === "orb" || kind === "gold" ? "chime" : "hit");
+				S.fx(good ? "orb" : kind === "fire" ? "fire" : "whoosh");
+				await this.vfxFly(layer, this.shotOrigin(d), t, kind, size);
+				S.fx(good ? "chime" : "hit");
 			}
-			this.vfxBurst(layer, t, kind);
-			if (d.n) this.vfxNum(layer, t, (d.type === "dmg" ? "-" : "+") + d.n, d.type === "dmg" ? "dmg" : "buff");
+			this.vfxBurst(layer, t, kind, size);
+			this.vfxAmount(layer, t, d.n, d.type);
 			await this.wait(70);
 		}
-		vfxFly(layer, o, t, kind) {
+		vfxFly(layer, o, t, kind, size = 1) {
 			const dx = t.x - o.x, dy = t.y - o.y;
 			const dist = Math.hypot(dx, dy);
 			const ang = Math.atan2(dy, dx) * 180 / Math.PI;
@@ -1437,9 +1450,9 @@
 			// Schweif nie länger als ein Teil der Flugstrecke – sonst wirkt der Schuss bei Nachbarkarten, als käme er von weiter hinten
 			layer.appendChild(el);
 			const tailPx = el.querySelector(".tail").offsetWidth || 120;
-			el.style.setProperty("--ts", Math.max(0.2, Math.min(1, dist * 0.9 / tailPx)).toFixed(3));
+			el.style.setProperty("--ts", Math.max(0.2, Math.min(1, dist * 0.9 / (tailPx * size))).toFixed(3));
 			const dur = Math.max(170, Math.min(340, dist * 0.42)) * this.speed;
-			const tf = (x, y, s) => `translate(${x}px, ${y}px) rotate(${ang}deg) scaleX(${s})`;
+			const tf = (x, y, s) => `translate(${x}px, ${y}px) rotate(${ang}deg) scale(${(s * size).toFixed(3)}, ${size.toFixed(3)})`;
 			const an = el.animate([
 				{ transform: tf(o.x, o.y, .35), opacity: 0 },
 				{ transform: tf(o.x + dx * .15, o.y + dy * .15, 1), opacity: 1, offset: .15 },
@@ -1449,28 +1462,30 @@
 				el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: "forwards" }).finished.catch(() => {}).then(() => el.remove());
 			});
 		}
-		vfxBurst(layer, t, kind) {
+		vfxBurst(layer, t, kind, size = 1) {
+			const good = kind !== "dmg" && kind !== "weak" && !THEMES.has(kind);
 			const b = document.createElement("div");
 			b.className = "vfx-burst k-" + kind;
 			b.style.left = t.x + "px"; b.style.top = t.y + "px";
 			layer.appendChild(b);
-			b.animate([{ transform: "translate(-50%,-50%) scale(.25)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.5)", opacity: 0 }], { duration: 320 * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => b.remove());
-			const n = kind === "orb" || kind === "gold" ? 7 : 6;
+			b.animate([{ transform: "translate(-50%,-50%) scale(.25)", opacity: 1 }, { transform: `translate(-50%,-50%) scale(${(1.4 * size).toFixed(2)})`, opacity: 0 }], { duration: 320 * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => b.remove());
+			const n = Math.round(6 * size);
 			for (let i = 0; i < n; i++) {
 				const sp = document.createElement("i");
 				sp.className = "vfx-spark k-" + kind;
 				sp.style.left = t.x + "px"; sp.style.top = t.y + "px";
 				layer.appendChild(sp);
-				const a = Math.random() * Math.PI * 2, r = (t.r.width * .35) + Math.random() * t.r.width * .3;
-				const up = kind === "orb" || kind === "gold" ? -t.r.height * .25 : 0;
+				const a = Math.random() * Math.PI * 2, r = ((t.r.width * .35) + Math.random() * t.r.width * .3) * size;
+				const up = good ? -t.r.height * .25 : 0;
 				sp.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r + up}px)) scale(.3)`, opacity: 0 }], { duration: (260 + Math.random() * 160) * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => sp.remove());
 			}
 		}
-		vfxNum(layer, t, text, cls) {
+		vfxNum(layer, t, text, cls, size = 1) {
 			const n = document.createElement("div");
 			n.className = "vfx-num " + cls;
 			n.textContent = text;
 			n.style.left = t.x + "px"; n.style.top = t.y + "px";
+			n.style.fontSize = "calc(var(--u) * " + (2.6 * (0.6 + 0.4 * size)).toFixed(2) + ")";
 			layer.appendChild(n);
 			n.animate([{ transform: "translate(-50%,-30%) scale(.7)", opacity: 0 }, { transform: "translate(-50%,-80%) scale(1.1)", opacity: 1, offset: .2 }, { transform: "translate(-50%,-170%) scale(1)", opacity: 0 }], { duration: 900 * this.speed, easing: "ease-out", fill: "forwards" }).finished.catch(() => {}).then(() => n.remove());
 		}
@@ -1496,8 +1511,8 @@
 			setTimeout(() => fl.remove(), 300 * this.speed);
 			return svg.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: .25, offset: .3 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 340 * this.speed, fill: "forwards" }).finished.catch(() => {}).then(() => svg.remove());
 		}
-		vfxClaw(layer, t) {
-			const W = t.r.width * 1.3, H = t.r.height * 1.05;
+		vfxClaw(layer, t, size = 1) {
+			const W = t.r.width * 1.2 * size, H = t.r.height * size;
 			const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 			svg.setAttribute("class", "vfx-claw");
 			svg.setAttribute("width", W); svg.setAttribute("height", H);
@@ -1719,6 +1734,16 @@
 			if (snd) root.Sound.play(snd);
 			const layer = el.querySelector(".fxlayer");
 			if (!layer) return;
+			// Schaden/Schwächen: die Karte zuckt und leuchtet kurz in der Farbe des Effekts auf
+			if (name === "hit" || name === "weak") {
+				layer.className = "fxlayer fx-" + name;
+				const m = el.offsetWidth * .05;
+				const base = getComputedStyle(el).transform, b0 = base && base !== "none" ? base + " " : "";
+				el.animate([0, -m, m, -m * .6, m * .4, 0].map(x => ({ transform: `translateX(${x.toFixed(1)}px) ${b0}` })), { duration: 300 * this.speed, easing: "ease-out" });
+				await this.wait(420);
+				layer.className = "fxlayer";
+				return;
+			}
 			layer.style.backgroundImage = "url('images/icons/anim_" + name + ".png')";
 			layer.className = "fxlayer go" + (scorch ? " scorch" : "");
 			await this.wait(scorch ? 900 : 750);

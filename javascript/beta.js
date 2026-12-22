@@ -238,10 +238,25 @@
 		// Namen für den Verlauf (verdeckte Karten bleiben verdeckt)
 		cardName(c) { return c ? (c.amb ? T("Verdeckte Karte", "Face-down card") : this.d(c).name) : "?"; }
 		fxName(src, t) { return src && src.uid !== undefined && src.key && (!t || src.uid !== t.uid) ? this.cardName(src) + " → " : ""; }
+		// ---------- Anzeige: jeder Effekt fliegt von der Quelle zum Ziel (Farbe = Art, Größe = Wert).
+		// Arten: dmg, boost, str (kräftigen), weak (schwächen), heal, armor, util (Sperre, Zurücksetzen, Bezaubern …)
+		// Ohne fremde Quelle (Karte wirkt auf sich selbst, Reiheneffekt) leuchtet nur das Ziel auf.
+		async show(src, t, type, n = 0) {
+			if (!t || !this.onBoard(t)) return;
+			const from = src && src.uid !== undefined && src.uid !== t.uid ? src.uid : undefined;
+			await this.fx("shot", { from, to: t.uid, n, type, p: src ? this.ownerOf(src) : this.ownerOf(t) });
+		}
+		// Eine Welle für alle Ziele (Reihen- und Flächeneffekte ohne Schaden)
+		async showAll(src, list, type) {
+			const hit = list.filter(u => this.onBoard(u));
+			if (hit.length < 2) return this.show(src, hit[0], type);
+			const l = this.pos(src) || (this.lastDeath && this.lastDeath.uid === src.uid ? this.lastDeath : null);
+			await this.fx("aoe", { from: src.uid, p: this.ownerOf(src), type, at: l ? { side: l.side, r: l.r } : null, hits: hit.map(u => ({ to: u.uid, n: 0 })) });
+		}
 		// ---------- Stärke
 		async damage(t, n, src, o = {}) {
 			if (!t || n <= 0 || !this.onBoard(t) || t.amb) return 0;
-			if (src && src.uid !== undefined && src.uid !== t.uid && !o.noShot) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "dmg", p: this.ownerOf(src) });
+			if (!o.noShot) await this.show(src, t, "dmg", n);
 			let rest = n;
 			if (t.armor > 0 && !o.pierce) {
 				const a = Math.min(t.armor, rest);
@@ -252,7 +267,7 @@
 			t.power -= rest;
 			if (rest > 0) t.hurt = true;
 			await this.log(this.fxName(src, t) + this.cardName(t) + ": " + (rest > 0 ? rest + T(" Schaden", " damage") : "") + (n - rest > 0 ? (rest > 0 ? ", " : "") + (n - rest) + T(" auf Rüstung", " to armor") : "") + " (" + before + " → " + t.power + ").", { kind: "dmg", p: src ? this.ownerOf(src) : undefined });
-			await this.fx("anims", { uids: [t.uid], name: "seize" });
+			await this.fx("anims", { uids: [t.uid], name: "hit" });
 			if (rest > 0 || n > 0) await this.emit("damaged", { card: t, n: rest, raw: n, src, before });
 			if (t.power !== before) await this.emit("powerChanged", { card: t, delta: t.power - before });
 			if (t.power <= 0 && this.onBoard(t)) await this.destroy(t, { src });
@@ -260,7 +275,7 @@
 		}
 		async boost(t, n, src, o = {}) {
 			if (!t || n <= 0) return;
-			if (this.onBoard(t) && src && src.uid !== undefined && src.uid !== t.uid && !o.noShot) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
+			if (src && !o.noShot && !o.quiet) await this.show(src, t, "boost", n);
 			if (this.onBoard(t)) { const b = t.power; t.power += n; if (!o.noShot) await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " boosted by ") + n + T(" verbessert", "") + " (" + b + " → " + t.power + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined }); await this.fx("anims", { uids: [t.uid], name: "morale" }); await this.emit("boosted", { card: t, n, src }); await this.emit("powerChanged", { card: t, delta: t.power - b }); }
 			else t.power += n;
 		}
@@ -284,7 +299,7 @@
 		async strengthen(t, n, src) {
 			if (!t || n <= 0) return;
 			const on = this.onBoard(t);
-			if (on && src && src.uid !== undefined && src.uid !== t.uid) await this.fx("shot", { from: src.uid, to: t.uid, n, type: "boost", p: this.ownerOf(src) });
+			if (on && src) await this.show(src, t, "str", n);
 			t.base += n; t.power += n;
 			if (on) {
 				await this.log(this.fxName(src, t) + this.cardName(t) + T(" wird um ", " strengthened by ") + n + T(" gekräftigt", "") + " (" + T("Basis ", "base ") + (t.base - n) + " → " + t.base + ").", { kind: "buff", p: src ? this.ownerOf(src) : undefined });
@@ -298,6 +313,7 @@
 				await this.emit("weakened", { card: t, n });
 				if (t.base <= 0) return this.banish(t);
 				if (t.power <= 0) return this.destroy(t);
+				await this.fx("anims", { uids: [t.uid], name: "weak" });
 				await this.emit("powerChanged", { card: t, delta: -n });
 			} else if (t.base <= 0) this.banish(t);
 		}
@@ -323,7 +339,7 @@
 			const before = t.power; const amt = Math.min(n, before);
 			if (amt > 0 && src && this.onBoard(t)) await this.fx("drain", { from: t.uid, to: src.uid, n: amt, p: this.ownerOf(src) });
 			await this.damage(t, amt, src, { pierce: true, noShot: true });
-			if (src && this.onBoard(src)) await this.boost(src, amt, src);
+			if (src && this.onBoard(src)) await this.boost(src, amt, src, { quiet: true });
 			return amt;
 		}
 		async duel(a, b) {

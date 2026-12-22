@@ -928,33 +928,40 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
    ========================================================================== */
 .vfx-layer { position: fixed; inset: 0; pointer-events: none; z-index: 70; overflow: hidden; }
 .vfx-proj { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-.vfx-proj .tail { position: absolute; right: 0; top: calc(var(--u) * -0.41); width: calc(var(--u) * 11.6); height: calc(var(--u) * 0.81); border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(190, 190, 190, .25) 35%, rgba(235, 235, 235, .85) 85%, #fff); filter: blur(.4px); }
-.vfx-proj .head { position: absolute; right: calc(var(--u) * -0.51); top: calc(var(--u) * -0.51); width: calc(var(--u) * 1.01); height: calc(var(--u) * 1.01); border-radius: 50%; background: radial-gradient(circle, #fff 0 35%, rgba(220, 220, 220, .7) 60%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 1.16) rgba(255, 255, 255, .7); }
-.vfx-proj.k-orb .tail { width: calc(var(--u) * 6.52); height: calc(var(--u) * 1.3); top: calc(var(--u) * -0.65); background: linear-gradient(90deg, transparent, rgba(110, 220, 90, .25) 40%, rgba(150, 240, 120, .7)); filter: blur(1.5px); }
-.vfx-proj.k-orb .head { width: calc(var(--u) * 2.17); height: calc(var(--u) * 2.17); right: calc(var(--u) * -1.09); top: calc(var(--u) * -1.09); background: radial-gradient(circle at 40% 38%, #f4ffe8 0 18%, #9ef07a 40%, rgba(70, 190, 60, .55) 62%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 2.03) rgba(120, 230, 90, .8); }
-.vfx-proj.k-gold .tail { width: calc(var(--u) * 6.52); height: calc(var(--u) * 1.3); top: calc(var(--u) * -0.65); background: linear-gradient(90deg, transparent, rgba(240, 200, 90, .25) 40%, rgba(255, 220, 120, .75)); filter: blur(1.5px); }
-.vfx-proj.k-gold .head { width: calc(var(--u) * 2.03); height: calc(var(--u) * 2.03); right: calc(var(--u) * -1.01); top: calc(var(--u) * -1.01); background: radial-gradient(circle at 40% 38%, #fffbe8 0 18%, #ffd76a 42%, rgba(220, 160, 40, .5) 62%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 1.89) rgba(255, 200, 80, .8); }
-.vfx-proj.k-fire .tail { width: calc(var(--u) * 8.7); height: calc(var(--u) * 1.16); top: calc(var(--u) * -0.58); background: linear-gradient(90deg, transparent, rgba(255, 90, 20, .3) 35%, rgba(255, 150, 40, .85) 80%, #ffe0a0); filter: blur(1px); }
-.vfx-proj.k-fire .head { width: calc(var(--u) * 1.74); height: calc(var(--u) * 1.74); right: calc(var(--u) * -0.87); top: calc(var(--u) * -0.87); background: radial-gradient(circle, #fff6d8 0 25%, #ffb347 50%, rgba(255, 80, 20, .5) 66%, transparent 74%); box-shadow: 0 0 calc(var(--u) * 1.74) rgba(255, 120, 30, .85); }
-.vfx-proj.k-poison .tail { background: linear-gradient(90deg, transparent, rgba(150, 200, 40, .3) 35%, rgba(190, 235, 70, .85) 85%, #f0ffc0); }
-.vfx-proj.k-poison .head { background: radial-gradient(circle, #f6ffd0 0 30%, #b6e04a 55%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 1.3) rgba(170, 220, 60, .8); }
-.vfx-burst { position: absolute; width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .9) 0 12%, rgba(215, 215, 215, .45) 35%, transparent 66%); mix-blend-mode: screen; }
-.vfx-burst.k-orb { background: radial-gradient(circle, rgba(235, 255, 220, .9) 0 12%, rgba(120, 230, 90, .45) 38%, transparent 68%); }
-.vfx-burst.k-gold { background: radial-gradient(circle, rgba(255, 250, 220, .9) 0 12%, rgba(255, 205, 90, .45) 38%, transparent 68%); }
-.vfx-burst.k-fire { background: radial-gradient(circle, rgba(255, 240, 200, .95) 0 12%, rgba(255, 130, 40, .55) 36%, rgba(200, 40, 10, .2) 52%, transparent 68%); }
-.vfx-burst.k-poison { background: radial-gradient(circle, rgba(240, 255, 200, .9) 0 12%, rgba(170, 220, 60, .5) 38%, transparent 68%); }
-.vfx-burst.k-lightning { background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 14%, rgba(150, 200, 255, .55) 38%, transparent 68%); }
-.vfx-burst.k-claw { background: radial-gradient(circle, rgba(255, 230, 220, .7) 0 10%, rgba(200, 40, 30, .3) 36%, transparent 64%); }
-.vfx-spark { position: absolute; width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; background: #f2f2f2; box-shadow: 0 0 4px rgba(255, 255, 255, .9); }
-.vfx-spark.k-orb { background: #c8ffa8; box-shadow: 0 0 5px rgba(130, 240, 100, .9); }
-.vfx-spark.k-gold { background: #ffe9a0; box-shadow: 0 0 5px rgba(255, 210, 90, .9); }
-.vfx-spark.k-fire { background: #ffc070; box-shadow: 0 0 5px rgba(255, 120, 30, .9); }
-.vfx-spark.k-poison { background: #d8f080; box-shadow: 0 0 5px rgba(170, 220, 60, .9); }
-.vfx-spark.k-lightning { background: #e8f4ff; box-shadow: 0 0 5px rgba(150, 200, 255, .9); }
-.vfx-spark.k-claw { background: #ffd0c8; box-shadow: 0 0 4px rgba(220, 60, 40, .8); }
+/* Eine Grundform für alle Effekte, die Art steckt nur in den drei Farben:
+   --l = heller Kern, --m = Hauptfarbe, --d = dunkler Rand (je „R, G, B“) */
+.vfx-layer [class*="k-"] { --l: 255, 228, 220; --m: 255, 84, 62; --d: 185, 22, 12; } /* dmg: Schaden */
+.vfx-layer .k-orb { --l: 236, 255, 222; --m: 126, 230, 92; --d: 60, 170, 50; } /* Verbessern */
+.vfx-layer .k-gold { --l: 255, 249, 222; --m: 255, 205, 84; --d: 200, 140, 30; } /* Kräftigen */
+.vfx-layer .k-weak { --l: 246, 226, 255; --m: 184, 96, 246; --d: 100, 30, 170; } /* Schwächen */
+.vfx-layer .k-heal { --l: 255, 255, 255; --m: 190, 250, 214; --d: 90, 200, 150; } /* Heilen */
+.vfx-layer .k-armor { --l: 238, 248, 255; --m: 122, 176, 226; --d: 50, 96, 150; } /* Rüstung */
+.vfx-layer .k-util { --l: 255, 255, 230; --m: 244, 230, 78; --d: 190, 165, 25; } /* Sperren, Zurücksetzen, Bezaubern */
+.vfx-layer .k-fire { --l: 255, 242, 205; --m: 255, 138, 40; --d: 215, 50, 10; }
+.vfx-layer .k-poison { --l: 246, 255, 205; --m: 176, 218, 50; --d: 95, 125, 15; }
+.vfx-layer .k-lightning { --l: 248, 252, 255; --m: 150, 202, 255; --d: 60, 120, 220; }
+.vfx-layer .k-claw { --l: 255, 230, 220; --m: 225, 50, 36; --d: 140, 10, 10; }
+.vfx-proj .tail { position: absolute; right: 0; top: calc(var(--u) * -.6); width: calc(var(--u) * 7); height: calc(var(--u) * 1.2); border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(var(--m), .28) 40%, rgba(var(--m), .85)); filter: blur(1.2px); }
+.vfx-proj .head { position: absolute; right: calc(var(--u) * -1); top: calc(var(--u) * -1); width: calc(var(--u) * 2); height: calc(var(--u) * 2); border-radius: 50%; background: radial-gradient(circle at 40% 38%, #fff 0 10%, rgb(var(--l)) 20%, rgb(var(--m)) 44%, rgba(var(--d), .55) 62%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 1.9) rgba(var(--m), .85); }
+.vfx-proj.k-fire .tail { width: calc(var(--u) * 9); background: linear-gradient(90deg, transparent, rgba(var(--d), .35) 35%, rgba(var(--m), .9) 80%, rgb(var(--l))); }
+.vfx-burst { position: absolute; width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: radial-gradient(circle, rgba(var(--l), .95) 0 12%, rgba(var(--m), .52) 37%, rgba(var(--d), .2) 53%, transparent 68%); mix-blend-mode: screen; }
+.vfx-spark { position: absolute; width: calc(var(--u) * .5); height: calc(var(--u) * .5); border-radius: 50%; background: rgb(var(--l)); box-shadow: 0 0 5px 1px rgba(var(--m), .9); }
+.vfx-ring { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; color: rgba(var(--m), .9); border: calc(var(--u) * .9) solid rgba(var(--m), .9);
+	box-shadow: 0 0 calc(var(--u) * 2.4) rgba(var(--m), .65), inset 0 0 calc(var(--u) * 2.4) rgba(var(--m), .45); }
+.vfx-sweep { position: absolute; pointer-events: none; mix-blend-mode: screen; border-radius: calc(var(--u) * .8);
+	background: linear-gradient(90deg, transparent 30%, rgba(var(--m), .78) 46%, rgba(var(--l), .93) 50%, rgba(var(--m), .78) 54%, transparent 70%) no-repeat; }
+.vfx-wave { position: absolute; width: calc(var(--u) * 120); height: calc(var(--u) * 120); border-radius: 50%; border: calc(var(--u) * .6) solid rgba(var(--m), .72); box-shadow: 0 0 calc(var(--u) * 3) rgba(var(--m), .6), inset 0 0 calc(var(--u) * 4) rgba(var(--m), .35); }
+.card .fxlayer.fx-hit { opacity: 1; animation: fxHit .42s ease-out forwards; background: radial-gradient(circle, rgba(255, 70, 50, .35), rgba(200, 20, 10, .58)); }
+.card .fxlayer.fx-weak { opacity: 1; animation: fxHit .42s ease-out forwards; background: radial-gradient(circle, rgba(190, 100, 250, .35), rgba(100, 30, 170, .58)); }
+@keyframes fxHit { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 .vfx-num { position: absolute; font-weight: 900; font-size: calc(var(--u) * 2.6); text-shadow: 0 2px 3px #000, 0 0 6px rgba(0, 0, 0, .8); white-space: nowrap; }
 .vfx-num.dmg { color: #ff7a66; }
 .vfx-num.buff { color: #a6ef84; }
+.vfx-num.str { color: #ffd76a; }
+.vfx-num.weak { color: #d49bff; }
+.vfx-num.heal { color: #d2ffe4; }
+.vfx-num.armor { color: #a9d0f5; }
+.vfx-num.blood { color: #ff8f7a; }
 .vfx-bolt { position: absolute; overflow: visible; }
 .vfx-bolt path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .vfx-bolt .glow { stroke: rgba(140, 190, 255, .55); stroke-width: 9; filter: blur(3px); }
@@ -1016,8 +1023,6 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .vfx-aim .dot { fill: #bfe4ff; filter: drop-shadow(0 0 6px rgba(120, 190, 255, .9)); }
 @keyframes aimDash { to { stroke-dashoffset: -23; } }
 /* Energiewelle + Aufleuchten betroffener Karten */
-.vfx-wave { position: absolute; width: calc(var(--u) * 120); height: calc(var(--u) * 120); border-radius: 50%; border: calc(var(--u) * .6) solid rgba(140, 240, 110, .7); box-shadow: 0 0 calc(var(--u) * 3) rgba(120, 230, 90, .6), inset 0 0 calc(var(--u) * 4) rgba(120, 230, 90, .35); }
-.vfx-wave.k-gold { border-color: rgba(255, 215, 110, .75); box-shadow: 0 0 calc(var(--u) * 3) rgba(255, 200, 80, .6), inset 0 0 calc(var(--u) * 4) rgba(255, 200, 80, .35); }
 .aura-flash { animation: auraFlash .85s ease-out; }
 .aura-flash.k-gold { animation-name: auraFlashGold; }
 @keyframes auraFlash { 0% { box-shadow: 0 0 0 0 rgba(140, 240, 110, 0); } 30% { box-shadow: 0 0 0 3px rgba(160, 245, 120, .95), 0 0 calc(var(--u) * 2.4) rgba(120, 230, 90, .9); filter: brightness(1.35); } 100% { box-shadow: 0 0 0 0 rgba(140, 240, 110, 0); } }
@@ -1127,7 +1132,6 @@ body[data-edition="beta"] .weather-zone { visibility: hidden; }
 .vfx-jaws .tooth { fill: #f2ead8; stroke: #5a4a3a; stroke-width: .8; stroke-linejoin: round; }
 .vfx-blood { position: absolute; background: radial-gradient(circle at 40% 35%, #c8231e, #7a0a08 70%); box-shadow: 0 0 2px rgba(60, 0, 0, .8); pointer-events: none; }
 .vfx-drop { position: absolute; left: 0; top: 0; width: calc(var(--u) * .9); height: calc(var(--u) * .9); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a7a, #c41c16 55%, rgba(120, 0, 0, 0) 72%); box-shadow: 0 0 calc(var(--u) * .8) rgba(230, 40, 30, .8); pointer-events: none; }
-.vfx-num.blood { color: #ff8f7a; }
 .aura-flash.k-blood { animation-name: auraFlashBlood; }
 @keyframes auraFlashBlood { 0% { box-shadow: 0 0 0 0 rgba(220, 40, 30, 0); } 30% { box-shadow: 0 0 0 3px rgba(240, 70, 50, .95), 0 0 calc(var(--u) * 2.4) rgba(220, 30, 20, .9); filter: brightness(1.25); } 100% { box-shadow: 0 0 0 0 rgba(220, 40, 30, 0); } }
 .vfx-jaws { z-index: 6; }
@@ -1321,42 +1325,13 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 
 /* ---------- Effekte: Schweiflänge, Energiewellen für Flächeneffekte ---------- */
 .vfx-proj .tail { transform: scaleX(var(--ts, 1)); transform-origin: right center; }
-.vfx-ring { position: absolute; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-	border: calc(var(--u) * .9) solid rgba(255, 90, 70, .95);
-	box-shadow: 0 0 calc(var(--u) * 2.4) rgba(255, 70, 50, .65), inset 0 0 calc(var(--u) * 2.4) rgba(255, 70, 50, .45); }
-.vfx-ring.k-fire { border-color: rgba(255, 150, 50, .9); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(255, 110, 30, .7), inset 0 0 calc(var(--u) * 2.4) rgba(255, 90, 20, .5); }
-.vfx-ring.k-poison { border-color: rgba(190, 230, 70, .85); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(160, 220, 60, .6), inset 0 0 calc(var(--u) * 2.4) rgba(160, 220, 60, .4); }
-.vfx-ring.k-lightning { border-color: rgba(170, 210, 255, .9); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(130, 190, 255, .7), inset 0 0 calc(var(--u) * 2.4) rgba(130, 190, 255, .45); }
-.vfx-ring.k-orb { border-color: rgba(130, 235, 100, .85); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(110, 220, 80, .6), inset 0 0 calc(var(--u) * 2.4) rgba(110, 220, 80, .4); }
-.vfx-ring.k-gold { border-color: rgba(255, 215, 100, .9); box-shadow: 0 0 calc(var(--u) * 2.4) rgba(255, 200, 80, .65), inset 0 0 calc(var(--u) * 2.4) rgba(255, 200, 80, .45); }
-.vfx-sweep { position: absolute; pointer-events: none; mix-blend-mode: screen; border-radius: calc(var(--u) * .8);
-	background: linear-gradient(90deg, transparent 0, rgba(255, 80, 60, .0) 30%, rgba(255, 90, 70, .75) 46%, rgba(255, 220, 200, .9) 50%, rgba(255, 90, 70, .75) 54%, transparent 70%) no-repeat;
-	background-size: 40% 100%; }
 .vfx-sweep.rev { transform: scaleX(-1); }
-.vfx-sweep.k-fire { background-image: linear-gradient(90deg, transparent 30%, rgba(255, 140, 40, .8) 46%, rgba(255, 235, 190, .95) 50%, rgba(255, 140, 40, .8) 54%, transparent 70%); }
-.vfx-sweep.k-poison { background-image: linear-gradient(90deg, transparent 30%, rgba(180, 225, 60, .75) 46%, rgba(240, 255, 200, .9) 50%, rgba(180, 225, 60, .75) 54%, transparent 70%); }
-.vfx-sweep.k-lightning { background-image: linear-gradient(90deg, transparent 30%, rgba(140, 195, 255, .8) 46%, rgba(240, 248, 255, .95) 50%, rgba(140, 195, 255, .8) 54%, transparent 70%); }
-.vfx-sweep.k-orb { background-image: linear-gradient(90deg, transparent 30%, rgba(120, 230, 90, .75) 46%, rgba(230, 255, 215, .9) 50%, rgba(120, 230, 90, .75) 54%, transparent 70%); }
-.vfx-sweep.k-gold { background-image: linear-gradient(90deg, transparent 30%, rgba(255, 205, 90, .8) 46%, rgba(255, 248, 220, .95) 50%, rgba(255, 205, 90, .8) 54%, transparent 70%); }
-.vfx-burst.k-dmg { background: radial-gradient(circle, rgba(255, 235, 225, .95) 0 12%, rgba(255, 80, 60, .55) 36%, rgba(180, 20, 10, .2) 52%, transparent 68%); }
-.vfx-spark.k-dmg { background: #ffb0a0; box-shadow: 0 0 5px rgba(255, 70, 50, .9); }
 .spec-float.show .bigcard { pointer-events: auto; cursor: help; }
 
-/* Gelb: Nutzen/Kontrolle (z. B. Alraunenwurzel: zurücksetzen und schwächen) */
-.vfx-proj.k-util .tail { width: calc(var(--u) * 6.52); height: calc(var(--u) * 1.3); top: calc(var(--u) * -0.65); background: linear-gradient(90deg, transparent, rgba(230, 220, 60, .25) 40%, rgba(250, 240, 110, .8)); filter: blur(1.5px); }
-.vfx-proj.k-util .head { width: calc(var(--u) * 2.03); height: calc(var(--u) * 2.03); right: calc(var(--u) * -1.01); top: calc(var(--u) * -1.01); border-radius: 50%; background: radial-gradient(circle at 40% 38%, #fffef0 0 18%, #f6ea5a 42%, rgba(210, 190, 30, .5) 62%, transparent 72%); box-shadow: 0 0 calc(var(--u) * 1.6) rgba(240, 230, 80, .8); }
-.vfx-burst.k-util { background: radial-gradient(circle, rgba(255, 255, 225, .9) 0 12%, rgba(240, 225, 70, .5) 38%, transparent 68%); }
-.vfx-spark.k-util { background: #fff6a0; box-shadow: 0 0 5px rgba(240, 225, 70, .9); }
 
 /* Wellen: dicker, mit nachziehendem Schleier */
 .vfx-ring { border-width: calc(var(--u) * 1.4) !important; filter: blur(.4px); }
 .vfx-ring::after { content: ""; position: absolute; inset: calc(var(--u) * -1.4); border-radius: 50%; background: radial-gradient(circle, transparent 52%, currentColor 66%, transparent 71%); opacity: .35; }
-.vfx-ring { color: rgba(255, 80, 60, .9); }
-.vfx-ring.k-fire { color: rgba(255, 140, 40, .9); }
-.vfx-ring.k-poison { color: rgba(180, 225, 60, .9); }
-.vfx-ring.k-lightning { color: rgba(140, 195, 255, .9); }
-.vfx-ring.k-orb { color: rgba(120, 230, 90, .9); }
-.vfx-ring.k-gold { color: rgba(255, 205, 90, .9); }
 .vfx-sweep { background-size: 62% 100% !important; filter: blur(.5px); }
 
 /* Auswahlfenster: Mulligan behält die große Kartengröße */
