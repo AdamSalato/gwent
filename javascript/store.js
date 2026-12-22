@@ -94,19 +94,23 @@
 		// Alle wählbaren Decks des aktuellen (oder angegebenen) Modus: Starter + eigene
 		allDecks(ed) {
 			ed = ed || this.edition;
-			const own = this.decks.filter(d => (d.edition || "extended") === ed).map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d, { edition: ed, cards: root.GwentEngine.canonicalCards(d.cards) }));
+			const own = this.decks.filter(d => d.edition === ed).map(d => Object.assign({ ref: "own:" + d.id, starter: false, fullTitle: d.title }, d, { edition: ed, cards: root.GwentEngine.canonicalCards(d.cards) }));
 			return this.starterList(ed).concat(own);
 		},
 		getDeck(ref) {
-			if (ref && /^starter:\d+$/.test(ref)) ref = "starter:extended:" + ref.split(":")[1];
 			let d = null;
 			if (ref && ref.startsWith("starter:")) d = this.starterList(ref.split(":")[1]).find(x => x.ref === ref);
 			else if (ref && ref.startsWith("own:")) {
 				const o = this.decks.find(x => "own:" + x.id === ref);
-				if (o) d = Object.assign({ ref, starter: false, fullTitle: o.title, edition: o.edition || "extended" }, o, { cards: root.GwentEngine.canonicalCards(o.cards) });
+				if (o) d = Object.assign({ ref, starter: false, fullTitle: o.title, edition: o.edition || "classic" }, o, { cards: root.GwentEngine.canonicalCards(o.cards) });
 			}
 			return d || this.allDecks()[0];
 		},
+
+		// Laufende Partie gegen die KI (Stand zu Beginn des eigenen Zuges)
+		savedGame() { const g = load("game", null); return g && g.v === 1 && g.state && g.decks ? g : null; },
+		saveGame(g) { save("game", Object.assign({ v: 1, at: Date.now() }, g)); },
+		clearGame() { try { localStorage.removeItem(KEY + "game"); } catch (e) {} },
 
 		stats: load("stats", { ai: [0, 0, 0], online: [0, 0, 0], streak: 0, best: 0 }),
 		addResult(mode, res) {

@@ -8,14 +8,16 @@
  */
 (function (root) {
 	const E = root.GwentEngine;
-	const PROTO = 4;
+	const PROTO = 5;
 	const PEER_PREFIX = "gwent-classic-v4-";
 	const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	const PEERJS_URL = "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
 
 	function dataVersion() {
-		// Kleiner Fingerabdruck der Kartendaten, damit beide Seiten dieselbe Version spielen
+		// Fingerabdruck aus Kartendaten und Spielregeln (Quelltext von Engine und Karteneffekten),
+		// damit beide Seiten wirklich dieselbe Version spielen
 		let h = 0;
+		for (const f of root.GWENT_CODE || []) { const s = String(f); for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; }
 		for (const k of Object.keys(E.DEFS).sort()) {
 			const d = E.DEFS[k];
 			const s = k + d.base + d.abilities.join() + d.row + d.count;
@@ -59,6 +61,7 @@
 		return peerLoad;
 	}
 
+	const RECONNECT_MS = 60000; // so lange wird nach einem Abbruch versucht, die Partie fortzusetzen
 	class PeerTransport {
 		constructor() { this.handlers = { msg: [], close: [], open: [] }; this.conn = null; this.peer = null; }
 		on(ev, fn) { this.handlers[ev].push(fn); }
@@ -66,9 +69,12 @@
 		attach(conn) {
 			this.conn = conn;
 			conn.on("data", d => { try { this.emit("msg", typeof d === "string" ? JSON.parse(d) : d); } catch (e) { console.warn(e); } });
-			conn.on("close", () => this.emit("close"));
-			conn.on("error", () => this.emit("close"));
-			if (conn.open) this.emit("open"); else conn.on("open", () => this.emit("open"));
+			// Meldungen einer bereits ersetzten Verbindung ignorieren
+			const lost = () => { if (this.conn === conn) { this.conn = null; this.emit("close"); } };
+			conn.on("close", lost);
+			conn.on("error", lost);
+			const ok = () => { if (this.conn === conn) this.emit("open"); };
+			if (conn.open) ok(); else conn.on("open", ok);
 		}
 		async host(code) {
 			await loadPeerJS();
@@ -77,7 +83,9 @@
 				peer.on("open", () => res(code));
 				peer.on("error", err => rej(err));
 				peer.on("connection", conn => {
-					if (this.conn && this.conn.open) { conn.on("open", () => { conn.send(JSON.stringify({ t: "full" })); setTimeout(() => conn.close(), 300); }); return; }
+					const back = this.sid && conn.metadata && conn.metadata.sid === this.sid; // Mitspieler kommt nach Abbruch zurück
+					if (back && this.conn) { const old = this.conn; this.conn = null; try { old.close(); } catch (e) {} }
+					if ((this.conn && this.conn.open) || (this.sid && !back)) { conn.on("open", () => { conn.send(JSON.stringify({ t: "full" })); setTimeout(() => conn.close(), 300); }); return; }
 					this.attach(conn);
 				});
 				peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
@@ -102,6 +110,15 @@
 				});
 			});
 		}
+		// Nach einem Abbruch: Der Gast baut die Verbindung neu auf, der Gastgeber bleibt unter seinem Raumcode erreichbar
+		retry(host, code) {
+			if (host) { try { if (this.peer && this.peer.disconnected && !this.peer.destroyed) this.peer.reconnect(); } catch (e) {} return; }
+			try { this.peer && this.peer.destroy(); } catch (e) {}
+			const peer = this.peer = new root.Peer({ debug: 1 });
+			peer.on("error", () => {});
+			peer.on("open", () => { if (this.peer === peer) this.attach(peer.connect(PEER_PREFIX + code.toLowerCase(), { reliable: true, serialization: "json", metadata: { sid: this.sid } })); });
+		}
+		get open() { return !!(this.conn && this.conn.open); }
 		send(obj) { if (this.conn && this.conn.open) this.conn.send(JSON.stringify(obj)); }
 		close() {
 			try { this.conn && this.conn.close(); } catch (e) {}
@@ -130,6 +147,15 @@
 				ping();
 			});
 		}
+		// Testhilfe: Verbindung abreißen lassen
+		drop() { try { this.ch && this.ch.close(); } catch (e) {} this.ch = null; this.opened = false; this.emit("close"); }
+		retry(host, code) {
+			if (this.ch) { try { this.ch.close(); } catch (e) {} }
+			this.opened = false;
+			this._open(code);
+			this.ch.postMessage({ from: this.id, hello: true });
+		}
+		get open() { return !!(this.ch && this.opened); }
 		send(obj) { this.ch && this.ch.postMessage({ from: this.id, m: JSON.parse(JSON.stringify(obj)) }); }
 		close() { try { this.ch && this.ch.close(); } catch (e) {} }
 	}
@@ -152,12 +178,12 @@
 		constructor(inner, send) { this.inner = inner; this.send = send; }
 		async chooseAction(g, p, legal) {
 			const a = await this.inner.chooseAction(g, p, legal);
-			this.send({ t: "d", v: a });
+			this.send(a);
 			return a;
 		}
 		async choose(g, p, req) {
 			const a = await this.inner.choose(g, p, req);
-			this.send({ t: "d", v: a });
+			this.send(a);
 			return a;
 		}
 	}
@@ -174,6 +200,13 @@
 			this.hashes = {};
 			this.rematch = { me: false, op: false };
 			this.closed = false;
+			this.lost = false;   // Verbindung mitten in der Partie abgerissen – Wiederaufbau läuft
+			this.out = [];       // alle eigenen Entscheidungen dieser Partie (zum Nachsenden)
+			this.got = 0;        // Anzahl empfangener Entscheidungen des Gegners
+			this.forfeited = false;
+			this.onPageHide = () => { if (!this.closed) this.send({ t: "bye" }); };
+			root.addEventListener("pagehide", this.onPageHide);
+			this.transport.on("open", () => this.onReopen());
 			this.transport.on("msg", m => this.onMsg(m));
 			this.transport.on("close", () => this.onClose());
 		}
@@ -191,7 +224,7 @@
 					await this.transport.host(code);
 					this.code = code;
 					this.status("Warte auf Mitspieler …", "wait");
-					this.transport.on("open", () => { this.status("Mitspieler verbunden – Decks werden abgeglichen …"); this.hello(); });
+					this.transport.on("open", () => { if (this.sid) return; this.status("Mitspieler verbunden – Decks werden abgeglichen …"); this.hello(); });
 					return code;
 				} catch (e) {
 					if (e && e.type === "unavailable-id") continue;
@@ -243,7 +276,18 @@
 					if (!this.isHost) this.beginGame(m);
 					break;
 				case "d":
-					if (this.remoteCtrl) this.remoteCtrl.push(m.v);
+					// Doppelt gesendete Entscheidungen (nach einem Wiederaufbau) überspringen
+					if (this.remoteCtrl && m.i === this.got) { this.got++; this.remoteCtrl.push(m.v); }
+					break;
+				case "resume":
+					if (m.sid !== this.sid) { this.send({ t: "bye" }); return; }
+					for (let i = m.got; i < this.out.length; i++) this.send({ t: "d", i, v: this.out[i] });
+					if (this.forfeited) this.send({ t: "forfeit" });
+					if (this.lost) this.reconnected();
+					break;
+				case "bye":
+					// Gegner hat die Seite verlassen – kein Warten nötig
+					this.finalClose();
 					break;
 				case "h":
 					this.checkHash(m.turn, m.h, true);
@@ -270,13 +314,17 @@
 		}
 		startNew() {
 			const seed = (Math.random() * 2 ** 31) >>> 0;
-			const msg = { t: "start", seed, decks: [this.opts.deck, this.remote.deck], names: [this.opts.name, this.remote.name] };
+			const msg = { t: "start", sid: makeCode() + makeCode(), seed, decks: [this.opts.deck, this.remote.deck], names: [this.opts.name, this.remote.name] };
 			this.send(msg);
 			this.beginGame(msg);
 		}
 		beginGame(m) {
 			this.rematch = { me: false, op: false };
 			this.hashes = {};
+			this.sid = this.transport.sid = m.sid;
+			this.out = [];
+			this.got = 0;
+			this.forfeited = false;
 			this.local = this.isHost ? 0 : 1;
 			this.remoteCtrl = new RemoteController();
 			this.opts.onStart && this.opts.onStart({
@@ -284,7 +332,7 @@
 				decks: m.decks,
 				names: m.names,
 				local: this.local,
-				wrapLocal: inner => new SendingController(inner, x => this.send(x)),
+				wrapLocal: inner => new SendingController(inner, v => { this.out.push(v); this.send({ t: "d", i: this.out.length - 1, v }); }),
 				remoteCtrl: this.remoteCtrl,
 				attach: game => { this.game = game; }
 			});
@@ -307,7 +355,7 @@
 				delete this.hashes[turn];
 			}
 		}
-		forfeit() { this.send({ t: "forfeit" }); }
+		forfeit() { this.forfeited = true; this.send({ t: "forfeit" }); }
 		emote(id) { this.send({ t: "emote", id }); }
 		requestRematch(deck) {
 			if (deck) { this.opts.deck = deck; this.send({ t: "deck", deck }); }
@@ -316,11 +364,48 @@
 			if (this.isHost && this.rematch.op) this.startNew();
 		}
 		onClose() {
+			if (this.closed || this.lost) return;
+			if (this.game && !this.game.s.over) return this.startReconnect();
+			this.finalClose();
+		}
+		// Verbindung mitten in der Partie weg: bis zu einer Minute lang neu verbinden, das Spiel wartet solange
+		startReconnect() {
+			this.lost = true;
+			const until = Date.now() + RECONNECT_MS;
+			let next = 0;
+			const tick = () => {
+				if (this.closed || !this.lost) return clearInterval(this.reTimer);
+				const left = Math.ceil((until - Date.now()) / 1000);
+				if (left <= 0 || this.game.s.over) { clearInterval(this.reTimer); this.lost = false; return this.finalClose(); }
+				this.opts.onReconnecting && this.opts.onReconnecting(left);
+				if (Date.now() >= next && !this.transport.open) { next = Date.now() + 8000; this.transport.retry(this.isHost, this.code); }
+			};
+			this.reTimer = setInterval(tick, 1000);
+			tick();
+		}
+		// Neue Leitung steht: beide sagen, wie viele Entscheidungen sie schon kennen, der Rest wird nachgesendet
+		onReopen() {
+			if (!this.sid || !this.game || this.closed) return;
+			this.send({ t: "resume", sid: this.sid, got: this.got });
+		}
+		reconnected() {
+			this.lost = false;
+			clearInterval(this.reTimer);
+			this.opts.onReconnected && this.opts.onReconnected();
+		}
+		finalClose() {
 			if (this.closed) return;
 			this.closed = true;
+			this.lost = false;
+			clearInterval(this.reTimer);
+			root.removeEventListener("pagehide", this.onPageHide);
 			this.opts.onClose && this.opts.onClose();
+			this.transport.close();
 		}
 		close() {
+			if (!this.closed) this.send({ t: "bye" });
+			clearInterval(this.reTimer);
+			root.removeEventListener("pagehide", this.onPageHide);
 			this.closed = true;
 			this.transport.close();
 		}

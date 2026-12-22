@@ -14,10 +14,10 @@
 <nav id="toc"></nav>
 <main>
 	<section id="modus"><h2 id="modus-title"></h2><div id="modus-text"></div></section>
-	<section id="ziel"><h2>Ziel des Spiels</h2>
+	<section id="ziel" data-only="classic"><h2>Ziel des Spiels</h2>
 		<p>Gwent ist ein Duell über <b>bis zu drei Runden</b>. Wer am Ende einer Runde die höhere Gesamtstärke auf seiner Seite hat, gewinnt sie. Jeder Spieler hat zwei Leben (die roten Edelsteine) – wer zwei Runden gewinnt, gewinnt das Spiel. Bei Gleichstand verlieren beide ein Leben.</p>
 		<p>Wichtig: <b>Zwischen den Runden werden keine Karten nachgezogen</b> (außer durch Fähigkeiten). Die 10 Startkarten müssen also für alle Runden reichen – oft lohnt es sich, eine Runde bewusst abzugeben.</p></section>
-	<section id="ablauf"><h2>Ablauf</h2>
+	<section id="ablauf" data-only="classic"><h2>Ablauf</h2>
 		<ol>
 			<li>Beide Spieler ziehen 10 Karten und dürfen danach <b>bis zu 2 Karten tauschen</b>.</li>
 			<li>Ein Münzwurf entscheidet, wer beginnt (Scoia'tael dürfen selbst wählen).</li>
@@ -25,10 +25,10 @@
 			<li>Wer passt, darf in dieser Runde nichts mehr tun. Der Gegner kann weiterspielen, bis auch er passt.</li>
 			<li>Danach wird gewertet, das Feld geräumt (Karten kommen auf den Friedhof) und die nächste Runde beginnt. Der Gewinner der letzten Runde beginnt.</li>
 		</ol></section>
-	<section id="feld"><h2>Spielfeld</h2>
+	<section id="feld" data-only="classic"><h2>Spielfeld</h2>
 		<p>Jede Seite hat drei Reihen: <b>Nahkampf</b>, <b>Fernkampf</b> und <b>Belagerung</b>. Einheiten haben eine feste Reihe – bewegliche Einheiten wählen zwischen Nah- und Fernkampf. Links neben jeder Reihe liegt der <b>Spezialslot</b> (z. B. für ein Kommandantenhorn). Wetterkarten liegen in der Wetterzone und wirken auf <b>beide</b> Spieler.</p>
 		<p><b>Helden</b> (goldener Rahmen) sind immun gegen Wetter, Spezialkarten und Fähigkeiten.</p></section>
-	<section id="deck"><h2>Deckbau</h2>
+	<section id="deck" data-only="classic"><h2>Deckbau</h2>
 		<ul>
 			<li>Mindestens <b>22 Einheitenkarten</b>.</li>
 			<li>Höchstens <b>10 Spezial- und Wetterkarten</b>.</li>
@@ -85,6 +85,8 @@
 		document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === ed));
 		document.getElementById("modus-title").textContent = TEXT[ed][0];
 		document.getElementById("modus-text").innerHTML = TEXT[ed][1];
+		document.querySelectorAll("[data-only]").forEach(s => { s.hidden = s.dataset.only !== ed; });
+		document.getElementById("toc").innerHTML = [...document.querySelectorAll("main section:not([hidden]) h2")].filter(h => h.id !== "modus-title").map(h => `<a href="#${h.parentElement.id}">${h.textContent}</a>`).join("");
 		if (ed === "beta") return renderBeta();
 		const { A, F } = texts(ed);
 		const dict = DICT[ed];
@@ -104,7 +106,6 @@
 	let start = location.hash.replace("#", "");
 	if (!TEXT[start]) { try { start = (JSON.parse(localStorage.getItem("gwent.v4.settings") || "{}").edition) || "classic"; } catch (e) { start = "classic"; } }
 	render(TEXT[start] ? start : "classic");
-	document.getElementById("toc").innerHTML = [...document.querySelectorAll("main h2")].filter(h => h.id !== "modus-title").map(h => `<a href="#${h.parentElement.id}">${h.textContent}</a>`).join("");
 </script>
 </body>
 </html>

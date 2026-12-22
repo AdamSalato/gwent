@@ -126,15 +126,7 @@
 			for (const d of Object.values(E.DEFS)) if (E.inEdition(d, ed) && d.count > 0) for (const a of d.abilities) used.add(a);
 			const opts = [...used].filter(a => root.ABILITIES[a] && !root.ABILITIES[a].leader && !["frost", "fog", "rain", "clear"].includes(a))
 				.map(a => [a, root.ABILITIES[a].name]).sort((a, b) => a[1].localeCompare(b[1]));
-			// Classic Plus: Schlüsselwörter und Typen der neuen Karten
-			const pxo = new Map();
-			for (const d of Object.values(E.DEFS)) if (d.count > 0) {
-				for (const e of d.px || []) { if (e.on === "aura") pxo.set("fx:" + e.fx, ({ tagAura: "Aura (Verstärkung)", selfPer: "Wächst mit …", weatherLord: "Wetter-Immunität", armorBonus: "Rüstung als Stärke" })[e.fx] || e.fx); else pxo.set("on:" + e.on, ({ deploy: "Einsatz", death: "Todeswunsch", discard: "Abgeworfen", special: "Zauberkunde", play: "Spezialeffekt" })[e.on] || e.on); if (["consume", "damage", "coins", "pay", "reload", "lock", "revive"].includes(e.fx)) pxo.set("fx:" + e.fx, ({ consume: "Verschlingen", damage: "Schaden", coins: "Kronen erhalten", pay: "Kronen zahlen", reload: "Nachladen", lock: "Sperren", revive: "Wiederbeleben" })[e.fx]); for (const t of [].concat(e.then || [])) if (t.fx) pxo.set("fx:pay", "Kronen zahlen"); }
-				if (d.armor) pxo.set("armor", "Rüstung");
-				for (const t of d.tags || []) pxo.set("tag:" + t, "Typ: " + ((root.PX_TAGS || {})[t] || t));
-			}
-			const pxOpts = [...pxo.entries()].sort((a, b) => a[1].localeCompare(b[1]));
-			abSel.innerHTML = '<option value="">Alle Fähigkeiten</option>' + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("") + (pxOpts.length ? '<optgroup label="Classic Plus">' + pxOpts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("") + "</optgroup>" : "");
+			abSel.innerHTML = '<option value="">Alle Fähigkeiten</option>' + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
 			this.$(".db-factions").innerHTML = E.EDITIONS[ed].factions.map(f =>
 				`<button type="button" data-f="${f}" style="--fc:${root.FACTIONS[f].color}"><img src="${icon("deck_shield_" + f)}" alt=""><span>${esc(root.FACTIONS[f].short)}</span></button>`).join("");
 		}
@@ -379,14 +371,12 @@
 				return;
 			}
 			const okU = s.units >= 22, okS = s.specials <= 10;
-			const R = E.EDITIONS[this.deck.edition] || {};
-			const okT = !R.maxCards || s.total <= R.maxCards, okH = !R.maxHeroes || s.heroes <= R.maxHeroes;
 			this.$(".db-stats").innerHTML = `
-				<div class="st ${okT ? "" : "bad"}"><b>${s.total}${R.maxCards ? "<small>/" + R.maxCards + "</small>" : ""}</b><span>Karten</span></div>
+				<div class="st"><b>${s.total}</b><span>Karten</span></div>
 				<div class="st ${okU ? "ok" : "bad"}"><b>${s.units}<small>/22</small></b><span>Einheiten</span></div>
 				<div class="st ${okS ? "" : "bad"}"><b>${s.specials}<small>/10</small></b><span>Spezial</span></div>
 				<div class="st"><b>${s.strength}</b><span>Stärke</span></div>
-				<div class="st ${okH ? "" : "bad"}"><b>${s.heroes}${R.maxHeroes ? "<small>/" + R.maxHeroes + "</small>" : ""}</b><span>Helden</span></div>`;
+				<div class="st"><b>${s.heroes}</b><span>Helden</span></div>`;
 		}
 		matches(d) {
 			const f = this.filter;
@@ -415,13 +405,10 @@
 				case "weather": if (d.type !== "weather") return false; break;
 			}
 			if (f.ability) {
-				const [kind, v] = f.ability.includes(":") ? f.ability.split(":") : [null, f.ability];
-				const px = d.px || [];
-				const ok = kind === "on" ? px.some(e => e.on === v) : kind === "fx" ? px.some(e => e.fx === v || [].concat(e.then || []).some(t => t.fx === v)) : kind === "tag" ? (d.tags || []).includes(v) : v === "armor" ? d.armor > 0 : d.abilities.includes(v);
-				if (!ok) return false;
+				if (!d.abilities.includes(f.ability)) return false;
 			}
 			if (f.q) {
-				const hay = (d.name + " " + d.abilities.map(a => (root.ABILITIES[a] ? root.ABILITIES[a].name : "") + " " + a).join(" ") + (d.hero ? " held hero" : "") + " " + (d.px && root.pxEffects ? root.pxEffects(d).map(x => x.name + " " + x.desc).join(" ") : "") + " " + (d.tags || []).map(t => (root.PX_TAGS || {})[t] || t).join(" ") + " " + (CV.ROW_DE[d.row] || "") + " " + d.type).toLowerCase();
+				const hay = (d.name + " " + d.abilities.map(a => (root.ABILITIES[a] ? root.ABILITIES[a].name : "") + " " + a).join(" ") + (d.hero ? " held hero" : "") + " " + " " + (CV.ROW_DE[d.row] || "") + " " + d.type).toLowerCase();
 				if (!f.q.split(/\s+/).every(w => hay.includes(w))) return false;
 			}
 			return true;
@@ -678,7 +665,6 @@
 			const warnings = [];
 			const faction = x.faction;
 			if (!root.FACTIONS[faction]) return null;
-			if (!E.EDITIONS[ed].factions.includes(faction)) return { error: "Die Fraktion „" + root.FACTIONS[faction].name + "“ gibt es nur im Modus „Novigrad Tavern Version“." };
 			let leader = typeof x.leader === "object" && x.leader ? (x.leader.index || x.leader.key) : x.leader;
 			const ld = E.DEFS[leader];
 			if (!ld || ld.type !== "leader" || ld.faction !== faction || !E.inEdition(ld, ed)) {
@@ -692,7 +678,7 @@
 				const n = Number(Array.isArray(c) ? c[1] : c.count) || 1;
 				const d = E.DEFS[key];
 				if (!d) { warnings.push("unbekannte Karte " + key); continue; }
-				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + (E.inEdition(d, ed) ? " nicht erlaubt" : " gibt es nur in der Novigrad Tavern Version")); continue; }
+				if (!E.deckAllows(faction, d, ed)) { warnings.push(d.name + " nicht erlaubt"); continue; }
 				cards.set(key, Math.min(d.count, (cards.get(key) || 0) + n));
 			}
 			const normal = Array.isArray(x.normal) ? x.normal.filter(k => typeof k === "string" && (cards.has(k) || k === leader)) : [];

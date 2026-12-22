@@ -86,7 +86,6 @@
 		if (d.type === "leader") {
 			const ab = d.abilities[0];
 			const meta = A[ab] || {};
-			if (d.px && root.pxText) { out.push({ icon: null, name: "Anführerfähigkeit", desc: d.px.map(e => root.pxText(e)).join(" ") }); return out; }
 			out.push({ icon: null, name: meta.passive ? "Anführer (passiv)" : "Anführerfähigkeit", desc: meta.desc || "" });
 			return out;
 		}
@@ -102,9 +101,7 @@
 			if (ab === "berserker" && d.target && E.DEFS[d.target]) desc += " Wird zu: " + E.DEFS[d.target].name + " (" + E.DEFS[d.target].base + ").";
 			out.push({ icon: abilityIconName(ab), name: meta.name, desc });
 		}
-		if (d.key === "spe_storm" && !d.px) return [{ icon: "storm", name: A.storm.name, desc: A.storm.desc }];
-		if ((d.px || d.armor) && root.pxEffects) out.push(...root.pxEffects(d));
-		if (d.tags && d.tags.length && root.PX_TAGS) out.push({ icon: null, name: "Typ", desc: d.tags.map(t => root.PX_TAGS[t] || t).join(", "), tag: true });
+		if (d.key === "spe_storm") return [{ icon: "storm", name: A.storm.name, desc: A.storm.desc }];
 		if (d.hero) out.push({ icon: null, name: A.hero.name, desc: A.hero.desc, hero: true });
 		return out;
 	}
@@ -142,7 +139,6 @@
 			if (b) html += '<div class="pw icon" style="background-image:url(' + icon("power_" + b) + ')"></div>';
 		}
 		let ab = d.type === "unit" && !d.beta ? abilityIconName(mainAbility(d)) : null;
-		if (!ab && d.type === "unit" && d.px && root.PX_ICON) ab = root.PX_ICON[d.px[0].fx] || null;
 		if (!ab && d.type === "unit" && d.armor && !d.beta) ab = "shield";
 		if (ab) html += '<div class="ab" style="background-image:url(' + icon("card_ability_" + ab) + ')"></div>';
 		if (d.type === "unit" && d.abilities.length > 1) {
@@ -245,7 +241,6 @@
 
 	function leaderMeta(d) {
 		if (d && d.beta) return { passive: false, desc: d.text };
-		if (d && d.px && root.pxText) return { passive: false, desc: d.px.map(e => root.pxText(e)).join(" ") };
 		return (d && root.ABILITIES[d.abilities[0]]) || {};
 	}
 	root.CardView = { leaderMeta, small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };

@@ -24,7 +24,6 @@
 					<div class="pdeck"></div>
 					<div class="pstats">
 						<span class="hcount" title="Karten auf der Hand"><img src="images/icons/icon_card_count.png" alt=""><b>0</b><svg class="ldr-ico" viewBox="0 0 24 26" aria-hidden="true"><defs><linearGradient id="ldrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1c96a"/><stop offset="1" stop-color="#b8862e"/></linearGradient></defs><path d="M6 3.2l2.6 2.4L12 1.6l3.4 4 2.6-2.4.7 5.6H5.3z" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1" stroke-linejoin="round"/><circle cx="12" cy="13" r="4.4" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1"/><path d="M3.2 25c.4-4.9 4-7.6 8.8-7.6s8.4 2.7 8.8 7.6z" fill="url(#ldrg)" stroke="#3a2105" stroke-width="1.1" stroke-linejoin="round"/></svg></span>
-						<button class="fab hidden" type="button"></button>
 					</div>
 				</div>
 			</div>
@@ -93,6 +92,7 @@
 				<div class="gamemenu hidden"><div class="gm-box"><h2>Pause</h2>
 					<button data-act="resume" type="button">Weiterspielen</button>
 					<button data-act="rules" type="button">Regeln</button>
+					<button data-act="pause" type="button" title="Gespeichert wird der Stand vom Beginn deines Zuges">Speichern &amp; beenden</button>
 					<button data-act="forfeit" type="button" class="danger">Aufgeben</button>
 				</div></div>
 				<div class="toast hidden"></div>
@@ -123,6 +123,7 @@
 			this.$(".modal").classList.add("hidden");
 			this.$(".gamemenu").classList.add("hidden");
 			this.$(".tb-emote").classList.toggle("hidden", !opts.emotes);
+			this.$('.gamemenu [data-act="pause"]').classList.toggle("hidden", !opts.onPause);
 			this.el.classList.toggle("spectate", this.spectate);
 			this.lastTurnBanner = null;
 			this.redrawWaiting = false;
@@ -174,6 +175,7 @@
 				const act = b.dataset.act;
 				if (act === "resume") this.toggleMenu(false);
 				if (act === "rules") window.open("rules.html#" + root.Store.edition, "_blank");
+				if (act === "pause") { this.toggleMenu(false); if (this.over) { if (this.opts.onExit) this.opts.onExit(); } else if (this.opts.onPause) this.opts.onPause(); }
 				if (act === "forfeit") this.confirmForfeit();
 			});
 			this.$(".modal").addEventListener("click", e => {
@@ -204,8 +206,6 @@
 				if (em) { this.opts.onEmote && this.opts.onEmote(em.dataset.id); this.showEmote("me", em.dataset.id); this.toggleEmotes(false); }
 				return;
 			}
-			const fab = e.target.closest(".ppanel.me .fab");
-			if (fab) return this.selectFaction();
 			const cardEl = e.target.closest(".card");
 			const pile = e.target.closest(".pile");
 			if (pile && !this.sel) {
@@ -403,14 +403,7 @@
 				for (const c of s.weather) for (const a of g.d(c).abilities) if ((a === "frost" && r === 0) || (a === "fog" && r === 1) || (a === "rain" && r === 2)) return a;
 				return "";
 			};
-			if (g.nt) {
-				const grid = g.weatherGrid();
-				const map = { spider_web: "frost", tse_tse: "fog", dragon_wrath: "rain" };
-				for (const [side, p] of [["me", L], ["op", O]]) this.el.querySelectorAll(".rows-" + side + " .row").forEach(rowEl => {
-					const t = grid[p][Number(rowEl.dataset.r)];
-					rowEl.dataset.weather = t.length ? (map[t[0]] || t[0]) : "";
-				});
-			} else if (g.bt) {
+			if (g.bt) {
 				const haz = ["frost", "fog", "rain", "storm", "heatwave", "ragh", "dream", "pit", "bloodmoon"];
 				for (const [side, p] of [["me", L], ["op", O]]) this.el.querySelectorAll(".rows-" + side + " .row").forEach(rowEl => {
 					const sp = s.rows[p][Number(rowEl.dataset.r)].special[0];
@@ -552,12 +545,6 @@
 			hc.querySelector("b").textContent = pl.hand.length;
 			hc.classList.toggle("ldr-used", !ldrOn);
 			hc.title = "Karten auf der Hand: " + pl.hand.length + (ldrOn ? " · Anführer verfügbar" : " · Anführer genutzt");
-			let co = pan.querySelector(".coins");
-			if (g.px && (pl.faction === "syndicate" || (pl.coins || 0) > 0)) {
-				if (!co) { co = document.createElement("div"); co.className = "coins"; co.title = "Kronen – bezahlen Effekte der Syndikatskarten"; pan.appendChild(co); }
-				const t = "🪙 " + (pl.coins || 0);
-				if (co.textContent !== t) co.textContent = t;
-			} else if (co) co.remove();
 			ban.querySelector(".ptotal span").textContent = g.total(p);
 			pan.classList.toggle("passed", pl.passed && s.phase === "play");
 			this.$(".rows-" + side).classList.toggle("passed", pl.passed && s.phase === "play");
@@ -571,15 +558,6 @@
 				el.classList.toggle("used", !pl.leaderAvailable);
 				el.classList.toggle("usable", side === "me" && !!this.pending && g.leaderActions(p).length > 0);
 			}
-			// Fraktionsfähigkeit
-			const fab = pan.querySelector(".fab");
-			const fdef = root.FACTIONS[pl.faction] || {};
-			if (fdef.active) {
-				fab.classList.remove("hidden");
-				fab.textContent = pl.faction === "toussaint" ? "Verwandeln" : pl.faction === "ofir" ? "Wetter ×" + pl.factionUses : (pl.faction === "witcher_universe" || pl.faction === "redania") ? "Aussetzen ×" + pl.factionUses : "Moral ×" + pl.factionUses;
-				fab.title = fdef.passive;
-				fab.disabled = side !== "me" || !this.pending || (pl.faction !== "toussaint" && pl.factionUses <= 0) || !g.factionActions(p).length;
-			} else fab.classList.add("hidden");
 		}
 
 		// --------------------------------------------------------------- Inspektor
@@ -667,7 +645,6 @@
 			if (!this.pending) return [];
 			const L = this.pending.legal;
 			if (sel === "leader") return L.filter(a => a.type === "leader");
-			if (sel === "faction") return L.filter(a => a.type === "faction");
 			return L.filter(a => a.type === "play" && a.uid === sel);
 		}
 		selectCard(uid) {
@@ -697,14 +674,6 @@
 			this.sel = "leader";
 			this.applySelection(opts);
 			this.inspect(pl.leader.uid);
-		}
-		selectFaction() {
-			if (!this.pending) return;
-			const opts = this.optionsFor("faction");
-			if (!opts.length) return;
-			if (opts.length === 1 && !opts[0].row && !opts[0].target) return this.finishAction(opts[0]);
-			this.sel = "faction";
-			this.applySelection(opts);
 		}
 		applySelection(opts) {
 			this.clearTargets();

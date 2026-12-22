@@ -1403,3 +1403,14 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .hcount .ldr-ico { height: calc(var(--u) * 1.6); width: auto; flex: none; transition: filter .3s, opacity .3s; }
 .ppanel .hcount .ldr-ico { height: calc(var(--u) * 2.5); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
 .hcount.ldr-used .ldr-ico { filter: grayscale(1) brightness(.75); opacity: .45; }
+
+/* Touch: „Passen“, Menü und Emotes groß genug für den Finger */
+@media (pointer: coarse), (max-height: 560px) {
+	.btn-pass, .btn-play { min-height: 42px; padding-top: 0; padding-bottom: 0; }
+	.topbar { transform: translate(calc(var(--u) * 52), -6px); }
+	.topbar button { position: relative; width: 28px; height: 28px; font-size: 14px; }
+	.topbar button::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+	.gamemenu .gm-box button { min-height: 44px; }
+}
+/* Hauptmenü: gespeicherte Partie */
+.mode-card.resume { border-color: rgba(121, 212, 106, .55); background: linear-gradient(110deg, rgba(38, 58, 30, .95), rgba(20, 24, 14, .8)); }

@@ -8,7 +8,8 @@
  * Ziehen 10/2/1, Mulligan 3/1/1, Gleichstand = beide gewinnen die Runde.
  * Kartendaten: cards_beta.js (BETA_CARDS), Karteneffekte: beta_fx.js (BETA_FX).
  */
-(function (root) {
+(function betaRules(root) {
+	(root.GWENT_CODE = root.GWENT_CODE || []).push(betaRules); // für den Versionsabgleich online
 	const E = root.GwentEngine || (typeof require !== "undefined" ? require("./gwent.js") : null);
 	const LIMIT = 9;
 	let LANG = "de";
@@ -43,6 +44,7 @@
 		// Korrigierte Kartentexte (Original-Übersetzung missverständlich)
 		// [deutsch, englisch]; null = Originaltext behalten
 		const TEXT_FIX = {
+			152103: ["Ziehe 2 Karten und [[discard|verwirf]] dann 2 Karten.", null],
 			142303: ["[[swap|Tausche]] eine Karte aus deiner Hand aus und [[boost|verbessere]] diese Einheit um die Basisstärke der ausgetauschten Karte.", "[[swap|Swap]] a card from your hand and [[boost|boost]] self by the swapped card's base power."],
 			152209: ["Lass diese Einheit in einer zufällig gewählten Reihe [[resurrect|auferstehen]], wenn sie [[discard|verworfen]] wird, und lass sie in derselben Position [[resurrect|auferstehen]], wenn sie zerstört wird. [[weaken|Schwäche]] dann diese Einheit um die Hälfte.", null],
 			200040: ["[[heal|Heile]] diese Einheit alle 2 Züge zu Beginn des Zugs, wenn sie beschädigt ist, und [[strengthen|kräftige]] sie um 2.", null],
@@ -88,8 +90,7 @@
 				crewed: /Crewed:/.test(en),
 				resilient: /^Resilience\./.test(en),
 				immune: /^Immune\./.test(en),
-				rel: c.rel || [],
-				px: null, uses: 0
+				rel: c.rel || []
 			};
 		}
 		return out;
@@ -122,9 +123,6 @@
 	// ---------------------------------------------------------------- Spiel
 	class BetaGame extends E.Game {
 		get bt() { return true; }
-		get nt() { return false; }
-		get px() { return false; }
-		get ext() { return false; }
 		static actionKey(a) { return E.Game.actionKey(a) + "|" + (a && a.pos !== undefined ? a.pos : ""); }
 
 		newCard(key, holder, token = false) {
@@ -134,7 +132,7 @@
 		resetCard(card) {
 			const d = this.d(card);
 			card.locked = false;
-			delete card.amb; delete card.spy; delete card.res; delete card.rev; delete card.tmr; delete card.cd; delete card.st;
+			delete card.amb; delete card.spy; delete card.res; delete card.rev; delete card.tmr; delete card.cd; delete card.st; delete card.wasRev; delete card.knownTop;
 			card.power = card.base; card.armor = d.armor;
 		}
 		recalc() { }
@@ -434,6 +432,7 @@
 			o = Object.assign({}, o, { pos });
 			if (this.locate(card.uid)) this.detach(card);
 			card.holder = side;
+			if (card.rev) { if (o.from === "hand") card.wasRev = true; delete card.rev; }
 			if (d.fx.ambush && !o.faceUp) return this.placeAmbush(p, card, side, r, o.pos, o.from);
 			if (!(await this.place(card, side, r, o.pos, { from: o.from, spy: d.spy && side !== p }))) return false;
 			if (o.boost) card.power += o.boost;
@@ -610,6 +609,7 @@
 			const f = this.fxOf(card);
 			if (f.swapped) await f.swapped(this, card, { p });
 			await this.emit("returned", { card, p });
+			await this.emit("drawn", { card: nc, p });
 			return nc;
 		}
 		async toDeck(p, card, where = "random") {
@@ -617,7 +617,7 @@
 			this.resetCard(card);
 			card.holder = p;
 			const deck = this.s.players[p].deck;
-			if (where === "top") deck.push(card); else if (where === "bottom") deck.unshift(card); else this.insertRandom(p, card);
+			if (where === "top") { deck.push(card); card.knownTop = p; } else if (where === "bottom") deck.unshift(card); else this.insertRandom(p, card);
 			await this.fx("update");
 			await this.emit("returned", { card, p });
 		}
@@ -696,7 +696,6 @@
 			for (let r = 0; r < 3; r++) if (!this.full(side, r)) for (const pos of this.posOptions(side, r, ai, d)) out.push({ type: "leader", row: { side, r }, pos });
 			return out;
 		}
-		factionActions() { return []; }
 		legalActions(p) {
 			const out = [{ type: "pass" }];
 			for (const c of this.s.players[p].hand) out.push(...this.cardActions(p, c));
@@ -719,6 +718,7 @@
 				if (!card) return;
 				pl.hand.splice(pl.hand.indexOf(card), 1);
 				card.holder = p;
+				if (card.rev) card.wasRev = true; // Durchschuss-Dörte: war vor dem Ausspielen aufgedeckt
 				delete card.rev;
 				const d = this.d(card);
 				if (d.fx.ambush && d.type !== "special") {
@@ -789,12 +789,13 @@
 			await this.fx("coin", { first: s.first });
 			await this.fx("notify", { text: this.name(s.first) + T(" beginnt (Münzwurf)", " goes first (coin toss)"), icon: "coin", first: s.first });
 			s.phase = "redraw";
-			await Promise.all([0, 1].map(p => this.mulligan(p, 3)));
+			const sw = await Promise.all([0, 1].map(p => this.mulligan(p, 3)));
 			s.phase = "play";
+			await this.afterMulligan(sw);
 		}
 		async mulligan(p, n) {
 			const pl = this.s.players[p];
-			const black = [];
+			const black = [], swaps = [];
 			for (let i = 0; i < n; i++) {
 				if (!pl.deck.length || !pl.hand.length) break;
 				const ans = await this.ask(p, { kind: "cards", source: "hand", redraw: true, purpose: "redraw", step: i, left: n - i, title: T("Karten tauschen (", "Mulligan (") + (n - i) + T(" übrig)", " left)"), hint: T("Wähle eine Karte zum Tauschen – oder beende das Tauschen.", "Pick a card to mulligan – or finish."), options: pl.hand.map(c => c.uid), min: 0, max: 1 });
@@ -808,29 +809,52 @@
 				while (j > 0 && black.includes(pl.deck[j].key)) j--;
 				const drawn = pl.deck.splice(j, 1)[0];
 				pl.hand.push(drawn);
+				swaps.push({ out: card, in: drawn });
 				await this.fx("redrawn", { p, out: card.uid, in: drawn.uid });
 			}
 			await this.fx("redrawDone", { p });
+			return swaps;
 		}
-		async playRound() {
+		// Effekte nach dem Mulligan (Kriegstänzerin, Vorhut, Ele'yas …). Erst wenn beide fertig sind und in fester
+		// Reihenfolge, damit online beide Seiten gleich rechnen.
+		async afterMulligan(all) {
+			const first = this.s.first || 0;
+			for (const p of [first, 1 - first]) {
+				const sw = all[p] || [], pl = this.s.players[p];
+				const outs = [...new Set(sw.map(x => x.out))].filter(c => pl.deck.includes(c));
+				const ins = [...new Set(sw.map(x => x.in))].filter(c => pl.hand.includes(c));
+				for (const c of outs) {
+					const f = this.fxOf(c);
+					await this.emit("returned", { card: c, p });
+					if (f.swapped) await f.swapped(this, c, { p });
+				}
+				for (const c of ins) await this.emit("drawn", { card: c, p });
+			}
+		}
+		async playRound(resume) {
 			const s = this.s;
-			s.round++;
-			for (const pl of s.players) pl.passed = false;
-			await this.fx("roundStart", { round: s.round });
-			if (s.round > 1) {
-				for (let p = 0; p < 2; p++) await this.draw(p, s.round === 2 ? 2 : 1);
-				s.phase = "redraw";
-				await Promise.all([0, 1].map(p => this.mulligan(p, 1)));
-				s.phase = "play";
+			if (!resume) {
+				s.round++;
+				for (const pl of s.players) pl.passed = false;
+				await this.fx("roundStart", { round: s.round });
+				if (s.round > 1) {
+					for (let p = 0; p < 2; p++) await this.draw(p, s.round === 2 ? 2 : 1);
+					s.phase = "redraw";
+					const sw = await Promise.all([0, 1].map(p => this.mulligan(p, 1)));
+					s.phase = "play";
+					await this.afterMulligan(sw);
+				}
 			}
 			const prev = s.history[s.round - 2];
 			let cur = s.round === 1 ? s.first : prev && prev.winner !== null ? prev.winner : 1 - s.first;
-			for (let p = 0; p < 2; p++) if (!this.canPlay(p)) s.players[p].passed = true;
-			let firstTurn = true;
+			if (resume) cur = s.cur;
+			else for (let p = 0; p < 2; p++) if (!this.canPlay(p)) s.players[p].passed = true;
+			let firstTurn = !resume;
 			while (!(s.players[0].passed && s.players[1].passed)) {
 				if (s.players[cur].passed) cur = 1 - cur;
 				s.cur = cur;
-				await this.turnStart(cur);
+				if (!resume) await this.turnStart(cur); // beim Fortsetzen ist der Zugbeginn schon gelaufen
+				resume = false;
 				if (s.over) return;
 				await this.fx("turn", { p: cur, first: firstTurn, opPassed: s.players[1 - cur].passed });
 				firstTurn = false;

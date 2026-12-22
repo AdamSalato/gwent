@@ -8,9 +8,9 @@
 	const E = root.GwentEngine || (typeof require !== "undefined" ? require("./gwent.js") : null);
 
 	const LEVELS = {
-		easy: { noise: 8, passSlack: 0.5, leaderCost: 3, label: "Leicht" },
-		normal: { noise: 2.5, passSlack: 1, leaderCost: 6, label: "Normal" },
-		hard: { noise: 0, passSlack: 1, leaderCost: 7, label: "Schwer" }
+		easy: { noise: 8, passSlack: 0.5, leaderCost: 3, worlds: 1, label: "Leicht" },
+		normal: { noise: 2.5, passSlack: 1, leaderCost: 6, worlds: 2, label: "Normal" },
+		hard: { noise: 0, passSlack: 1, leaderCost: 7, worlds: 3, label: "Schwer" }
 	};
 
 	function cardValue(d) {
@@ -42,27 +42,11 @@
 		return v;
 	}
 
-	// Classic Plus: noch ausstehende Effekte grob bewerten (Rundenende, Passen, Zugende, Gift)
-	function pxPending(g, p, full) {
-		if (!g.px) return 0;
-		let v = 0;
-		const est = (c, e) => {
-			const n = (e.n || 1) * (e.k || 1);
-			if (e.fx === "damage" || e.fx === "boost") return e.t === "all" ? n * 2 : n;
-			if (e.fx === "pay") return (g.s.players[p].coins || 0) >= e.cost ? [].concat(e.then || []).reduce((a, t) => a + est(c, t), 0) : 0;
-			if (e.fx === "coins") return n * 0.6;
-			if (e.fx === "poison") return n * 1.5;
-			return 0;
-		};
-		for (const c of g.boardCards(p)) {
-			if (c.locked) continue;
-			for (const e of g.pxOf(c, "roundEnd")) v += est(c, e);
-			if (!g.s.players[p].passed) for (const e of g.pxOf(c, "pass")) v += est(c, e);
-			if (full) for (const e of g.pxOf(c, "turnEnd")) v += est(c, e) * 0.8;
-			for (const e of g.pxOf(c, "journey")) v += (e.n || 0) * (c.trek ? 0.6 : 0.25) * (full ? 1 : 0.5);
-		}
-		for (const c of g.boardCards(1 - p)) if (c.poison) v += Math.min(c.power, c.poison * (full ? 1.5 : 0.5));
-		return v;
+
+	const clone = s => (typeof structuredClone === "function" ? structuredClone(s) : JSON.parse(JSON.stringify(s)));
+	function shuffle(a) {
+		for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+		return a;
 	}
 
 	class AIController {
@@ -78,24 +62,55 @@
 			return g.s.players[p].hand.reduce((a, c) => a + cardValue(g.d(c)), 0);
 		}
 
-		async simulate(game, p, action) {
-			const st = typeof structuredClone === "function" ? structuredClone(game.s) : JSON.parse(JSON.stringify(game.s));
+		// Kopie des Spielzustands, in der nur steht, was die KI wissen darf: Alles Verdeckte wird neu gemischt
+		// (Deckreihenfolgen, gegnerische Hand, verdeckte Überfallkarten) und der Zufall neu ausgewürfelt.
+		// Ohne das würde die KI künftige Würfe und die nächste Karte im Voraus kennen.
+		imagine(game, p) {
+			const st = clone(game.s);
+			const op = 1 - p;
+			for (const r of st.rng) r.v = Math.floor(Math.random() * 4294967296);
+			const me = st.players[p], opp = st.players[op];
+			// eigenes Deck: Reihenfolge unbekannt – außer die KI hat die oberste Karte selbst dorthin gelegt
+			const top = me.deck.length && me.deck[me.deck.length - 1].knownTop === p ? me.deck.pop() : null;
+			shuffle(me.deck);
+			if (top) me.deck.push(top);
+			// Gegner: unbekannte Handkarten und Deck zusammenwerfen und neu verteilen
+			const hidden = opp.hand.map((c, i) => (c.rev ? -1 : i)).filter(i => i >= 0);
+			const pool = shuffle(opp.deck.concat(hidden.map(i => opp.hand[i])));
+			for (const i of hidden) opp.hand[i] = pool.pop();
+			opp.deck = pool;
+			if (game.bt) for (const row of st.rows[op]) for (const c of row.cards) if (c.amb) {
+				const keys = Object.values(game.D).filter(d => d.collectible && d.fx.ambush).map(d => d.key);
+				if (keys.length) { const d = game.D[keys[Math.floor(Math.random() * keys.length)]]; c.key = d.key; c.base = c.power = d.base; }
+			}
+			return st;
+		}
+		async simulate(game, p, action, world) {
+			const st = clone(world || this.imagine(game, p));
 			const self = this;
 			const ctrl = { choose: (g, pp, req) => self.chooseHeuristic(g, pp, req), chooseAction: () => ({ type: "pass" }) };
 			const g = E.makeGame({ state: st, sim: true, controllers: [ctrl, ctrl] });
 			await g.execute(p, action);
-			// Zugende-Effekte (Classic Plus) mitbewerten
-			if (g.px && action.type !== "pass" && !g.s.over) await g.turnEndPx(p);
+			// Zugende-Effekte mitbewerten
 			if (g.bt && action.type !== "pass" && !g.s.over) await g.turnEnd(p);
 			g.recalc();
 			return g;
 		}
 
-		async evaluate(game, p, action) {
+		// Aktion in mehreren gedachten Welten ausprobieren und den Durchschnitt bilden
+		async evaluate(real, p, action, worlds) {
+			const list = [];
+			for (const w of worlds || [this.imagine(real, p)]) list.push(await this.evaluateIn(real, p, action, w));
+			if (list.length === 1) return list[0];
+			const avg = k => list.reduce((a, e) => a + e[k], 0) / list.length;
+			return Object.assign({}, list[0], { value: avg("value"), swing: avg("swing"), diffAfter: avg("diffAfter"), diffs: list.map(e => e.diffAfter) });
+		}
+		async evaluateIn(real, p, action, world) {
 			const op = 1 - p;
+			const game = E.makeGame({ state: world, sim: true, controllers: [null, null] });
 			const before = { diff: game.total(p) - game.total(op), hv: this.handValue(game, p), ohv: this.handValue(game, op), oh: game.s.players[op].hand.length, h: game.s.players[p].hand.length };
-			const g = await this.simulate(game, p, action);
-			const after = { diff: g.total(p) - g.total(op) + (g.px ? Math.round(pxPending(g, p, false) - pxPending(g, op, false)) : 0), hv: this.handValue(g, p), ohv: this.handValue(g, op), h: g.s.players[p].hand.length };
+			const g = await this.simulate(game, p, action, world);
+			const after = { diff: g.total(p) - g.total(op), hv: this.handValue(g, p), ohv: this.handValue(g, op), h: g.s.players[p].hand.length };
 			if (g.bt) after.diff += Math.round(g.pendingValue(p) - g.pendingValue(op)) - Math.round(game.pendingValue(p) - game.pendingValue(op));
 			let playedValue = 0;
 			let playedCard = null;
@@ -106,19 +121,18 @@
 			if (action.type === "leader" && game.bt) playedValue = 0;
 			const swing = after.diff - before.diff;
 			let value = swing + (after.hv - before.hv + playedValue) - (after.ohv - before.ohv);
-			if (game.px) value += (pxPending(g, p, true) - pxPending(game, p, true)) - (pxPending(g, op, true) - pxPending(game, op, true));
 			if (action.type === "leader") {
 				const s = game.s;
 				const final = s.players[p].health === 1 || s.players[op].health === 1;
 				value -= final ? 0 : this.cfg.leaderCost * (s.round === 1 ? 1.4 : 1);
 			}
-			if (action.type === "faction") value -= 4;
-			return { action, value, swing, diffAfter: after.diff, card: playedCard, cost: playedValue, wins: null };
+			return { action, value, swing, diffAfter: after.diff, diffs: [after.diff], card: playedCard, cost: playedValue, wins: null };
 		}
 
 		wins(game, p, diff) {
 			if (diff > 0) return true;
 			if (diff < 0) return false;
+			if (game.bt) return false; // Beta: Gleichstand zählt für beide als gewonnen – kein Vorteil für Nilfgaard
 			const me = game.s.players[p].faction === "nilfgaard", op = game.s.players[1 - p].faction === "nilfgaard";
 			return me && !op;
 		}
@@ -135,13 +149,15 @@
 			const s = game.s;
 			const op = 1 - p;
 			const me = s.players[p], opp = s.players[op];
-			const diff = game.total(p) - game.total(op) + (game.px ? Math.round(pxPending(game, p, false) - pxPending(game, op, false)) : 0);
+			const diff = game.total(p) - game.total(op);
 			const pass = { type: "pass" };
 			const opts = (game.bt ? game.aiActions(legal) : legal).filter(a => a.type !== "pass");
 			if (!opts.length) return pass;
 			const evals = [];
-			for (const a of opts) evals.push(await this.evaluate(game, p, a));
-			for (const e of evals) e.wins = this.wins(game, p, e.diffAfter);
+			// Dieselben gedachten Welten für alle Aktionen, damit der Vergleich fair bleibt
+			const worlds = Array.from({ length: this.cfg.worlds }, () => this.imagine(game, p));
+			for (const a of opts) evals.push(await this.evaluate(game, p, a, worlds));
+			for (const e of evals) e.wins = e.diffs.filter(d => this.wins(game, p, d)).length * 3 >= e.diffs.length * 2;
 			const noise = () => (Math.random() - 0.5) * 2 * this.cfg.noise;
 			evals.forEach(e => (e.score = e.value + noise()));
 			evals.sort((a, b) => b.score - a.score);
@@ -154,7 +170,7 @@
 				const winning = evals.filter(e => e.wins && e.swing > 0);
 				if (winning.length) {
 					winning.sort((a, b) => (a.cost - b.cost) || (a.diffAfter - b.diffAfter));
-					// Anführer/Fraktion bevorzugen, wenn sie allein reichen
+					// Anführer bevorzugen, wenn sie allein reichen
 					const free = winning.find(e => e.action.type !== "play");
 					return (free && this.level !== "easy" ? free : winning[0]).action;
 				}
@@ -223,8 +239,7 @@
 		weatherScore(g, p, card) {
 			const d = g.d(card);
 			const rows = [];
-			if (g.nt) { for (const x of g.weatherCover(card)) if (!rows.includes(x.r)) rows.push(x.r); }
-			else for (const a of d.abilities) if (a === "frost") rows.push(0); else if (a === "fog") rows.push(1); else if (a === "rain") rows.push(2);
+			for (const a of d.abilities) if (a === "frost") rows.push(0); else if (a === "fog") rows.push(1); else if (a === "rain") rows.push(2);
 			const already = g.weatherRows();
 			let v = 0;
 			for (const r of rows) {
@@ -304,16 +319,6 @@
 					return take(1)(cards.slice().sort((a, b) => cardValue(g.d(b)) - cardValue(g.d(a))));
 				case "move":
 					return [];
-				case "reload":
-					return take(1)(cards.slice().sort((a, b) => (g.d(b).px || []).length - (g.d(a).px || []).length));
-				case "consume": {
-					const src = req.source;
-					if (src === "grave") return take(1)(cards.slice().sort((a, b) => g.d(b).base - g.d(a).base));
-					const hasDeath = c => (g.d(c).px || []).some(e => e.on === "death");
-					const good = cards.filter(c => hasDeath(c) || c.power <= 2).sort((a, b) => (hasDeath(b) - hasDeath(a)) || (a.power - b.power));
-					if (good.length) return [good[0].uid];
-					return req.min ? take(1)(cards.slice().sort((a, b) => a.power - b.power)) : [];
-				}
 				case "damageOp": {
 					const n = req.n || 1;
 					const opSide = cards.filter(c => { const l = g.locate(c.uid); return !l || l.side !== p; });
@@ -321,12 +326,6 @@
 					const kill = list.filter(c => g.baseOf(c) + 0 - (c.armor || 0) <= n).sort((a, b) => b.power - a.power);
 					if (kill.length) return [kill[0].uid];
 					return take(1)(list.slice().sort((a, b) => b.power - a.power));
-				}
-				case "discardPx": {
-					const hasDis = c => (g.d(c).px || []).some(e => e.on === "discard");
-					const first = cards.filter(hasDis);
-					const rest = this.discardOrder(g, p, opts.filter(u => !first.some(c => c.uid === u))).map(x => x.c);
-					return first.concat(rest).slice(0, req.max).map(c => c.uid);
 				}
 			}
 			return opts.slice(0, req.max);

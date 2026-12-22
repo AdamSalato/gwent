@@ -6,7 +6,7 @@
 	const S = root.Store;
 	const esc = CV.esc;
 	const icon = CV.icon;
-	E.initDefs(root.default_cards, null, root.card_aliases, null);
+	E.initDefs(root.default_cards, root.card_aliases);
 	E.useEdition(S.edition);
 
 	const $ = s => document.querySelector(s);
@@ -23,6 +23,7 @@
 			this.renderHome();
 			if (!this.openInvite()) this.show("home");
 			root.addEventListener("hashchange", () => this.openInvite());
+			root.addEventListener("beforeunload", e => { if (this.current && this.current.online && !this.current.s.over) { e.preventDefault(); e.returnValue = ""; } });
 			document.body.classList.add("ready");
 		},
 
@@ -60,6 +61,7 @@
 					const to = nav.dataset.nav;
 					if (to === "settings") return this.openSettings();
 					if (to === "install") return this.install();
+					if (to === "resume") return this.resumeSaved();
 					if (to === "rules") return root.open("rules.html#" + S.edition, "_blank");
 					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }
 					if (to === "deck") { this.show("deck"); return this.builder.open(null, true); }
@@ -217,7 +219,7 @@
 			S.setEdition(ed);
 			root.Sound.play("menu_buy");
 			this.renderEdition();
-			this.toast(ed === "beta" ? "Modus „Gwent Beta“: das eigenständige Gwent v0.9.24 mit 480 Karten, Gold/Silber/Bronze" : ed === "classic" ? "Modus „Classic“: Originalkarten aus The Witcher 3" : ed === "plus" ? "Modus „Classic Plus“: klassische Fraktionen + Syndikat, neue Karten und Archetypen" : "Modus „Novigrad Tavern Version“: 15 Fraktionen mit den Regeln von Gwent Classic v5.0");
+			this.toast(ed === "beta" ? "Modus „Gwent Beta“: das eigenständige Gwent v0.9.24 mit 480 Karten, Gold/Silber/Bronze" : "Modus „Classic“: Originalkarten aus The Witcher 3");
 		},
 		renderHome() {
 			this.renderEdition();
@@ -225,6 +227,9 @@
 			const all = (st.ai || [0, 0, 0]).map((v, i) => v + ((st.online || [0, 0, 0])[i] || 0));
 			$("#home-stats").innerHTML = all[0] + all[1] + all[2] ?
 				`<span><b>${all[0]}</b> Siege</span><span><b>${all[1]}</b> Niederlagen</span><span><b>${all[2]}</b> Unentschieden</span><span>Beste Serie <b>${st.best || 0}</b></span>` : "";
+			const sv = S.savedGame(), rb = $("#btn-resume");
+			rb.classList.toggle("hidden", !sv);
+			if (sv) rb.querySelector("small").textContent = (sv.state.edition === "beta" ? "Gwent Beta" : "Classic") + " · Runde " + sv.state.round + " · " + (sv.decks[0].title || "") + " gegen " + (sv.decks[1].title || "");
 			const n = S.settings.name;
 			$("#home-hello").textContent = n ? "Willkommen zurück, " + n + "!" : "";
 			$("#home-hello").hidden = !n;
@@ -291,7 +296,7 @@
 				<img class="dt-shield" src="${icon("deck_shield_" + d.faction)}" alt="">
 				${d.starter ? '<span class="dt-badge' + (d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
 				<span class="dt-text"><b>${esc(d.title)}</b><small>${esc(L.name)}</small>
-				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span><span title="Helden">★ ${v.stats.heroes}</span><span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
+				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span>${S.edition === "beta" ? `<span title="Goldkarten">★ ${v.stats.gold}</span>` : `<span title="Helden">★ ${v.stats.heroes}</span>`}<span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
 				${v.ok ? "" : '<span class="dt-warn" title="' + esc(v.errors.join("\n")) + '">nicht spielbereit</span>'}`;
 			return t;
 		},
@@ -312,7 +317,7 @@
 				<div class="dd-row"><b>Anführer – ${esc(L.name)}</b><p>${esc(meta.desc || "")}</p></div>
 				<div class="dd-row"><b>Fraktion</b><p>${esc(f.passive)}</p></div>
 				${d.description && d.description !== "TBD" ? `<div class="dd-row"><b>Spielstil</b><p>${esc(d.description.replace(/^.*Playstyle:\s*/i, ""))}</p></div>` : ""}
-				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span><span><b>${v.stats.heroes}</b>Helden</span><span><b>${v.stats.strength}</b>Stärke</span></div>
+				<div class="dd-stats"><span><b>${v.stats.total}</b>Karten</span><span><b>${v.stats.units}</b>Einheiten</span><span><b>${v.stats.specials}</b>Spezial</span>${S.edition === "beta" ? `<span><b>${v.stats.gold}</b>Gold</span>` : `<span><b>${v.stats.heroes}</b>Helden</span>`}<span><b>${v.stats.strength}</b>Stärke</span></div>
 				${v.ok ? "" : `<div class="dd-err">⚠ ${esc(v.errors.join(" · "))}</div>`}
 				<div class="dd-btns"><button type="button" class="btn small" id="dd-edit">${d.starter ? "Als Kopie bearbeiten" : "Im Deckbuilder öffnen"}</button><button type="button" class="btn small" id="dd-cards">Karten ansehen</button></div>`;
 			this.renderPlayList(d);
@@ -390,30 +395,61 @@
 		},
 
 		// ------------------------------------------------------------ Spiel gegen KI
-		startAI(myDeck, opDeck, spectate) {
-			const level = S.settings.aiLevel;
-			const lname = root.GwentAI.LEVELS[level].label;
+		// saved: gespeicherte Partie (Store.savedGame) fortsetzen statt neu zu beginnen
+		startAI(myDeck, opDeck, spectate, saved) {
+			const level = saved ? saved.level : S.settings.aiLevel;
+			const lname = (root.GwentAI.LEVELS[level] || root.GwentAI.LEVELS.normal).label;
 			const me = S.settings.name || "Du";
 			const ai = new root.GwentAI.AIController(level);
 			const human = spectate ? new root.GwentAI.AIController(level) : new root.HumanController(this.board);
 			if (spectate) { human.thinkMs = 900; ai.thinkMs = 900; }
 			const names = spectate ? ["KI 1", "KI 2"] : [me, "KI (" + lname + ")"];
 			const seed = (Math.random() * 2 ** 31) >>> 0;
-			const g = E.createGame({ edition: S.edition, decks: [myDeck, opDeck], names, seed, controllers: [human, ai], hooks: { fx: (t, d, gg) => this.board.fx(t, d, gg) } });
+			const logs = saved ? saved.logs.slice() : [];
+			const fx = async (t, d, gg) => {
+				if (gg.paused) return;
+				if (!spectate) {
+					if (t === "log") { logs.push(d); if (logs.length > 80) logs.shift(); }
+					// Zu Beginn des eigenen Zuges speichern – so übersteht die Partie ein Neuladen der Seite
+					if (t === "turn" && d.p === 0) S.saveGame({ state: gg.s, decks: [myDeck, opDeck], level, logs });
+					if (t === "gameEnd") S.clearGame();
+				}
+				return this.board.fx(t, d, gg);
+			};
+			const opts = { edition: S.edition, decks: [myDeck, opDeck], names, seed, controllers: [human, ai], hooks: { fx } };
+			if (saved) opts.state = saved.state;
+			else if (!spectate) S.clearGame();
+			const g = E.createGame(opts);
 			this.show("game");
 			root.Sound.play("game_opening");
 			this.board.mount(g, 0, {
 				spectate,
 				onExit: () => { g.forfeit(0); this.show("play"); },
 				onForfeit: () => g.forfeit(0),
+				onPause: spectate ? null : () => {
+					// Gespeichert ist der Stand vom Beginn des eigenen Zuges
+					g.paused = true;
+					this.current = null;
+					g.forfeit(0);
+					this.show("home");
+					this.toast("Partie gespeichert – du kannst sie im Hauptmenü fortsetzen.");
+				},
 				onRematch: () => this.startAI(myDeck, opDeck, spectate),
 				onRematchDeck: spectate ? null : () => this.pickRematchDeck(myDeck, d => this.startAI(d, opDeck, false))
 			});
+			for (const l of logs) if (saved) this.board.addLog(l);
 			this.current = g;
-			g.run().then(w => {
+			g.run({ resume: !!saved }).then(w => {
 				if (spectate || this.current !== g) return;
 				S.addResult("ai", w === null || w === undefined ? 2 : w === 0 ? 0 : 1);
-			}).catch(e => { console.error(e); this.toast("Fehler im Spiel: " + e.message); });
+			}).catch(e => { console.error(e); if (saved) S.clearGame(); this.toast("Fehler im Spiel: " + e.message); });
+		},
+		resumeSaved() {
+			const sv = S.savedGame();
+			if (!sv) return this.renderHome();
+			const ed = sv.state.edition === "beta" ? "beta" : "classic";
+			if (ed !== S.edition) { S.setEdition(ed); this.renderEdition(); }
+			this.startAI(sv.decks[0], sv.decks[1], false, sv);
 		},
 
 		// ------------------------------------------------------------ Online
@@ -476,6 +512,8 @@
 					this.board.endNote(d ? "Dein Gegner möchte eine Revanche – mit einem anderen Deck (" + ((root.FACTIONS[d.faction] || {}).name || d.faction) + ")!" : "Dein Gegner möchte eine Revanche!");
 				},
 				onOpDeck: d => { this.opNewDeck = d; },
+				onReconnecting: left => this.board.showWaiting("Verbindung unterbrochen – verbinde neu … (" + left + " s)"),
+				onReconnected: () => this.board.toast("Verbindung wiederhergestellt."),
 				onDesync: () => this.board.toast("Warnung: Spielstände weichen voneinander ab (Desync)."),
 				onClose: () => {
 					if (this.current && this.current.online && !this.current.s.over) {
