@@ -1379,6 +1379,11 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 .ppanel .hcount .ldr-ico { height: calc(var(--u) * 2.5); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
 .hcount.ldr-used .ldr-ico { filter: grayscale(1) brightness(.75); opacity: .45; }
 
+/* Touch-Fenster (Mulligan, Auswahl, Startwahl): oben festgelegt, wächst nach unten; kein Springen */
+@media (pointer: coarse), (max-height: 560px) {
+	.modal:not(.zview) { align-items: start; box-sizing: border-box; padding: calc(var(--u) * 1.2) calc(var(--u) * .6); }
+	.modal:not(.zview) .modal-box { max-height: 100%; margin-top: 0 !important; }
+}
 /* Touch: „Passen“, Menü und Emotes groß genug für den Finger */
 @media (pointer: coarse), (max-height: 560px) {
 	.btn-pass, .btn-play { min-height: 42px; padding-top: 0; padding-bottom: 0; }

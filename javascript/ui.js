@@ -792,7 +792,10 @@
 			modal.classList.toggle("redraw", !!req.redraw);
 			// Nach dem ersten Layout die Position oben festhalten: wächst die Detailspalte rechts (langer Kartentext),
 			// wird das Fenster nur nach unten größer – die Karten springen nicht mehr.
-			requestAnimationFrame(() => requestAnimationFrame(() => {
+			// Handy/Querformat: die Position steht per CSS fest (oben, siehe „Touch-Fenster“). Messen wäre dort
+			// unzuverlässig – das Fenster rutschte nach unten oder sprang bei jeder Mulligan-Karte zurück in die Mitte.
+			const compact = window.matchMedia("(pointer: coarse), (max-height: 560px)").matches;
+			if (!compact) requestAnimationFrame(() => requestAnimationFrame(() => {
 				if (modal.classList.contains("hidden")) return;
 				const mr = modal.getBoundingClientRect(), br = box.getBoundingClientRect();
 				const top = Math.max(0, br.top - mr.top);
