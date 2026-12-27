@@ -368,7 +368,8 @@
 					if (!ds.length) return "";
 					return `<optgroup label="${esc(name)}">` + ds.map(d => `<option value="${esc(d.ref)}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
 				};
-				const opts = '<option value="random">🎲 Zufälliges Base Deck</option>' +
+				const randomLabel = S.edition === "beta" ? "Zufall (Basis & Turnier)" : "Zufälliges Base Deck";
+				const opts = `<option value="random">🎲 ${esc(randomLabel)}</option>` +
 					E.EDITIONS[S.edition].factions.map(f => group(root.FACTIONS[f].name, decks.filter(d => d.faction === f && !d.tournament))).join("") +
 					group("Turnierdecks", decks.filter(d => d.tournament));
 				side.innerHTML = `
@@ -398,8 +399,8 @@
 			if (pn) S.set("name", pn.value.trim());
 			let op;
 			if (S.opDeck === "random" || !S.allDecks().some(d => d.ref === S.opDeck)) {
-				const st = S.allDecks().filter(d => d.starter && !d.tournament);
-				op = st[Math.floor(Math.random() * st.length)];
+				const pool = S.starterList(S.edition);
+				op = pool[Math.floor(Math.random() * pool.length)];
 			} else op = S.getDeck(S.opDeck);
 			this.startAI(me, op, this.mode === "spectate");
 		},
