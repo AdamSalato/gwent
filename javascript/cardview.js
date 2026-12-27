@@ -243,5 +243,9 @@
 		if (d && d.beta) return { passive: false, desc: d.text };
 		return (d && root.ABILITIES[d.abilities[0]]) || {};
 	}
-	root.CardView = { leaderMeta, small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };
+	function tournamentTags(d) {
+		const event = d.event ? '<span class="event-tag" data-event="' + esc(d.event) + '">' + esc(d.event) + '</span>' : "";
+		return '<span class="tournament-tags"><span class="tournament-tag">' + esc(d.flag) + '</span>' + event + '</span>';
+	}
+	root.CardView = { tournamentTags, leaderMeta, small, large, detail, setPower, effects, effectsHTML, typeLine, thumb, full, back, icon, esc, artBg, abilityIconName, mainAbility, ROW_DE };
 })(window);

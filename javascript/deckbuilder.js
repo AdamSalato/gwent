@@ -556,7 +556,7 @@
 					b.type = "button";
 					b.className = "load-item";
 					const L = E.DEFS[d.leader];
-					const tag = d.tournament ? `<span class="tournament-tag">${esc(d.flag)}</span>` : "";
+					const tag = d.tournament ? CV.tournamentTags(d) : "";
 					b.innerHTML = `<img src="${icon("deck_shield_" + d.faction)}" alt=""><span><b>${esc(d.title)}</b><small>${esc(root.FACTIONS[d.faction].short)} · ${esc(L ? L.name : "")}</small>${tag}</span>`;
 					b.onclick = () => this.leave(() => { this.loadDeck(d); this.app.closeDialog(); });
 					body.appendChild(b);

@@ -302,7 +302,7 @@
 			t.style.setProperty("--fc", root.FACTIONS[d.faction].color);
 			t.innerHTML = `<span class="dt-art" style="background-image:${CV.artBg(L, true)}"></span><span class="dt-shade"></span>
 				<img class="dt-shield" src="${icon("deck_shield_" + d.faction)}" alt="">
-				${d.starter ? '<span class="dt-badge' + (d.tournament ? " tournament-tag" : d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
+				${d.tournament ? CV.tournamentTags(d) : d.starter ? '<span class="dt-badge' + (d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
 				<span class="dt-text"><b>${esc(d.title)}</b><small>${esc(L.name)}</small>
 				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span>${S.edition === "beta" ? `<span title="Goldkarten">★ ${v.stats.gold}</span>` : `<span title="Helden">★ ${v.stats.heroes}</span>`}<span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
 				${v.ok ? "" : '<span class="dt-warn" title="' + esc(v.errors.join("\n")) + '">nicht spielbereit</span>'}`;
@@ -366,7 +366,7 @@
 				const opSel = S.opDeck;
 				const group = (name, ds) => {
 					if (!ds.length) return "";
-					return `<optgroup label="${esc(name)}">` + ds.map(d => `<option value="${esc(d.ref)}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
+					return `<optgroup label="${esc(name)}">` + ds.map(d => `<option value="${esc(d.ref)}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.event ? " · " + esc(d.event) : ""}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
 				};
 				const randomLabel = S.edition === "beta" ? "Zufall (Basis & Turnier)" : "Zufälliges Base Deck";
 				const opts = `<option value="random">🎲 ${esc(randomLabel)}</option>` +
@@ -599,7 +599,7 @@
 			body.innerHTML = E.EDITIONS[S.edition].factions.map(f => {
 				const ds = decks.filter(d => d.faction === f);
 				if (!ds.length) return "";
-				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b><small${d.tournament ? ' class="tournament-tag"' : ""}>${d.starter ? esc(d.flag || "Starterdeck") : "Eigenes Deck ★"}</small></button>`).join("") + "</div>";
+				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b>${d.tournament ? CV.tournamentTags(d) : `<small>${d.starter ? esc(d.flag || "Starterdeck") : "Eigenes Deck ★"}</small>`}</button>`).join("") + "</div>";
 			}).join("") || '<p class="muted">Keine spielbereiten Decks in diesem Modus.</p>';
 			body.addEventListener("click", e => {
 				const b = e.target.closest(".rm-deck");

@@ -127,13 +127,22 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .tournament-heading::after {
 	content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #bc89ef99, #bc89ef22);
 }
-.dt-badge.tournament-tag, .load-item .tournament-tag, .rm-deck .tournament-tag, .db-badge.tournament-tag {
+.tournament-tags {
+	display: flex; flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px;
+	font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.25; white-space: nowrap;
+}
+.deck-tile .tournament-tags {
+	position: absolute; top: 8px; right: 7px; align-items: flex-end; margin: 0; font-size: 8px;
+}
+.tournament-tags > span { padding: 2px 6px; border-radius: 5px; }
+.tournament-tags .tournament-tag { text-transform: uppercase; }
+.tournament-tag, .db-badge.tournament-tag {
 	color: #fff5ff; background: linear-gradient(180deg, #8145b4, #572685); border: 1px solid #c797fa;
 }
-.load-item .tournament-tag, .rm-deck .tournament-tag {
-	display: block; width: fit-content; margin-top: 4px; padding: 2px 6px; border-radius: 5px;
-	font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-}
+.event-tag { color: #fff; border: 1px solid; }
+.event-tag[data-event="Challenger#3"] { background: #8d400e; border-color: #ffaf69; }
+.event-tag[data-event="Challenger#4"] { background: #204e92; border-color: #85baff; }
+.event-tag[data-event="Open#6"] { background: #086459; border-color: #5ae9cf; }
 .dt-text { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
 .dt-text b { font-family: var(--title); font-size: 1.02em; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
 .dt-text small { color: var(--muted); font-size: .8em; }
@@ -1224,7 +1233,7 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 	.play-decks { min-height: 0; }
 	.deck-grid { overflow: visible; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding-bottom: 14px; }
 	.dt-text b { font-size: .92em; }
-	.dt-badge.tournament-tag { font-size: 8px; padding: 3px 4px; right: 6px; }
+	.deck-tile .tournament-tags { top: 10px; right: 6px; }
 	.play-right { overflow: visible; margin-top: 6px; padding-bottom: 20px; }
 	.dd-head { height: 110px; }
 
