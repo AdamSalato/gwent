@@ -236,7 +236,7 @@
 				cards: new Map(src.cards.map(c => [c[0], Number(c[1])])),
 				normal: new Set(Array.isArray(src.normal) ? src.normal : [])
 			};
-			this.fromStarter = !!src.starter;
+			this.fromStarter = src.starter ? src : null;
 			this.dirty = false;
 			this.render();
 		}
@@ -245,7 +245,7 @@
 			if (!E.EDITIONS[ed].factions.includes(faction)) faction = "realms";
 			const leaders = this.leaders(faction);
 			this.deck = { edition: ed, id: null, title: "Neues " + root.FACTIONS[faction].short + "-Deck", faction, leader: leaders[0].key, cards: new Map(), normal: new Set() };
-			this.fromStarter = false;
+			this.fromStarter = null;
 			this.dirty = false;
 			this.render();
 		}
@@ -339,8 +339,10 @@
 		}
 		renderBadge() {
 			const b = this.$(".db-badge");
-			b.textContent = this.deck.id ? (this.dirty ? "ungespeichert" : "gespeichert") : this.fromStarter ? "Kopie eines Base Decks" : "neu";
-			b.className = "db-badge" + (this.dirty || !this.deck.id ? " warn" : "");
+			const tournament = this.fromStarter && this.fromStarter.tournament;
+			b.textContent = this.deck.id ? (this.dirty ? "ungespeichert" : "gespeichert") :
+				tournament ? "Kopie eines Turnierdecks" : this.fromStarter ? "Kopie eines Base Decks" : "neu";
+			b.className = "db-badge" + (tournament ? " tournament-tag" : this.dirty || !this.deck.id ? " warn" : "");
 		}
 		renderLeader() {
 			const d = E.DEFS[this.deck.leader];
@@ -542,10 +544,11 @@
 			const decks = root.Store.allDecks();
 			const body = document.createElement("div");
 			body.className = "load-list";
-			const own = decks.filter(d => !d.starter), st = decks.filter(d => d.starter);
+			const own = decks.filter(d => !d.starter);
 			const section = (title, arr) => {
 				if (!arr.length) return;
 				const h = document.createElement("h4");
+				if (arr[0].tournament) h.className = "tournament-heading";
 				h.textContent = title;
 				body.appendChild(h);
 				for (const d of arr) {
@@ -553,13 +556,15 @@
 					b.type = "button";
 					b.className = "load-item";
 					const L = E.DEFS[d.leader];
-					b.innerHTML = `<img src="${icon("deck_shield_" + d.faction)}" alt=""><span><b>${esc(d.title)}</b><small>${esc(root.FACTIONS[d.faction].short)} · ${esc(L ? L.name : "")}</small></span>`;
+					const tag = d.tournament ? `<span class="tournament-tag">${esc(d.flag)}</span>` : "";
+					b.innerHTML = `<img src="${icon("deck_shield_" + d.faction)}" alt=""><span><b>${esc(d.title)}</b><small>${esc(root.FACTIONS[d.faction].short)} · ${esc(L ? L.name : "")}</small>${tag}</span>`;
 					b.onclick = () => this.leave(() => { this.loadDeck(d); this.app.closeDialog(); });
 					body.appendChild(b);
 				}
 			};
 			section("Eigene Decks", own);
-			section("Base Decks (werden als Kopie geöffnet)", st);
+			section("Base Decks (werden als Kopie geöffnet)", decks.filter(d => d.starter && !d.tournament));
+			section("Turnierdecks (werden als Kopie geöffnet)", decks.filter(d => d.tournament));
 			const btns = [{ label: "Schließen" }];
 			if (own.length) btns.unshift({ label: "Alle eigenen löschen", danger: true, action: () => { this.removeAllOwn(own); return false; } });
 			if (own.length) btns.unshift({ label: "Alle eigenen exportieren", action: () => this.download(exportName("Gwent-Decks", root.Store.edition), JSON.stringify(own.map(d => Object.assign({ title: d.title, edition: d.edition, faction: d.faction, leader: d.leader, cards: d.cards }, d.normal && d.normal.length ? { normal: d.normal } : {})), null, 1)) });
@@ -572,7 +577,7 @@
 			const saved = root.Store.upsertDeck(plain);
 			this.deck.id = saved.id;
 			this.deck.title = saved.title;
-			this.fromStarter = false;
+			this.fromStarter = null;
 			this.dirty = false;
 			root.Store.setLastDeck("own:" + saved.id);
 			this.render();
@@ -655,7 +660,7 @@
 			const r = results[0];
 			this.app.closeDialog();
 			this.deck = { edition: ed, id: null, title: r.deck.title, faction: r.deck.faction, leader: r.deck.leader, cards: new Map(r.deck.cards), normal: new Set(r.deck.normal || []) };
-			this.fromStarter = false;
+			this.fromStarter = null;
 			this.dirty = true;
 			this.render();
 			this.app.toast(r.warnings.length ? "Importiert mit Hinweisen: " + r.warnings.slice(0, 2).join(" · ") : "Deck importiert – vergiss nicht zu speichern.");

@@ -64,7 +64,8 @@
 				const D = E.defsOf("beta");
 				const en = this.lang === "en";
 				return (root.beta_premade_decks || []).map((d, i) => ({
-					ref: "starter:beta:" + i, starter: true, edition: "beta", flag: d.flag || "",
+					ref: "starter:beta:" + (d.gwentdb ? "gwentdb-" + d.gwentdb : i),
+					starter: true, edition: "beta", flag: d.flag || "", tournament: d.flag === "Turnier Deck",
 					title: en ? d.titleEn || d.title : d.title, fullTitle: (en ? d.titleEn || d.title : d.title) + " (" + ((root.FACTIONS || {})[d.faction] || {}).short + ")",
 					description: (en ? d.descriptionEn || d.description : d.description) + (en ? " Leader: " : " Anführer: ") + ((D[d.leader] || {}).name || "") + ".",
 					faction: d.faction, leader: d.leader, cards: E.canonicalCards(d.cards)

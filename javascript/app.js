@@ -266,13 +266,21 @@
 			const decks = S.allDecks().filter(d => f === "all" || (f === "own" ? !d.starter : d.faction === f));
 			const sel = S.lastDeck;
 			grid.innerHTML = "";
-			for (const d of decks) grid.appendChild(this.deckTile(d, d.ref === sel));
+			for (const d of decks) if (!d.tournament) grid.appendChild(this.deckTile(d, d.ref === sel));
 			const nb = document.createElement("button");
 			nb.type = "button";
 			nb.className = "deck-tile new";
 			nb.innerHTML = '<span class="plus">+</span><span>Neues Deck bauen</span>';
 			nb.onclick = () => { this.show("deck"); this.builder.newDeck(f !== "all" && f !== "own" ? f : "realms"); };
 			grid.appendChild(nb);
+			const tournaments = decks.filter(d => d.tournament);
+			if (tournaments.length) {
+				const heading = document.createElement("h3");
+				heading.className = "tournament-heading";
+				heading.textContent = "Turnierdecks";
+				grid.appendChild(heading);
+				for (const d of tournaments) grid.appendChild(this.deckTile(d, d.ref === sel));
+			}
 			grid.onclick = e => {
 				const t = e.target.closest(".deck-tile[data-ref]");
 				if (!t) return;
@@ -294,7 +302,7 @@
 			t.style.setProperty("--fc", root.FACTIONS[d.faction].color);
 			t.innerHTML = `<span class="dt-art" style="background-image:${CV.artBg(L, true)}"></span><span class="dt-shade"></span>
 				<img class="dt-shield" src="${icon("deck_shield_" + d.faction)}" alt="">
-				${d.starter ? '<span class="dt-badge' + (d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
+				${d.starter ? '<span class="dt-badge' + (d.tournament ? " tournament-tag" : d.flag ? " base" : "") + '">' + esc(d.flag || "Starter") + "</span>" : '<span class="dt-badge own">Eigenes</span>'}
 				<span class="dt-text"><b>${esc(d.title)}</b><small>${esc(L.name)}</small>
 				<span class="dt-stats"><span title="Einheiten">⚔ ${v.stats.units}</span><span title="Spezialkarten">✦ ${v.stats.specials}</span>${S.edition === "beta" ? `<span title="Goldkarten">★ ${v.stats.gold}</span>` : `<span title="Helden">★ ${v.stats.heroes}</span>`}<span title="Gesamtstärke">Σ ${v.stats.strength}</span></span></span>
 				${v.ok ? "" : '<span class="dt-warn" title="' + esc(v.errors.join("\n")) + '">nicht spielbereit</span>'}`;
@@ -356,11 +364,13 @@
 			if (mode === "ai" || mode === "spectate") {
 				const decks = S.allDecks().filter(d => E.validateDeck(d, S.edition).ok);
 				const opSel = S.opDeck;
-				const opts = '<option value="random">🎲 Zufälliges Base Deck</option>' + E.EDITIONS[S.edition].factions.map(f => {
-					const ds = decks.filter(d => d.faction === f);
+				const group = (name, ds) => {
 					if (!ds.length) return "";
-					return `<optgroup label="${esc(root.FACTIONS[f].name)}">` + ds.map(d => `<option value="${d.ref}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
-				}).join("");
+					return `<optgroup label="${esc(name)}">` + ds.map(d => `<option value="${esc(d.ref)}" ${d.ref === opSel ? "selected" : ""}>${esc(d.title)}${d.starter ? "" : " ★"}</option>`).join("") + "</optgroup>";
+				};
+				const opts = '<option value="random">🎲 Zufälliges Base Deck</option>' +
+					E.EDITIONS[S.edition].factions.map(f => group(root.FACTIONS[f].name, decks.filter(d => d.faction === f && !d.tournament))).join("") +
+					group("Turnierdecks", decks.filter(d => d.tournament));
 				side.innerHTML = `
 					<h3>${mode === "spectate" ? "KI gegen KI" : "Gegner"}</h3>
 					<label class="field-lbl">${mode === "spectate" ? "Deck der zweiten KI" : "Deck der KI"}</label>
@@ -388,7 +398,7 @@
 			if (pn) S.set("name", pn.value.trim());
 			let op;
 			if (S.opDeck === "random" || !S.allDecks().some(d => d.ref === S.opDeck)) {
-				const st = S.allDecks().filter(d => d.starter);
+				const st = S.allDecks().filter(d => d.starter && !d.tournament);
 				op = st[Math.floor(Math.random() * st.length)];
 			} else op = S.getDeck(S.opDeck);
 			this.startAI(me, op, this.mode === "spectate");
@@ -588,7 +598,7 @@
 			body.innerHTML = E.EDITIONS[S.edition].factions.map(f => {
 				const ds = decks.filter(d => d.faction === f);
 				if (!ds.length) return "";
-				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b>${d.starter ? "<small>" + esc(d.flag || "Starterdeck") + "</small>" : "<small>Eigenes Deck ★</small>"}</button>`).join("") + "</div>";
+				return `<h4>${esc(root.FACTIONS[f].name)}</h4><div class="rm-list">` + ds.map(d => `<button type="button" class="rm-deck${current && d.ref === current.ref ? " on" : ""}" data-ref="${esc(d.ref)}"><b>${esc(d.title)}</b><small${d.tournament ? ' class="tournament-tag"' : ""}>${d.starter ? esc(d.flag || "Starterdeck") : "Eigenes Deck ★"}</small></button>`).join("") + "</div>";
 			}).join("") || '<p class="muted">Keine spielbereiten Decks in diesem Modus.</p>';
 			body.addEventListener("click", e => {
 				const b = e.target.closest(".rm-deck");

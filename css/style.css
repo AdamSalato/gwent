@@ -10,6 +10,7 @@
 	--line2: rgba(216, 178, 90, .45);
 	--gold: #d8b25a;
 	--gold2: #f3d58a;
+	--lilac: #d7b6ff;
 	--text: #ece4d3;
 	--muted: #a39780;
 	--good: #79d46a;
@@ -119,8 +120,22 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .dt-badge { position: absolute; top: 12px; right: 10px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, .6); color: var(--muted); border: 1px solid rgba(255, 255, 255, .12); }
 .dt-badge.own { color: var(--gold2); border-color: var(--line2); }
 .dt-badge.base { color: #1a1208; background: linear-gradient(180deg, #f3d58a, #c9a24e); border-color: #f3d58a; }
+.deck-grid .tournament-heading, .load-list .tournament-heading {
+	grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 14px 0 4px;
+	color: var(--lilac); font-size: .82em; text-transform: uppercase; letter-spacing: .1em;
+}
+.tournament-heading::after {
+	content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #bc89ef99, #bc89ef22);
+}
+.dt-badge.tournament-tag, .load-item .tournament-tag, .rm-deck .tournament-tag, .db-badge.tournament-tag {
+	color: #fff5ff; background: linear-gradient(180deg, #8145b4, #572685); border: 1px solid #c797fa;
+}
+.load-item .tournament-tag, .rm-deck .tournament-tag {
+	display: block; width: fit-content; margin-top: 4px; padding: 2px 6px; border-radius: 5px;
+	font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+}
 .dt-text { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
-.dt-text b { font-family: var(--title); font-size: 1.02em; line-height: 1.2; color: #fff; }
+.dt-text b { font-family: var(--title); font-size: 1.02em; line-height: 1.2; color: #fff; overflow-wrap: anywhere; }
 .dt-text small { color: var(--muted); font-size: .8em; }
 .dt-stats { display: flex; gap: 8px; font-size: .74em; color: #d9cfbb; margin-top: 4px; }
 .dt-warn { position: absolute; top: 46px; right: 10px; background: rgba(239, 106, 90, .85); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; }
@@ -310,7 +325,7 @@ body[data-screen="game"] #quickbar [data-nav], body[data-screen="game"] #qt-full
 .load-item { display: flex; gap: 10px; align-items: center; text-align: left; border: 1px solid rgba(255, 255, 255, .08); background: rgba(0, 0, 0, .3); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
 .load-item:hover { border-color: var(--gold); }
 .load-item img { width: 26px; }
-.load-item b { display: block; }
+.load-item b { display: block; overflow-wrap: anywhere; }
 .load-item small { color: var(--muted); }
 @media (max-width: 1250px) {
 	.db-body { grid-template-columns: minmax(0, 1fr) 330px; }
@@ -1209,6 +1224,7 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 	.play-decks { min-height: 0; }
 	.deck-grid { overflow: visible; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding-bottom: 14px; }
 	.dt-text b { font-size: .92em; }
+	.dt-badge.tournament-tag { font-size: 8px; padding: 3px 4px; right: 6px; }
 	.play-right { overflow: visible; margin-top: 6px; padding-bottom: 20px; }
 	.dd-head { height: 110px; }
 
@@ -1363,7 +1379,7 @@ button, .card, .tile, .bigcard, .deck-tile, .lrow, .fchip, .row, .pile { touch-a
 	.dt-shield { top: 7px; left: 7px; width: 25px; }
 	.dt-badge { top: 8px; right: 7px; font-size: 8px; padding: 2px 5px; border-radius: 5px; }
 	.dt-text { left: 9px; right: 9px; bottom: 7px; }
-	.dt-text b { font-size: .86em; overflow-wrap: anywhere; }
+	.dt-text b { font-size: .86em; }
 	.dt-text small { font-size: .7em; }
 	.dt-stats { gap: 5px; font-size: .64em; margin-top: 2px; }
 	.dt-warn { font-size: .62em; }
