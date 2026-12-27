@@ -8,6 +8,7 @@ const SHELL = [
 	"javascript/thumbs.js", "javascript/cards.js", "javascript/decks.js", "javascript/cards_beta.js", "javascript/beta_fx.js",
 	"javascript/decks_beta.js", "javascript/abilities.js", "javascript/gwent.js", "javascript/beta.js", "javascript/ai.js",
 	"javascript/store.js", "javascript/audio.js", "javascript/premium.js", "javascript/cardview.js", "javascript/ui.js", "javascript/deckbuilder.js",
+	"css/tournament.css", "javascript/tournament.js", "javascript/tournament-net.js", "javascript/tournament-ui.js", "javascript/tournament-play.js",
 	"javascript/net.js", "javascript/app.js", "images/start.jpg?v=2", "images/app/icon-192.png", "images/app/icon-512.png"
 ];
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];

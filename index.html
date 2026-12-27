@@ -17,6 +17,7 @@
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/tournament.css">
 </head>
 <body>
 	<div id="quickbar">
@@ -51,6 +52,9 @@
 				</button>
 				<button type="button" class="mode-card" data-nav="deck">
 					<span class="mc-icon">🂡</span><span class="mc-text"><b>Deckbuilder</b><small>Eigene Decks bauen, importieren, exportieren</small></span>
+				</button>
+				<button type="button" class="mode-card" data-nav="tournament">
+					<span class="mc-icon">♛</span><span class="mc-text"><b>Turnier-Modus</b><small>Lokal oder online · 2–16 Teilnehmer · Mit oder ohne KI</small></span>
 				</button>
 				<div class="home-small">
 					<button type="button" class="btn ghost" data-nav="play:spectate">KI gegen KI zuschauen</button>
@@ -93,6 +97,8 @@
 	<!-- Deckbuilder -->
 	<section class="screen" id="screen-deck"></section>
 
+	<section class="screen" id="screen-tournament"></section>
+
 	<!-- Spiel -->
 	<section class="screen" id="screen-game"></section>
 
@@ -117,6 +123,10 @@
 	<script src="javascript/ui.js"></script>
 	<script src="javascript/deckbuilder.js"></script>
 	<script src="javascript/net.js"></script>
+	<script src="javascript/tournament.js"></script>
+	<script src="javascript/tournament-net.js"></script>
+	<script src="javascript/tournament-ui.js"></script>
+	<script src="javascript/tournament-play.js"></script>
 	<script src="javascript/app.js"></script>
 </body>
 </html>

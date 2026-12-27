@@ -29,6 +29,7 @@
 
 		// Einladungslink (#join=CODE&ed=beta|classic): Spielmodus des Einladenden übernehmen und Online-Lobby öffnen
 		openInvite() {
+			if (this.cup?.room || this.cup?.playing) return false;
 			const join = (location.hash.match(/join=([A-Za-z0-9]+)/) || [])[1];
 			if (!join) return false;
 			const ed = (location.hash.match(/[&?#]ed=(beta|classic)\b/) || [])[1];
@@ -61,6 +62,11 @@
 					const to = nav.dataset.nav;
 					if (to === "settings") return this.openSettings();
 					if (to === "install") return this.install();
+					if (to === "tournament") {
+						this.closeSession();
+						if (!this.cup) this.cup = new root.Tournament(this);
+						return this.cup.open();
+					}
 					if (to === "resume") return this.resumeSaved();
 					if (to === "rules") return root.open("rules.html#" + S.edition, "_blank");
 					if (to.startsWith("play:")) { this.show("play"); return this.setMode(to.split(":")[1]); }

@@ -97,6 +97,7 @@
 				<div class="endscreen hidden"></div>
 				<div class="topbar">
 					<button class="tb-emote hidden" type="button" title="Emote senden">💬</button>
+					<button class="tb-cup hidden" type="button" title="Turnierbaum, Standings und Decks" aria-label="Turnierstand und Decks">♛</button>
 					<button class="tb-menu" type="button" title="Menü (Esc)">☰</button>
 				</div>
 				<div class="emote-menu hidden"></div>
@@ -134,6 +135,11 @@
 			this.$(".modal").classList.add("hidden");
 			this.$(".gamemenu").classList.add("hidden");
 			this.$(".tb-emote").classList.toggle("hidden", !opts.emotes);
+			this.$(".tb-cup").classList.toggle("hidden", !opts.onTournament);
+			this.$(".tb-cup").onclick = opts.onTournament || null;
+			this.$(".modal.zview").classList.add("hidden");
+			this.$(".inspector").classList.add("hidden");
+			this.$(".toast").classList.add("hidden");
 			this.$('.gamemenu [data-act="pause"]').classList.toggle("hidden", !opts.onPause);
 			this.el.classList.toggle("spectate", this.spectate);
 			this.lastTurnBanner = null;
@@ -195,7 +201,7 @@
 			// Friedhof/Kartenansicht: eigenes Fenster, damit eine offene (oder minimierte) Auswahl erhalten bleibt
 			this.$(".modal.zview").addEventListener("click", e => { if (e.target === this.$(".modal.zview")) this.closeView(); });
 			document.addEventListener("keydown", e => {
-				if (!this.el.isConnected || this.el.offsetParent === null) return;
+				if (!this.el.isConnected || this.el.offsetParent === null || document.querySelector(".cup-cover, #dialog:not(.hidden)")) return;
 				if (e.key === "Escape") {
 					if (!this.$(".modal.zview").classList.contains("hidden")) return this.closeView();
 					if (!this.$(".modal").classList.contains("hidden") && this.modalCancelable) return this.closeModal();
@@ -970,6 +976,7 @@
 			const btns = bar.querySelector(".pk-btns");
 			let confirm = null;
 			let done = ans => {
+				this.cancelTarget = null;
 				root_.removeEventListener("click", onClick, true);
 				root_.removeEventListener("contextmenu", onCtx, true);
 				root_.classList.remove("board-pick");
@@ -1013,6 +1020,7 @@
 				upd();
 			};
 			const onCtx = e => { if (req.cancelable && !e.target.closest(".card")) { e.preventDefault(); e.stopPropagation(); done(E.UNDO); } };
+			this.cancelTarget = () => done(null);
 			root_.addEventListener("click", onClick, true);
 			root_.addEventListener("contextmenu", onCtx, true);
 			// Blauer Zielpfeil von der auslösenden Karte zur Maus
@@ -1049,6 +1057,7 @@
 			const btns = bar.querySelector(".pk-btns");
 			let arrow = null;
 			const done = ans => {
+				this.cancelTarget = null;
 				root_.removeEventListener("click", onClick, true);
 				root_.removeEventListener("contextmenu", onCtx, true);
 				root_.removeEventListener("pointerover", onOver);
@@ -1082,6 +1091,7 @@
 				done(req.posPick ? r.dataset.opt + "@" + this.slotPos(r, e.clientX) : r.dataset.opt);
 			};
 			const onCtx = e => { if (req.cancelable) { e.preventDefault(); e.stopPropagation(); done(E.UNDO); } };
+			this.cancelTarget = () => done(null);
 			root_.addEventListener("click", onClick, true);
 			root_.addEventListener("contextmenu", onCtx, true);
 			root_.addEventListener("pointerover", onOver);
@@ -1810,11 +1820,11 @@
 				return '<td class="' + (r.winner === p ? "won" : "") + '">' + r.scores[p] + "</td>";
 			}).join("") + "</tr>").join("");
 			end.className = "endscreen " + cls;
-			end.innerHTML = `<div class="end-box"><div class="end-title">${title}</div><div class="end-sub">${sub}</div>
+			end.innerHTML = `<div class="end-box"><div class="end-title">${title}</div><div class="end-sub">${CV.esc(sub)}</div>
 				<table class="end-table"><tr><th></th><th>Runde 1</th><th>Runde 2</th><th>Runde 3</th></tr>${rows}</table>
 				<div class="end-btns">${this.opts.rematch !== false ? '<button type="button" class="primary" data-act="rematch">Revanche</button>' : ""}${this.opts.onRematchDeck ? '<button type="button" data-act="rematchdeck">Revanche mit anderem Deck</button>' : ""}
-				<button type="button" data-act="menu">Hauptmenü</button><button type="button" data-act="mini" title="Fenster verkleinern, um Brett und Verlauf anzusehen">Brett ansehen</button></div><div class="end-note"></div></div>
-				<div class="end-mini"><span class="em-title">${title}</span><button type="button" data-act="maxi">Ergebnis anzeigen</button><button type="button" data-act="menu">Hauptmenü</button></div>`;
+				<button type="button" data-act="menu">${this.opts.onTournament ? "Zum Turnier" : "Hauptmenü"}</button><button type="button" data-act="mini" title="Fenster verkleinern, um Brett und Verlauf anzusehen">Brett ansehen</button></div><div class="end-note"></div></div>
+				<div class="end-mini"><span class="em-title">${title}</span><button type="button" data-act="maxi">Ergebnis anzeigen</button><button type="button" data-act="menu">${this.opts.onTournament ? "Zum Turnier" : "Hauptmenü"}</button></div>`;
 			end.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
 				const a = b.dataset.act;
 				if (a === "rematch" && this.opts.onRematch) this.opts.onRematch(b);
@@ -1902,8 +1912,16 @@
 			this.tfT = setTimeout(() => f.classList.remove("show"), Math.max(500, 1250 * this.speed));
 		}
 		destroy() {
+			this.cancelTarget?.();
+			this.deselect(true);
+			this.closeModal();
+			this.specStack = [];
+			this.showSpecFloat();
 			this.game = null;
 			this.pending = null;
+			this.sel = null;
+			this.el.classList.remove("my-turn");
+			this.$(".btn-pass").disabled = true;
 		}
 	}
 	const EMOTES = { hi: "Hallo! 👋", gg: "Gut gespielt!", wow: "Wow!", oops: "Ups …", thx: "Danke!", think: "Hmm … 🤔", gl: "Viel Glück!" };

@@ -1057,8 +1057,12 @@
 			}
 			// Karten tauschen (beide gleichzeitig – getrennte Zufallsströme)
 			s.phase = "redraw";
-			await Promise.all([0, 1].map(p => this.redraw(p)));
+			await this.bothPlayers(p => this.redraw(p));
 			s.phase = "play";
+		}
+		async bothPlayers(fn) {
+			if (this.hotseat) return [await fn(0), await fn(1)];
+			return Promise.all([0, 1].map(fn));
 		}
 		async redraw(p) {
 			const pl = this.s.players[p];

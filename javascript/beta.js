@@ -805,7 +805,7 @@
 			await this.fx("coin", { first: s.first });
 			await this.fx("notify", { text: this.name(s.first) + T(" beginnt (Münzwurf)", " goes first (coin toss)"), icon: "coin", first: s.first });
 			s.phase = "redraw";
-			const sw = await Promise.all([0, 1].map(p => this.mulligan(p, 3)));
+			const sw = await this.bothPlayers(p => this.mulligan(p, 3));
 			s.phase = "play";
 			await this.afterMulligan(sw);
 		}
@@ -856,7 +856,7 @@
 				if (s.round > 1) {
 					for (let p = 0; p < 2; p++) await this.draw(p, s.round === 2 ? 2 : 1);
 					s.phase = "redraw";
-					const sw = await Promise.all([0, 1].map(p => this.mulligan(p, 1)));
+					const sw = await this.bothPlayers(p => this.mulligan(p, 1));
 					s.phase = "play";
 					await this.afterMulligan(sw);
 				}
