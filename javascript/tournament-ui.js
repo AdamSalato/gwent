@@ -6,7 +6,17 @@
 	const button = (cmd, label, cls = "", disabled = false) =>
 		'<button type="button" class="btn ' + cls + '" data-cup="' + cmd + '"' + (disabled ? " disabled" : "") + '>' + label + '</button>';
 	const rules = t => t.goal === 3 ? "Challenger-Regeln" : "Best of 3";
-	const round = (t, r) => ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"][Math.log2(t.matches.length + 1) - 1 - r];
+	const stages = ["Finale", "Halbfinale", "Viertelfinale", "Achtelfinale"];
+	// Name der Runde, in der das Duell m steht
+	function round(t, m) {
+		if (!t.losers) return stages[Math.log2(t.matches.length + 1) - 1 - m.round];
+		if (m.bracket === "f") return "Grand Final";
+		if (m.bracket === "r") return "Entscheidungsduell";
+		const cols = [...new Set(t.matches.filter(x => x.bracket === m.bracket).map(x => x.round))];
+		const left = cols.length - 1 - cols.indexOf(m.round);
+		if (m.bracket === "w") return left ? "Winner · " + stages[left] : "Winner-Finale";
+		return left ? "Loser-Runde " + (cols.indexOf(m.round) + 1) : "Loser-Finale";
+	}
 	const human = (t, id) => !t.players[id].ai;
 	const action = (m, side) => m.stage === "ban" ? m.bans[1 - side] === null : m.stage === "pick" && m.picks[side] === null;
 	const state = m => ({ ban: "Bann", pick: "Deckwahl", play: "Im Spiel", done: "Beendet", bye: "Freilos", waiting: "Offen" })[m.stage];
@@ -14,24 +24,41 @@
 		return `<details class="cup-deck"><summary>${shield(d)}<span><b>${esc(d.title)}</b><small>${esc(E.DEFS[d.leader].name)} · ${d.cards.reduce((s, c) => s + c[1], 0)} Karten</small></span><em>${note}</em></summary>
 			${root.DeckListView.html(d.cards, d.edition)}</details>`;
 	}
-	function tree(t) {
-		const cols = [];
-		for (const m of t.matches) {
-			const list = cols[m.round] ||= [];
-			const rows = m.ids.map((id, i) => {
-				const p = t.players[id];
-				const text = p ? name(p) : m.round ? "Sieger aus " + (t.matches.find(x => x.next === m.id && x.side === i).id + 1) : "Freilos";
-				return `<span class="cup-side ${!p ? "blank" : m.winner === id ? "won" : ""}"><span>${text}</span>${p?.ai ? "<small>KI</small>" : ""}<b>${p && t.started && !["bye","waiting"].includes(m.stage) ? m.score[i] : "–"}</b></span>`;
-			}).join("");
-			list.push(`<div class="cup-node"><button type="button" class="cup-pair ${m.stage}" data-cup="match:${m.id}" ${m.ids.includes(null) ? "disabled" : ""}><small>#${m.id + 1} · ${!m.round && m.ids[1] === null ? "Freilos" : t.started ? state(m) : "Paarung"}</small>${rows}</button></div>`);
+	function node(t, m) {
+		const rows = m.ids.map((id, i) => {
+			const p = t.players[id];
+			const from = t.matches.find(x => x.next === m.id && x.side === i);
+			const drop = t.matches.find(x => x.drop === m.id && x.dropSide === i);
+			const text = p ? name(p) : from ? "Sieger aus " + (from.id + 1) : drop ? "Verlierer aus " + (drop.id + 1) :
+				m.bracket === "r" ? "Nur falls nötig" : "Freilos";
+			return `<span class="cup-side ${!p ? "blank" : m.winner === id ? "won" : ""}"><span>${text}</span>${p?.ai ? "<small>KI</small>" : ""}<b>${p && t.started && !["bye","waiting"].includes(m.stage) ? m.score[i] : "–"}</b></span>`;
+		}).join("");
+		const bye = m.stage === "bye" || (!m.bracket || m.bracket === "w") && !m.round && m.ids[1] === null;
+		const label = bye ? "Freilos" : m.bracket === "r" && t.champion !== null && m.ids[0] === null ? "Entfällt" : t.started ? state(m) : "Paarung";
+		return `<div class="cup-node"><button type="button" class="cup-pair ${m.stage}" data-cup="match:${m.id}" ${m.ids.includes(null) ? "disabled" : ""}><small>#${m.id + 1} · ${label}</small>${rows}</button></div>`;
+	}
+	function columns(t, list, cls = "") {
+		const cols = new Map();
+		for (const m of list) {
+			if (!cols.has(m.round)) cols.set(m.round, []);
+			cols.get(m.round).push(m);
 		}
-		return `<div class="cup-scroll"><div class="cup-tree">${cols.map((col, i) => `<section><h4>${round(t, i)}</h4><div>${col.join("")}</div></section>`).join("")}</div></div>`;
+		return `<div class="cup-scroll"><div class="cup-tree ${cls}">${[...cols.values()].map(col =>
+			`<section><h4>${round(t, col[0])}</h4><div>${col.map(m => node(t, m)).join("")}</div></section>`).join("")}</div></div>`;
+	}
+	function tree(t) {
+		if (!t.losers) return columns(t, t.matches);
+		const part = (...kinds) => t.matches.filter(m => kinds.includes(m.bracket));
+		const lb = part("l");
+		return '<h4 class="cup-branch">Winner-Bracket</h4>' + columns(t, part("w")) +
+			(lb.length ? '<h4 class="cup-branch">Loser-Bracket · zweite Chance</h4>' + columns(t, lb, "cup-flat") : "") +
+			'<h4 class="cup-branch">Finale</h4>' + columns(t, part("f", "r"), "cup-flat");
 	}
 	function standings(t) {
 		return `<div class="cup-scroll"><table class="cup-table"><thead><tr><th>Platz</th><th>Teilnehmer</th><th>Duelle</th><th>Partien</th><th>Status</th><th>Decks</th></tr></thead><tbody>${C.standings(t).map(r => {
 			const p = t.players[r.id];
 			const m = t.matches.find(x => x.ids.includes(r.id) && !["done","bye"].includes(x.stage));
-			const status = r.rank === 1 ? "Turniersieg" : r.rank ? "Ausgeschieden" : !p.connected ? "Offline" : m ? round(t, m.round) : "Weiter";
+			const status = r.rank === 1 ? "Turniersieg" : r.rank ? "Ausgeschieden" : !p.connected ? "Offline" : m ? round(t, m) : "Weiter";
 			return `<tr class="${r.rank === 1 ? "cup-first" : ""}"><td>${r.rank || "–"}</td><td>${name(p)}${p.ai ? " · KI" : ""}</td><td>${r.wins} : ${r.losses}</td><td>${r.won} : ${r.lost}</td><td>${status}</td><td>${button("decks:" + r.id, "Ansehen", "small")}</td></tr>`;
 		}).join("")}</tbody></table></div>`;
 	}
@@ -74,6 +101,7 @@
 				case "join": return c.connect(false, this.el.querySelector("#cup-code").value.trim().toUpperCase());
 				case "cancel": return c.room.fail("Verbindungsaufbau abgebrochen.");
 				case "goal": t.goal = i; break;
+				case "losers": t.losers = !!i; break;
 				case "shuffle": t.order = C.shuffle(t.order); break;
 				case "bots": t.players.forEach((p, id) => { if (id && !c.room?.links.has(id) && !c.tickets[id]) this.role(id, "ai"); }); break;
 				case "start": C.start(t); break;
@@ -127,7 +155,7 @@
 				else if (mine && pending >= 0) btn = button("choice:"+m.id, (m.stage === "ban" ? "Deck bannen" : "Deck wählen"), "primary");
 				else if (!t.code && m.stage === "play" && m.ids.some(i=>human(t,i))) btn = button("play:"+m.id, "Partie starten","primary");
 				else if (mine && m.stage !== "play") btn += "<small>Warte auf Gegner</small>";
-				return `<div class="cup-duel"><small>#${m.id+1} · ${round(t,m.round)} · ${state(m)}</small><b>${name(t.players[m.ids[0]])} &nbsp; ${m.score.join(" : ")} &nbsp; ${name(t.players[m.ids[1]])}</b>
+				return `<div class="cup-duel"><small>#${m.id+1} · ${round(t,m)} · ${state(m)}</small><b>${name(t.players[m.ids[0]])} &nbsp; ${m.score.join(" : ")} &nbsp; ${name(t.players[m.ids[1]])}</b>
 				${pending >= 0 && mine ? '<small>' + name(t.players[m.ids[pending]]) + ' ist dran</small>' : ""}
 				<div class="cup-tools">${btn}</div></div>`;
 			}).join("");
@@ -140,26 +168,26 @@
 			const c = this.c, t = c.t;
 			const input = this.el.querySelector("#cup-code");
 			const focused = input && document.activeElement === input;
-			const old = this.el.querySelector(".cup-scroll");
-			const scroll = [old?.scrollLeft || 0, old?.scrollTop || 0];
+			const scroll = [...this.el.querySelectorAll(".cup-scroll")].map(x => [x.scrollLeft, x.scrollTop]);
 			const champ = t.champion !== null;
 			const text = t.goal === 3 ? "Best of 5 · Mit jedem der drei übrigen Decks einmal gewinnen. Siegerdecks scheiden für dieses Duell aus." :
 				"Zwei Siege entscheiden. Alle drei übrigen Decks bleiben nach einem Sieg spielbar.";
 			this.el.innerHTML = `<header class="cup-head">${button("menu","← Menü","ghost")}<span>${esc(E.EDITIONS[t.edition].name)}</span></header>
-			<main class="cup-wrap"><div class="cup-line"><div><div class="cup-kicker">K.-o.-System · ${t.players.length} Teilnehmer</div><h1>${champ ? "Turniersieg · "+name(t.players[t.champion]) : t.started ? "Turnierstand" : "Turnier erstellen"}</h1></div>
+			<main class="cup-wrap"><div class="cup-line"><div><div class="cup-kicker">${t.losers ? "Doppel-K.-o." : "K.-o.-System"} · ${t.players.length} Teilnehmer</div><h1>${champ ? "Turniersieg · "+name(t.players[t.champion]) : t.started ? "Turnierstand" : "Turnier erstellen"}</h1></div>
 			${c.guest ? "" : button("new","Neues Turnier","small ghost")}</div>
 			<div class="cup-tools cup-network">${this.network()}</div>
 			<div class="cup-layout" ${c.room && !c.room.opened ? "inert" : ""}>
 			${t.started ? `<aside class="cup-panel"><h3>${champ ? "Endstand" : "Aktuelle Duelle"}</h3>
 			${champ ? '<div class="cup-champ">♛<b>'+name(t.players[t.champion])+'</b></div>' : this.duels()}
-			<p>${rules(t)} · ${text}</p>${t.code ? button("decks:"+c.me,"Meine Decks") : ""}</aside>` : this.setup()}
+			<p>${rules(t)}${t.losers ? " · mit Loser-Bracket" : ""} · ${text}</p>${t.code ? button("decks:"+c.me,"Meine Decks") : ""}</aside>` : this.setup()}
 			<div class="cup-main">
 			${!t.started ? `<section class="cup-panel"><div class="cup-line"><h3>Regeln</h3><div class="seg">${[3,2].map(n=>button("goal:"+n, rules({goal:n}), t.goal===n?"on":"", c.guest)).join("")}</div></div>
-			<p>Vor jedem Duell bannt jeder verdeckt ein gegnerisches Deck. ${text} Bei Gleichstand wird die Partie mit denselben Decks wiederholt.</p></section>` : ""}
+			<p>Vor jedem Duell bannt jeder verdeckt ein gegnerisches Deck. ${text} Bei Gleichstand wird die Partie mit denselben Decks wiederholt.</p>
+			<div class="seg">${[0,1].map(n=>button("losers:"+n, n ? "Mit Loser-Bracket" : "Einfaches K.-o.", !!t.losers===!!n?"on":"", c.guest)).join("")}</div>
+			<p>${t.losers ? "Zweite Chance: Wer zum ersten Mal verliert, spielt im Loser-Bracket weiter. Erst die zweite Niederlage wirft raus. Gewinnt im Grand Final der Spieler aus dem Loser-Bracket, folgt ein Entscheidungsduell." : "Wer ein Duell verliert, scheidet aus."}</p></section>` : ""}
 			<section class="cup-panel"><h3>Turnierbaum</h3>${tree(t)}<small>Wähle eine Paarung, um die Decks und Ergebnisse anzusehen.</small></section>
 			${t.started ? '<section class="cup-panel"><h3>Standings</h3>'+standings(t)+'</section>' : ""}</div></div></main>`;
-			const scroller = this.el.querySelector(".cup-scroll");
-			scroller.scrollLeft = scroll[0]; scroller.scrollTop = scroll[1];
+			this.el.querySelectorAll(".cup-scroll").forEach((x, i) => { if (scroll[i]) [x.scrollLeft, x.scrollTop] = scroll[i]; });
 			const next = this.el.querySelector("#cup-code");
 			if (next && input) {
 				next.value = input.value;
@@ -237,7 +265,7 @@
 				return details(d, banned ? "Gebannt" : won ? "Sieg" : m.stage==="play" && m.picks[s]===j ? "Im Spiel" : "");
 			}).join("")}</section>`).join("");
 			const history = m.games.map((g,i)=>`<p>${i+1}. ${g.decks.map((j,s)=>esc(players[s].decks[j].title)).join(" – ")} · <b>${g.win===null ? "Unentschieden" : name(players[g.win])+" gewinnt"}</b></p>`).join("");
-			this.dialog(round(t,m.round)+" · Duell "+(id+1),'<div class="cup-slots">'+html+'</div>'+history,this.c.playing);
+			this.dialog(round(t,m)+" · Duell "+(id+1),'<div class="cup-slots">'+html+'</div>'+history,this.c.playing);
 		}
 		decision(m) {
 			const c = this.c, t = c.t, s = this.nextSide(m);

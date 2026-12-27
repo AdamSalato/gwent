@@ -30,7 +30,7 @@
 		reset() {
 			this.tickets = {};
 			this.finished = null;
-			this.t = { edition: S.edition, players: [], started: false, goal: 3, champion: null, code: "" };
+			this.t = { edition: S.edition, players: [], started: false, goal: 3, losers: false, champion: null, code: "" };
 			this.resize(4);
 		}
 		resize(n) {
@@ -145,7 +145,7 @@
 		sync() {
 			const t = this.t;
 			if (this.guest) return this.refresh();
-			if (!t.started) t.matches = C.bracket(t.order);
+			if (!t.started) t.matches = C.bracket(t.order, t.losers);
 			else for (const m of t.matches) C.bots(t, m);
 			this.save();
 			if (this.room?.opened) this.room.sync(t);

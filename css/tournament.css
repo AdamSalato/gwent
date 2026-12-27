@@ -81,3 +81,6 @@
 	.cup-deck summary { flex-wrap: wrap; }
 	.cup-deck summary > span { max-width: calc(100% - 60px); }
 }
+.cup-tree h4.cup-branch, h4.cup-branch { margin: 14px 0 0; position: static; background: none; text-align: left; font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; color: var(--gold2); }
+.cup-tree.cup-flat .cup-node::before, .cup-tree.cup-flat .cup-node::after { display: none; }
+.cup-tree.cup-flat section { max-width: 260px; }

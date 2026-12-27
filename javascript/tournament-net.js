@@ -2,7 +2,7 @@
 // Ein Raum für den gesamten Baum. Der Gastgeber verwaltet die Plätze und
 // vermittelt die Entscheidungen zwischen den beiden Browsern eines Duells.
 (function (root) {
-	const prefix = "gwent-cup-v1-";
+	const prefix = "gwent-cup-v2-";
 	function code() {
 		const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 		return Array.from(crypto.getRandomValues(new Uint8Array(6)), x => chars[x % 32]).join("");

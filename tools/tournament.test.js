@@ -187,3 +187,32 @@ test("Nur der bisherige Gast kann zurückkehren, Spielstand und Deckwahl bleiben
 	assert.deepEqual(m.score,[1,0]);
 	assert(C.result(t,m,m.seed,1));
 });
+test("Loser-Bracket für 2–16: raus erst nach zwei Niederlagen, Plätze und Online-Ansicht stimmen", () => {
+	for (let n = 2; n <= 16; n++) for (let run = 0; run < 40; run++) {
+		const t = setup(n);
+		t.losers = true;
+		t.order = C.shuffle(t.order);
+		t.players.forEach(p => p.ai = true);
+		C.start(t);
+		let guard = 0;
+		while (t.champion === null) {
+			assert(++guard < 100);
+			const open = t.matches.filter(m => m.stage === "ban");
+			assert(open.length, "Turnier hängt bei " + n);
+			const m = open[Math.floor(Math.random() * open.length)];
+			const win = Math.random() < .5 ? 0 : 1;
+			C.bots(t, m);
+			while (m.stage !== "done") { assert(C.result(t, m, m.seed, win)); C.bots(t, m); }
+			C.validateView(JSON.parse(JSON.stringify(C.view(t, 0))), t.edition);
+		}
+		const rows = C.standings(t);
+		assert.equal(rows[0].id, t.champion);
+		assert(rows[0].losses < 2);
+		assert(rows.slice(1).every(r => r.losses === 2 && r.rank > 1));
+		assert.deepEqual(rows.map(r => r.rank), rows.map(r => r.rank).slice().sort((a, b) => a - b));
+		assert.equal(rows[1].rank, 2);
+		const again = t.matches.at(-1);
+		assert.equal(t.matches.filter(m => m.stage === "done").length, 2 * n - 2 + (again.stage === "done" ? 1 : 0));
+		assert.equal(t.matches.filter(m => m.bracket === "l").length, n - 2);
+	}
+});

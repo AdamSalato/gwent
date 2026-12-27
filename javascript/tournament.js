@@ -1,5 +1,5 @@
 "use strict";
-// Einzel-K.-o. – die Serie speichert Deckplätze statt veränderlicher Decknamen.
+// K.-o. (wahlweise mit Loser-Bracket) – die Serie speichert Deckplätze statt veränderlicher Decknamen.
 (function (root) {
 	const E = root.GwentEngine;
 	const slots = [0, 1, 2, 3];
@@ -37,7 +37,11 @@
 		}
 		return lineup(shuffle([...groups.values()]).slice(0, 4).map(random), ed);
 	}
-	function bracket(order) {
+	function bracket(order, losers) {
+		const matches = knockout(order);
+		return losers ? double(matches) : matches;
+	}
+	function knockout(order) {
 		const size = 2 ** Math.ceil(Math.log2(order.length));
 		const matches = [];
 		// Freilose gleichmäßig über den Baum verteilen. Kein Paar hat zwei Freilose.
@@ -52,6 +56,50 @@
 		}
 		return matches;
 	}
+	// Doppel-K.-o.: Winner-Bracket, Loser-Bracket, Grand Final und ein Entscheidungsduell,
+	// falls der Spieler aus dem Loser-Bracket das Grand Final gewinnt.
+	function double(all) {
+		const wb = all.slice();
+		const rounds = wb[wb.length - 1].round + 1;
+		const column = r => wb.filter(m => m.round === r);
+		wb.forEach(m => m.bracket = "w");
+		const make = (kind, round) => {
+			const m = { id: all.length, round, bracket: kind, ids: [null, null], next: null, side: 0,
+				stage: "waiting", winner: null, bans: [null, null], picks: [null, null], games: [], score: [0, 0] };
+			all.push(m);
+			return m;
+		};
+		// Eine Quelle ist Sieger oder Verlierer (lose) eines Duells; null = dort kommt niemand (Freilos).
+		const link = (src, m, side) => {
+			if (src.lose) { src.m.drop = m.id; src.m.dropSide = side; }
+			else { src.m.next = m.id; src.m.side = side; }
+		};
+		let col = 0;
+		const pair = (a, b) => {
+			if (!a || !b) return a || b;
+			const m = make("l", col);
+			link(a, m, 0); link(b, m, 1);
+			return { m, lose: false };
+		};
+		const halve = list => Array.from({ length: list.length / 2 }, (_, i) => pair(list[2 * i], list[2 * i + 1]));
+		let last = { m: wb[wb.length - 1], lose: true };
+		if (rounds > 1) {
+			let open = halve(column(0).map(m => m.ids[1] === null ? null : { m, lose: true }));
+			for (let r = 1; r < rounds; r++) {
+				col++;
+				// Umgekehrte Reihenfolge, damit man nicht sofort wieder auf denselben Gegner trifft
+				const drops = column(r).map(m => ({ m, lose: true })).reverse();
+				open = open.map((x, i) => pair(x, drops[i]));
+				if (r < rounds - 1) { col++; open = halve(open); }
+			}
+			last = open[0];
+		}
+		const final = make("f", col + 1);
+		link({ m: wb[wb.length - 1], lose: false }, final, 0);
+		link(last, final, 1);
+		make("r", col + 2);
+		return all;
+	}
 	function start(t) {
 		if (t.started || t.players.length < 2 || t.players.length > 16 || ![2, 3].includes(t.goal)) throw Error("Ungültiges Turnier.");
 		const names = new Set();
@@ -61,21 +109,32 @@
 			lineup(p.decks, t.edition);
 			if (!p.ready) throw Error("Noch nicht alle sind bereit.");
 		}
-		t.matches = bracket(t.order);
+		t.matches = bracket(t.order, t.losers);
 		t.started = true;
 		for (const m of t.matches) {
-			if (m.round) break;
+			if (m.round || m.bracket && m.bracket !== "w") continue;
 			if (m.ids[1] === null) advance(t, m, 0, "bye");
 			else m.stage = "ban";
 		}
 	}
+	function put(t, id, side, player) {
+		const m = t.matches[id];
+		m.ids[side] = player;
+		if (!m.ids.includes(null)) m.stage = "ban";
+	}
 	function advance(t, m, side, stage = "done") {
 		m.winner = m.ids[side];
 		m.stage = stage;
+		if (m.bracket === "f" && side === 1) {
+			// Beide haben jetzt genau eine Niederlage: noch ein Duell entscheidet.
+			const again = t.matches[m.id + 1];
+			again.ids = m.ids.slice();
+			again.stage = "ban";
+			return;
+		}
 		if (m.next === null) { t.champion = m.winner; return; }
-		const next = t.matches[m.next];
-		next.ids[m.side] = m.winner;
-		if (!next.ids.includes(null)) next.stage = "ban";
+		put(t, m.next, m.side, m.winner);
+		if (m.drop !== undefined && stage !== "bye") put(t, m.drop, m.dropSide, m.ids[1 - side]);
 	}
 	function available(t, m, side) {
 		return slots.filter(i => m.bans[side] !== i && (t.goal === 2 ||
@@ -122,11 +181,17 @@
 				r.won += m.score[side];
 				r.lost += m.score[1 - side];
 				if (m.stage !== "done") return;
-				if (id === m.winner) { r.wins++; if (m.next === null) r.rank = 1; }
-				else { r.losses++; r.rank = 1 + (t.matches.length + 1) / 2 ** (m.round + 1); }
+				if (id === m.winner) { r.wins++; if (id === t.champion) r.rank = 1; }
+				else {
+					r.losses++;
+					if (!t.losers) r.rank = 1 + (t.matches.length + 1) / 2 ** (m.round + 1);
+					// Raus ist man erst mit der zweiten Niederlage; gleiche Loser-Runde = gleicher Platz
+					else if (m.bracket === "l") r.rank = 1 + t.players.length - t.matches.filter(x => x.bracket === "l" && x.round <= m.round).length;
+					else if (m.bracket === "r" || m.bracket === "f" && m.winner === m.ids[0]) r.rank = 2;
+				}
 			});
 		}
-		return rows.sort((a, b) => a.losses - b.losses || b.round - a.round || b.wins - a.wins || (b.won - b.lost) - (a.won - a.lost) || a.id - b.id);
+		return rows.sort((a, b) => t.losers && (a.rank || 0) - (b.rank || 0) || a.losses - b.losses || b.round - a.round || b.wins - a.wins || (b.won - b.lost) - (a.won - a.lost) || a.id - b.id);
 	}
 	function gameOptions(t, m) {
 		return { edition: t.edition, seed: m.seed, names: m.ids.map(i => t.players[i].name),
@@ -152,12 +217,13 @@
 		const id = i => Number.isInteger(i) && i >= 0 && i < t.players.length;
 		valid(t.champion === null || id(t.champion));
 		valid(Array.isArray(t.order) && t.order.length === t.players.length && t.order.every(id) && new Set(t.order).size === t.order.length);
-		const shape = bracket(t.order);
+		valid(t.losers === undefined || typeof t.losers === "boolean");
+		const shape = bracket(t.order, t.losers);
 		valid(Array.isArray(t.matches) && t.matches.length === shape.length);
 		const pair = (a, f) => Array.isArray(a) && a.length === 2 && a.every(f);
 		const slot = i => i === null || slots.includes(i);
 		for (const [i, m] of t.matches.entries()) {
-			valid(m.id === i && m.round === shape[i].round && m.next === shape[i].next && m.side === shape[i].side);
+			valid(["id", "round", "next", "side", "bracket", "drop", "dropSide"].every(k => m[k] === shape[i][k]));
 			valid(["waiting","ban","pick","play","bye","done"].includes(m.stage));
 			valid(pair(m.ids, x => x === null || id(x)) && pair(m.score, Number.isInteger) && pair(m.bans, slot) && pair(m.picks, slot));
 			valid(Array.isArray(m.games) && m.games.every(g => pair(g.decks, x => slots.includes(x)) && [null, 0, 1].includes(g.win)));
